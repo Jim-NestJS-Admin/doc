@@ -33,3 +33,7 @@ Use `data.total` for pagination and reset the page when changing sites or keywor
 ## Resolve conflicts
 
 When two branches change the API, reconcile the actual DTO and controller changes first, then regenerate both sets of files. Check that each new operation has a unique `operationId` and the intended permission.
+
+## Update the guides
+
+After changing the admin or member OpenAPI, run `npm run sync:api` and `npm run check:api` in the `doc` repository alongside `server` and `admin`. Map new resources to exactly one guide in `site/.vitepress/groups.mjs`. Update the examples in both languages and run `npm run build`. Check the permission by operation ID in the [API reference](./api).

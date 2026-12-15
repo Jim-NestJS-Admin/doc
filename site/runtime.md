@@ -1,0 +1,30 @@
+# 环境配置与健康检查
+
+## 更新已有的开发环境
+
+先备份本机开发数据，核对 `DB_NAME` 和连接目标。初次安装见[本地启动](./start)。已有开发库升级时，在 `server` 内按实际需要运行以下命令。
+
+| 操作 | 何时使用 |
+| --- | --- |
+| `pnpm migration:local` | 分支新增迁移，需升级本地表结构 |
+| `pnpm menus:local` | 模块增加菜单，需要同步本地菜单和权限缓存 |
+
+重新登录检查入口。菜单同步后还要核对套餐与角色。不要对生产环境执行本地初始化命令。
+
+## 按模块核对配置
+
+| 目标 | 在服务端检查 |
+| --- | --- |
+| 后台与会员跨域 | `AUTH_ADMIN_ORIGINS`、`CORS_WEB_ORIGINS`、`CORS_APP_ORIGINS` 分别设置 |
+| 开发工具 | `SWAGGER_ENABLED` 和 `CODEGEN_ENABLED`，代码生成仅用于开发 |
+| 第三方与 AI | `INTEGRATION_MASTER_KEY` 和 `AI_MASTER_KEY` 分开管理 |
+| 应用授权 | `OAUTH_ENABLED`、`OAUTH_ISSUER`、签名与加密密钥 |
+| MCP | `MCP_ENABLED`、`MCP_ALLOWED_ORIGINS`，另查租户设置和角色准入 |
+
+在 `server/.env.example` 查可用键。密钥留在服务端。登录和授权回调使用 HTTPS，部署到反向代理后核对实际来源和代理信任范围。
+
+## 探活与重复提交
+
+直接访问后端 `GET /health`。健康时 `status` 为 `ok`。任一已注册检查失败会返回 503，通过 `checks` 定位异常项。探活接口独立于后台 OpenAPI。
+
+对接入幂等拦截器的写操作，同一次请求重试时复用 `Idempotency-Key`。不同业务动作使用不同的键。发生版本冲突时，重新获取数据并让用户核对差异。

@@ -2,29 +2,35 @@
 layout: home
 hero:
   name: Jim NestJS Admin
-  text: Developer guide
-  tagline: Run the admin locally, build a module and connect it to an approval workflow.
+  text: Developer guides
+  tagline: Set up the project, build business features and operate a multi-tenant admin system.
   image:
     src: /jim-logo.svg
     alt: Jim NestJS Admin
   actions:
     - theme: brand
-      text: Get started →
-      link: /en/start
+      text: Browse all modules
+      link: /en/modules
     - theme: alt
-      text: Build a CRUD module
-      link: /en/crud
+      text: Local setup
+      link: /en/start
 features:
-  - title: Trace a request
-    details: Follow a site query through authentication, tenant isolation and field permissions.
-    link: /en/architecture
-    linkText: Explore the request path
-  - title: Sync the API
-    details: Export OpenAPI from NestJS and generate a typed Vue client and permission keys.
-    link: /en/contracts
-    linkText: Generate a client
-  - title: Connect a website
-    details: Load published content and localized navigation from your Nuxt server.
-    link: /en/cms
-    linkText: See the Nuxt example
+  - title: Accounts and access
+    details: Trace access through tenant plans, organizations, roles and field permissions.
+    link: /en/access
+  - title: Build a module
+    details: Follow the sample order from API contract and code generation to a searchable list and editor.
+    link: /en/crud
+  - title: Route an approval
+    details: Choose a form or document, route it to reviewers and track the request in the inbox.
+    link: /en/workflow
+  - title: Member sign-in
+    details: Set up web and app entry points, registration, linked identities and active devices.
+    link: /en/members
+  - title: Multilingual sites
+    details: Manage navigation, models and translations, then deliver published content to Nuxt.
+    link: /en/sites
+  - title: API reference
+    details: Look up request paths, operation IDs and permissions, then open the relevant guide.
+    link: /en/api
 ---

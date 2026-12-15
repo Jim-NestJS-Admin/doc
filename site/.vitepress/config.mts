@@ -1,27 +1,22 @@
 import { defineConfig } from 'vitepress'
 
+import { groups } from './groups.mjs'
+
 function navigation(en: boolean) {
   const path = en ? '/en/' : '/'
-  const guide = [
-    ['start', '本地启动', 'Local setup'],
-    ['architecture', '请求与权限', 'Requests and access'],
-    ['crud', '开发 CRUD 模块', 'Build a CRUD module'],
-    ['contracts', '同步接口', 'Sync the API'],
-    ['cms', '用 Nuxt 读取内容', 'Fetch content in Nuxt'],
-    ['approval', '接入内容审核', 'Review CMS content'],
-    ['testing', '测试与排错', 'Testing and debugging']
-  ].map(([slug, zh, english]) => ({text: en ? english : zh, link: path + slug}))
   return {
     nav: [
       {text: en ? 'Guide' : '开发指南', link: path + 'start'},
-      {text: 'CMS', link: path + 'cms'},
+      {text: en ? 'Modules' : '功能地图', link: path + 'modules'},
+      {text: en ? 'API reference' : '接口速查', link: path + 'api'},
       {text: en ? 'Repositories' : '代码仓库', items: ['server','admin','doc'].map(name=>({text:name,link:'https://github.com/Jim-NestJS-Admin/'+name}))}
     ],
     sidebar: [
-      {text:en?'Get started':'项目入门',items:guide.slice(0,2)},
-      {text:en?'Develop':'开发实践',items:guide.slice(2,4)},
-      {text:en?'Integrate':'业务接入',items:guide.slice(4,6)},
-      {text:en?'Verify':'质量保障',items:guide.slice(6)}
+      {text: en ? 'Module map' : '功能地图', link: path + 'modules'},
+      ...groups.map(([zh, english, entries]) => ({
+        text: en ? english : zh, collapsed: false,
+        items: entries.map(([slug, cn, title]) => ({text: en ? title : cn, link: path + slug}))
+      }))
     ],
     outline:{level: [2,3] as [number,number], label: en ? 'On this page' : '本页目录'},
     editLink:{pattern:'https://github.com/Jim-NestJS-Admin/doc/edit/main/site/:path',text: en?'Edit this page':'在 GitHub 上编辑'},
