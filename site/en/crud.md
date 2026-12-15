@@ -26,3 +26,28 @@ Follow the site resource in `server/src/modules/cms`. The entity, query options,
 ## Verify
 
 Create records with the same code in two isolated test tenants and verify separate results. Check the add button, visible fields and direct write requests with a read-only account.
+
+## Query the sample order module
+
+See `admin/src/views/order/test/index.vue` and `server/src/modules/order`. Search by order number or use equality filters for unit price, quantity and state. Query the first page as the signed-in user.
+
+```ts
+import { api } from '@/api/client'
+
+const { data } = await api.orderTestPage({
+  body: { keyword: 'DEMO', page: 1, size: 20 }
+})
+const { list, total } = data
+```
+
+Replace `DEMO` with part of a sample order number. Combine quick search with advanced filters from the toolbar and check the total. Verify field access in the list, details and export. In split layouts, reset selection and pagination when the tree node changes. In virtual tables, scroll before checking that row actions target the correct record.
+
+[Order API and permissions](./api#crud) · [Code generation and layouts](./codegen)
+
+## Model relationships and concurrent edits
+
+- **Tree resources** such as categories need parent checks. Try moving a node beneath its descendant and deleting a parent with children. Verify both operations are rejected.
+- **Master and detail** resources submit changes through the parent. In `children`, each child collection uses `added` for new rows with a unique `clientId`, `updated` for changed rows with an `id` and changed values, and `deleted` for IDs to remove. New parents accept only `added`. See `server/src/core/crud/crud-children.ts`.
+- **Concurrent writes** include the parent `version` even for detail-only changes. On conflict, reload before editing. For batch operations, include an unauthorized row in an isolated test and check that no partial changes persist.
+
+These patterns require the corresponding resource declarations. The sample order above demonstrates a single table.

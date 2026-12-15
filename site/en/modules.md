@@ -1,0 +1,57 @@
+# Module map
+
+Start with a task or jump to a module below. Available menus depend on deployment settings, the tenant plan and your role.
+
+| Task | Reading order |
+| --- | --- |
+| A user can sign in but cannot see a menu | [Tenants and plans](./tenant) → [Organizations and roles](./access) → [Layout, routes and locales](./frontend) |
+| Turn an existing table into an admin page | [Code generation and layouts](./codegen) → [CRUD and sample orders](./crud) → [Sync the API](./contracts) |
+| Submit leave and track its approval | [Forms and submissions](./forms) → [Workflows and approvals](./workflow) → [Inbox and pending tasks](./inbox) |
+| Sign members in on web and app | [Members and devices](./members) → [Runtime and health checks](./runtime) |
+| Publish translated articles to Nuxt | [Sites, languages and menus](./sites) → [CMS document review](./approval) → [Nuxt delivery](./cms) |
+| Connect an external identity | [WeCom, DingTalk and Feishu](./integrations) → [OAuth, SSO and grants](./oauth) |
+| Debug missing notifications | [Inbox and pending tasks](./inbox) → [WebSocket updates](./realtime) → [Logs and diagnostics](./audit) |
+
+## Development
+
+- [Local setup](./start)
+- [Request lifecycle](./architecture)
+- [Layout, routes and locales](./frontend)
+- [Page source index](./views)
+- [CRUD and sample orders](./crud)
+- [Code generation and layouts](./codegen)
+- [Sync the API](./contracts)
+
+## Identity and access
+
+- [Sign-in and profile](./login)
+- [Tenants and plans](./tenant)
+- [Organizations and roles](./access)
+- [Members and devices](./members)
+
+## Business workflows
+
+- [Forms and submissions](./forms)
+- [Workflows and approvals](./workflow)
+- [Inbox and pending tasks](./inbox)
+- [Files and storage](./files)
+- [Sites, languages and menus](./sites)
+- [Nuxt delivery](./cms)
+- [CMS document review](./approval)
+
+## Integrations
+
+- [WeCom, DingTalk and Feishu](./integrations)
+- [OAuth, SSO and grants](./oauth)
+- [MCP tools and approvals](./mcp)
+- [AI drafts and usage](./ai)
+
+## Operations
+
+- [Dictionaries and numbering](./settings)
+- [Schedules and queues](./tasks)
+- [WebSocket updates](./realtime)
+- [Logs and diagnostics](./audit)
+- [Runtime and health checks](./runtime)
+- [Testing and debugging](./testing)
+- [API reference](./api)

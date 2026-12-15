@@ -1,0 +1,42 @@
+// 页面标识、中文标题、英文标题、可选的接口资源前缀。导航和契约检查共用。
+export const groups = [
+  ['上手与开发', 'Development', [
+    ['start', '本地启动', 'Local setup'],
+    ['architecture', '请求与权限', 'Request lifecycle'],
+    ['frontend', '布局、路由与多语言', 'Layout, routes and locales'],
+    ['views', '业务页面与源码', 'Page source index'],
+    ['crud', 'CRUD 与订单示例', 'CRUD and sample orders', 'admin/order'],
+    ['codegen', '代码生成与模块配置', 'Code generation and layouts', 'admin/dev admin/system/page-config'],
+    ['contracts', '同步接口', 'Sync the API']
+  ]],
+  ['账号与组织', 'Identity and access', [
+    ['login', '登录与个人中心', 'Sign-in and profile', 'admin/auth admin/session'],
+    ['tenant', '租户、套餐与配额', 'Tenants and plans', 'admin/platform/tenant admin/platform/package'],
+    ['access', '组织、角色与字段权限', 'Organizations and roles', 'admin/system/user admin/system/user-role admin/system/user-supervisor admin/system/role admin/system/menu admin/system/field admin/system/field-perm admin/system/role-field admin/system/permission admin/system/org'],
+    ['members', '会员、登录入口与设备', 'Members and devices', 'admin/member web/member app/member']
+  ]],
+  ['业务与协作', 'Business workflows', [
+    ['forms', '表单设计与提交记录', 'Forms and submissions', 'admin/form'],
+    ['workflow', '流程设计与审批工作台', 'Workflows and approvals', 'admin/workflow'],
+    ['inbox', '站内信与审批待办', 'Inbox and pending tasks', 'admin/notify'],
+    ['files', '文件、预览与存储', 'Files and storage', 'admin/file'],
+    ['sites', '多站点、语言与菜单', 'Sites, languages and menus', 'admin/cms'],
+    ['cms', 'Nuxt 内容分发', 'Nuxt delivery'],
+    ['approval', 'CMS 单据审批', 'CMS document review']
+  ]],
+  ['应用与集成', 'Integrations', [
+    ['integrations', '企微、钉钉与飞书', 'WeCom, DingTalk and Feishu', 'admin/social admin/integration'],
+    ['oauth', 'OAuth、SSO 与授权', 'OAuth, SSO and grants', 'admin/oauth'],
+    ['mcp', 'MCP 工具与确认', 'MCP tools and approvals', 'admin/mcp'],
+    ['ai', 'AI 草稿、模板与用量', 'AI drafts and usage', 'admin/ai']
+  ]],
+  ['配置与运维', 'Operations', [
+    ['settings', '字典、参数与编码', 'Dictionaries and numbering', 'admin/system/dict-type admin/system/dict-item admin/system/parameter admin/system/code-rule admin/system/code-sequence'],
+    ['tasks', '定时任务与队列', 'Schedules and queues', 'admin/task'],
+    ['realtime', 'WebSocket 实时通信', 'WebSocket updates', 'admin/realtime admin/platform/realtime'],
+    ['audit', '日志与故障定位', 'Logs and diagnostics', 'admin/system/login-log admin/system/operation-log'],
+    ['runtime', '环境配置与健康检查', 'Runtime and health checks'],
+    ['testing', '测试与排错', 'Testing and debugging'],
+    ['api', '接口速查', 'API reference']
+  ]]
+]

@@ -1,0 +1,30 @@
+# Runtime and health checks
+
+## Upgrade an existing development environment
+
+Back up local data and check `DB_NAME` and the connection target. For first-time setup see [Local setup](./start). Run these commands in `server` when needed.
+
+| Command | Use case |
+| --- | --- |
+| `pnpm migration:local` | Apply new migrations to the local development database |
+| `pnpm menus:local` | Sync local menus and permission caches after adding modules |
+
+Sign in again and check plans and roles. Keep local initialization commands away from production.
+
+## Check configuration by feature
+
+| Feature | Server settings |
+| --- | --- |
+| Browser origins | Set `AUTH_ADMIN_ORIGINS`, `CORS_WEB_ORIGINS` and `CORS_APP_ORIGINS` separately |
+| Developer tools | `SWAGGER_ENABLED` and `CODEGEN_ENABLED`, with code generation limited to development |
+| Integrations and AI | Manage `INTEGRATION_MASTER_KEY` and `AI_MASTER_KEY` independently |
+| Authorization | `OAUTH_ENABLED`, `OAUTH_ISSUER`, signing and encryption keys |
+| MCP | `MCP_ENABLED`, `MCP_ALLOWED_ORIGINS`, tenant settings and role admission |
+
+See `server/.env.example` for variable names. Keep secrets on the server. Use HTTPS for sign-in and authorization callbacks. Verify origins and trusted proxies behind a reverse proxy.
+
+## Health and retries
+
+Call `GET /health` on the backend. A healthy response has `status` set to `ok`. A failed check produces HTTP 503. Inspect `checks` for individual results. Health checks live outside the admin OpenAPI.
+
+For writes covered by the idempotency interceptor, reuse the same `Idempotency-Key` when retrying a request. Use a new key for a different action. On a version conflict, reload the data and review changes with the user.

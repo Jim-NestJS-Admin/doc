@@ -3,8 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "sync:api": "node scripts/reference.mjs --sync",
+    "check:api": "node scripts/reference.mjs --verify",
     "dev": "vitepress dev site --host 127.0.0.1",
-    "build": "node scripts/check.mjs && vitepress build site",
+    "build": "node scripts/check.mjs && vitepress build site && node scripts/links.mjs",
     "preview": "vitepress preview site --host 127.0.0.1"
   },
   "devDependencies": {

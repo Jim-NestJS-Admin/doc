@@ -33,3 +33,7 @@ const sites = data.list
 ## 常见冲突
 
 若另一分支也改动了接口，先合并服务端 DTO 和控制器的实际变更，再重新生成两端文件。检查新操作是否具有唯一的 `operationId`，以及是否绑定了正确的权限。
+
+## 更新开发文档
+
+后台和会员 OpenAPI 更新后，在与 `server`、`admin` 同级的 `doc` 仓库执行 `npm run sync:api` 和 `npm run check:api`。新增资源需要在 `site/.vitepress/groups.mjs` 分配到唯一的指南。同步两种语言的操作示例，再执行 `npm run build`。可在[接口速查](./api)按操作名核对权限。
