@@ -7,6 +7,7 @@ Start with a task or jump to a module below. Available menus depend on deploymen
 | A user can sign in but cannot see a menu | [Tenants and plans](./tenant) → [Organizations and roles](./access) → [Layout, routes and locales](./frontend) |
 | Turn an existing table into an admin page | [Code generation and layouts](./codegen) → [CRUD and sample orders](./crud) → [Sync the API](./contracts) |
 | Submit leave and track its approval | [Forms and submissions](./forms) → [Workflows and approvals](./workflow) → [Inbox and pending tasks](./inbox) |
+| Collect payment and receiving details in parallel | [Tutorial: multi-form approvals](./node-forms) |
 | Sign members in on web and app | [Members and devices](./members) → [Runtime and health checks](./runtime) |
 | Publish translated articles to Nuxt | [Sites, languages and menus](./sites) → [CMS document review](./approval) → [Nuxt delivery](./cms) |
 | Connect an external identity | [WeCom, DingTalk and Feishu](./integrations) → [OAuth, SSO and grants](./oauth) |
@@ -33,6 +34,7 @@ Start with a task or jump to a module below. Available menus depend on deploymen
 
 - [Forms and submissions](./forms)
 - [Workflows and approvals](./workflow)
+- [Tutorial: multi-form approvals](./node-forms)
 - [Inbox and pending tasks](./inbox)
 - [Files and storage](./files)
 - [Sites, languages and menus](./sites)

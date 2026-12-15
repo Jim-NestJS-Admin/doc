@@ -21,9 +21,9 @@ features:
   - title: 开发一个业务模块
     details: 用订单示例接入查询、详情和表单，了解代码生成和接口同步。
     link: /crud
-  - title: 搭建审批流程
-    details: 选择表单或业务单据，设置分支和办理人，在消息中心跟踪待办。
-    link: /workflow
+  - title: 实战：采购会审
+    details: 跟着截图配置并行分支，让财务和仓库分别填表，再用 TypeScript 读取和提交待办。
+    link: /node-forms
   - title: 接入网站与 App 会员
     details: 配置登录入口和注册方式，管理会员身份与在线设备。
     link: /members

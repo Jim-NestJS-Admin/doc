@@ -21,9 +21,9 @@ features:
   - title: Build a module
     details: Follow the sample order from API contract and code generation to a searchable list and editor.
     link: /en/crud
-  - title: Route an approval
-    details: Choose a form or document, route it to reviewers and track the request in the inbox.
-    link: /en/workflow
+  - title: Review a purchase request
+    details: Follow the screenshots to collect two responses in parallel, then read and submit tasks in TypeScript.
+    link: /en/node-forms
   - title: Member sign-in
     details: Set up web and app entry points, registration, linked identities and active devices.
     link: /en/members

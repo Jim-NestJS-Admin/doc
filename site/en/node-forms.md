@@ -1,0 +1,177 @@
+# Collect multiple forms on one purchase request
+
+A buyer requests **12 office chairs**. Finance records the payment purpose. Receiving records the storage location. Both teams can work at the same time. A final reviewer checks their answers against the original request.
+
+This tutorial records information only. It does not initiate payments or change inventory. The screenshots use the English interface with Chinese names and data entered in the sample tenant.
+
+![Finance and Receiving run in parallel before final review](/images/workflow/flow-en.png)
+
+## 1. Create the forms
+
+In a test tenant, go to **Forms and workflows → Form definitions**. Create three [forms](./forms). Give each a required text input with the key `note`. Reusing the same key makes it easy to check that responses stay separate.
+
+| Form | Field | Completed by | Example |
+| --- | --- | --- | --- |
+| 采购申请 · Purchase request | Purchase reason | Requester | 办公椅 12 把 · 12 office chairs |
+| 财务核验 · Finance check | Payment purpose | Finance | 办公费 · Office expenses |
+| 仓库登记 · Receiving | Storage location | Warehouse | A-02 |
+
+Assign different people to Finance and Receiving. In this example the test administrator also performs the final review. You can assign a third person instead.
+
+::: tip When is the main form enough?
+If Finance only needs to correct an amount, give that step edit access to the amount under **Form field permissions**. Use task forms when you need a separate response from each person or when two teams must work independently.
+:::
+
+## 2. Attach a form to each step
+
+1. Create a workflow in **Workflow management**. Open its settings, choose **Custom form**, and select **采购申请 · v1** as the main form.
+2. Use **＋** below the requester to add a parallel branch group. Add an approval step to each branch. Assign one to Finance and the other to Receiving.
+3. Select the Finance step and open **Task form**. Choose **财务核验 · v1**. Check that the field preview shows a required payment purpose. Bind **仓库登记 · v1** to Receiving.
+4. Add a final review step **after the merge**. Leave its form empty. Enable **Review other responses in this round** here only.
+5. Check the workflow, save a draft, and publish it from the list. The two branch cards should now indicate that a form is required.
+
+![The Finance step has a required payment purpose and no access to other responses](/images/workflow/settings-en.png)
+
+A step with a form cannot pass automatically when no reviewer is available or skip a repeat reviewer. With unanimous approval each reviewer submits a separate response. The workflow pins each form revision. If Finance creates v2, update the binding on a new workflow revision and publish it to start using v2.
+
+## 3. Test both branches
+
+**Requester** — Open the approval workbench, start a purchase request and enter “12 office chairs”. Both teams should receive a task.
+
+**Finance** — Open the pending task in the [inbox](./inbox). Enter “Office expenses” and approve it. Final review should still be waiting for Receiving.
+
+**Receiving** — Open the pending task in the workbench. Try approving with the field empty to check validation. Enter `A-02` in the blue section and approve. The request below still says “12 office chairs”.
+
+![Receiving enters A-02 without changing the original purchase request](/images/workflow/fill-en.png)
+
+**Final reviewer** — Open the new task. Under **Submitted task forms**, verify the two read-only responses. Each shows the step, reviewer, round, form revision and submission time. Approve once both entries match the request.
+
+![Final review shows the original request and two independent responses](/images/workflow/review-en.png)
+
+::: details What happens on return, transfer or resubmission?
+- A return or transfer does not require a completed task form. Unsaved answers do not follow the task.
+- A resubmission starts a new round with blank forms. Reviewers can still read their own earlier responses by round.
+- Access to other people's responses covers submitted entries in this round only, subject to field permissions. Being the requester does not automatically grant that access.
+:::
+
+## 4. Integrate a custom client
+
+The built-in workbench already handles the steps above. For a custom admin view, [sync the API types](./contracts) and use the generated client in `admin/src/api/client.ts`. The examples below run inside the admin project's `src` tree.
+
+### Choose the right ID
+
+| Source | Destination |
+| --- | --- |
+| Form definition row's `id` | Use as `formDefinitionId` or `taskFormId`. This identifies a specific revision. Do not send the text `v1`, a form code or a submission ID |
+| Pending task's `instanceId` | Use as `id` when reading the document |
+| Pending task's `id` and `version` | Pass `taskId` to open the editable step. Send the task's own `id` and `version` on approval |
+
+### Read an assigned task
+
+```ts [inspect-task.ts]
+import { api } from "@/api/client"
+
+export async function inspectTask(instanceId: string, taskId: string) {
+  const { data } = await api.workflowInstanceDocument({
+    body: { id: instanceId, taskId }
+  })
+  return {
+    main: data.form?.values,
+    pending: data.taskForm,
+    history: data.taskForms ?? []
+  }
+}
+```
+
+`main` holds the request. `pending` describes the form to complete. `history` contains only the responses the caller can read. Omitting `taskId` opens a read-only view. Honor `fieldStates`. If `blocked` is true, disable approval and ask an administrator to check access to required fields.
+
+### Submit a storage location
+
+```ts [record-location.ts]
+import { api } from "@/api/client"
+
+export async function recordLocation(
+  taskId: string, location: string, requestKey: string
+) {
+  const { data: task } = await api.workflowTaskInfo({ body: { id: taskId } })
+  if (task.status !== "pending" || task.nodeId !== "warehouse") {
+    throw new Error("Expected a pending warehouse task")
+  }
+  return api.workflowTaskApprove({
+    body: {
+      id: task.id, version: task.version,
+      taskValues: { note: location }
+    }
+  }, { headers: { "Idempotency-Key": requestKey } })
+}
+```
+
+Generate a `requestKey` once with `crypto.randomUUID()` when the reviewer confirms. For a retry of the same request reuse the exact body and key. On `409`, reload the task before making a new decision. The node ID `warehouse` comes from the example below. Substitute the actual ID when using a visual design.
+
+Send the step's answers in `taskValues`. Put any permitted edits to the main form in `values`. **Send one approval request.** The server saves the answers and advances the workflow in one transaction. No separate form submission is needed.
+
+::: details Build the same workflow in TypeScript
+Pass the three form revision IDs and the reviewer IDs to `purchaseFlow(forms, users)`. Put the result in the `data` field of `POST /admin/workflow/definition/add`, then publish the saved draft. Only the final step enables `reviewForms`.
+
+```ts [purchase-flow.ts]
+import type { components } from "@/api/schema"
+
+type Node = components["schemas"]["WorkflowNode"]
+type Definition = components["schemas"]["WorkflowDefinitionInput"]
+
+export function purchaseFlow(
+  forms: { main: string; finance: string; warehouse: string },
+  users: { finance: string; warehouse: string; review: string }
+): Definition {
+  function step(id: string, name: string, user: string): Node {
+    return {
+      id, name, type: "approve",
+      actor: { type: "users", ids: [user] },
+      mode: "all", empty: "stop", skipRepeated: false,
+      rejectTo: "applicant"
+    }
+  }
+
+  return {
+    name: "采购会审", category: "采购", description: "按部门独立填写",
+    formDefinitionId: forms.main,
+    designer: {
+      schemaVersion: 1,
+      nodes: [
+        {
+          id: "parallel", type: "parallel", name: "部门会审",
+          branches: [
+            {
+              id: "b_fin", name: "财务",
+              nodes: [{
+                ...step("finance", "财务核验", users.finance),
+                taskFormId: forms.finance
+              }]
+            },
+            {
+              id: "b_wh", name: "仓库",
+              nodes: [{
+                ...step("warehouse", "仓库登记", users.warehouse),
+                taskFormId: forms.warehouse
+              }]
+            }
+          ]
+        },
+        { ...step("review", "复核", users.review), reviewForms: true }
+      ]
+    }
+  }
+}
+```
+:::
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| No blue form section | Open your current pending task. Verify that its published version has a form bound to this step. The final reviewer has no new form to fill |
+| A response is missing | Check the position of the final step, the review switch and field visibility |
+| The submissions list has no Finance entry | Open the approval document. Task responses belong to the workflow and do not appear as standalone submissions |
+| Both branches need to edit the same main field | Record separate answers and reconcile them after the merge to avoid concurrent writes |
+
+See also [Workflows](./workflow) · [CMS review](./approval) · [Endpoints and permissions](./api#workflow)

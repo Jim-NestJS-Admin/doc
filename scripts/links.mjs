@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { groups } from '../site/.vitepress/groups.mjs'
 
@@ -15,6 +15,11 @@ for (const prefix of ['', 'en/']) {
 let count = 0
 for (const [path, html] of pages) {
   const base = new URL(path, 'https://preview.invalid')
+  for (const [, src] of html.matchAll(/<img\s[^>]*?\bsrc="([^"]*)"/g)) {
+    const url = new URL(src, base)
+    if (url.origin !== base.origin) continue
+    assert.ok(url.pathname.startsWith('/doc/') && existsSync('site/.vitepress/dist/' + decodeURIComponent(url.pathname.slice(5))), path + ' 图片失效 ' + src)
+  }
   for (const [, href] of html.matchAll(/<a\s[^>]*?\bhref="([^"]*)"/g)) {
     const url = new URL(href, base)
     if (url.origin !== base.origin) continue

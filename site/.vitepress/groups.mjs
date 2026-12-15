@@ -18,6 +18,7 @@ export const groups = [
   ['业务与协作', 'Business workflows', [
     ['forms', '表单设计与提交记录', 'Forms and submissions', 'admin/form'],
     ['workflow', '流程设计与审批工作台', 'Workflows and approvals', 'admin/workflow'],
+    ['node-forms', '实战：采购多表单审批', 'Tutorial: multi-form approvals'],
     ['inbox', '站内信与审批待办', 'Inbox and pending tasks', 'admin/notify'],
     ['files', '文件、预览与存储', 'Files and storage', 'admin/file'],
     ['sites', '多站点、语言与菜单', 'Sites, languages and menus', 'admin/cms'],
