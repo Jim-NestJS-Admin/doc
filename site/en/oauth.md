@@ -16,7 +16,20 @@ Create an SSO application under Applications and authorization → OAuth applica
 
 1. Start authorization in a test client. Verify the application and scopes on the consent page. Complete the callback and check the identity returned to the client.
 2. Keep the admin session open and start sign-in from the client again to verify session reuse. For callback failures, compare the registered redirect URI exactly and check the authorization audit.
-3. Inspect the grant in Profile → My authorizations. Revoke the test grant and check that its previous access and refresh tokens no longer work.
+3. Inspect the grant in Profile → My authorizations. Revoke the test grant and verify that its old access token can no longer read the identity. An identity client requesting only `openid` receives no refresh token.
+
+### When to sign in again
+
+Suppose a portal has finished sign-in and the user also has an admin tab open. Check these cases with a test account.
+
+| What happens in the admin session | What the portal should do |
+| --- | --- |
+| Normal refresh of the admin credentials | The session and its version stay the same. The portal can continue checking identity. |
+| Switching organizations changes the session version | The old access token gets a 401 from `/oauth/userinfo`. End the local session and start sign-in again. Discard any identity check from the previous organization. |
+| An administrator ends this session | The next identity check fails even if the portal cookie has time left. |
+| The session ends between consent and code exchange | `/oauth/token` returns 400 with `invalid_grant`. Start sign-in again with a new authorization request instead of retrying the code. |
+
+Activity in the portal alone does not extend the admin idle timeout. Prompt the user to sign in again when the admin session expires.
 
 ## End application sessions after admin sign-out
 
