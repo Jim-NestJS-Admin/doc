@@ -84,7 +84,14 @@ Finance should handle the request personally, explain a return and finish within
 
 **Why is the overdue task still in my inbox?** If you chose automatic escalation, check the timeout entry in the approval history. Suppose Alex belongs to the purchasing review group but Alex’s supervisor does not. If applicants can only pick reviewers from this group, the task stays with Alex. The system sends Alex one reminder and records that no eligible supervisor was available. Check the reporting relationship, account status and candidate pool. The supervisor must be eligible and cannot already be assigned to the same step. Changing the pool later does not rerun a completed timeout.
 
+**A deadline passed without a reminder. What should I check?** Verify that the published version used by the request has reminders enabled. Check the approval history and inbox. If there is no timeout entry, ask an operator to filter server logs by `tenantId`.
+
+- `workflow.timer.tenant_failed` means the tenant lookup or timer claim failed. Check the tenant directory and database connection. Other tenants continue to be scanned.
+- `workflow.timer.retry_failed` means the system could not save the next retry time after a task failed. Use `timerId` to investigate the database error. Unfinished work becomes eligible again when the original 60-second lease expires. There is no need to submit a new request.
+
 **How do I check that I have the right request?** When several requests share a title, check the title and instance number in the approval or return dialog. In “Purchase request · #302”, 302 identifies the workflow instance. Choose **Cancel** to edit the comment. If the workbench asks to discard changes, cancel the switch to keep your comment. Switching organizations or losing permission closes the pending action. Reopen the task in the current organization to check it again.
+
+**Review overdue platform tasks before upgrading.** The scheduler checks the platform (tenant `0`) separately from business tenants. If a previous version skipped timers for platform tasks that are still open, overdue tasks may now trigger reminders or supervisor transfers under their original rules. Review these tasks and timeout settings first.
 
 Apply migration `WorkflowDeadline1814906215540` to populate deadlines on existing pending tasks from their timers. The following approval node properties use minutes.
 
