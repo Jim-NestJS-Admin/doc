@@ -221,7 +221,8 @@ Read the current version via `POST /admin/workflow/task/delegation`. Send that v
 Suppose contract and purchasing requests both need compliance review. Create and publish a linear **Compliance** workflow first. Bind the contract workflow to the exact same form revision and select **Compliance** under **Final subprocess**. Save, publish and check the steps in a request.
 
 - The additional steps run on the same request with its access controls, history and transaction. Only final compliance approval completes the request. Resubmission starts at the beginning.
-- The child version is pinned. To adopt a newer one, revise the parent, select the new version and publish.
+- Disabled options show the reason next to the name. You cannot select another revision of the same workflow or nest a workflow that already has a subprocess. If you see “Unavailable or inaccessible option”, check whether you can view that revision.
+- Suppose a purchase workflow draft uses Compliance v1 (Alex). Publishing Compliance v2 (Sam) before publishing that draft leaves the draft on v1. To switch to Sam, revise the purchase workflow, select Compliance v2 and publish. New requests use v2. A rejected request originally sent through v1 starts again from the beginning of its original workflow and still uses v1.
 - Use one linear child. Nesting, self-references, different form revisions and direct business documents are excluded. The child cannot include branches, repeated approval skipping, task-form history review, independent attendance recording or resume-on-return.
 
 Pass the published version ID inside the parent's `designer`. Send only the parent's own nodes. The server appends the steps from the pinned revision.
