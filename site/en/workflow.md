@@ -164,7 +164,8 @@ Eligibility is checked at start, assignment and transfer. Replace the sample IDs
 Suppose a department lead approved your request and Finance wants an explanation. Enable **Return to rejecting reviewer for comments only** and publish a new form workflow version. Assign one named member per step, stop on missing reviewers, disable skipping and omit task forms.
 
 - Open the returned request as its applicant, add a comment and resubmit. If the request contains no form edits, Finance receives a new task. Old tasks cannot be reused.
-- Submitting a field starts approval from the beginning, even if the field has its original value.
+- Change the purpose from “Travel” to “Conference” and click **Resubmit**. The dialog explains that approval will restart. Click **Cancel** to keep editing. Restore “Travel” and leave all other fields unchanged to submit only your comment. When calling the API directly, any field in `values` restarts approval, even if its value is unchanged.
+- Choose **Withdraw** to end the request. Unsaved form edits are discarded. You can still withdraw after a failed preview once all uploads and previews have finished. If another window has already processed the same version, refresh and check the status before acting again.
 
 Restarting is the default. Conditional, parallel, multi-reviewer, task-form and direct business workflows retain their existing routes. Set this property in an eligible `designer` object.
 
