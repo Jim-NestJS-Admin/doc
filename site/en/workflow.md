@@ -188,6 +188,10 @@ The following properties belong to the approval node. The transfer API accepts `
 3. Check the history of a new request. Tasks stay with the owner if the delegate is disabled, lacks permissions or submitted the request. Delegation never follows a second hop.
 4. To end it early, reopen the dialog and click **Stop delegation**. Tasks already assigned stay with the delegate.
 
+On phones, select **Start** and **End** separately. On desktop, use the date range picker. For example, select 09:00 to 18:00 next Friday for a day off. The end must come after the start and be within the next 90 days. If the start time has passed while you were reviewing the confirmation, choose a new time and save again. You can stop delegation without changing the dates.
+
+Switching organizations, signing out or leaving the workbench discards unconfirmed changes. Reopen **Leave delegation** in the intended organization to check the delegate and dates.
+
 Read the current version via `POST /admin/workflow/task/delegation`. Send that version, `enabled: true`, `delegateId` and millisecond timestamps `startsAt` and `endsAt` to `POST /admin/workflow/task/save-delegation`. To stop, use the following body with the current version.
 
 
