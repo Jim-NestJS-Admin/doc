@@ -15,3 +15,9 @@
 .VPHome .name, .VPHome .text { letter-spacing: -.035em; text-wrap: balance; }
 .VPFeature .title { font-size: 18px; }
 .vp-doc p, .vp-doc li { line-height: 1.85; }
+
+.vp-doc a > img[src*="/images/guides/"] {
+  cursor: zoom-in;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+}

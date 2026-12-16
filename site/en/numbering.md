@@ -38,6 +38,10 @@ Try changing the prefix to `IN-` and the width to 6.
 The editor uses the starting value. The details view estimates upcoming numbers from the current sequence. Neither preview allocates or reserves a number.
 :::
 
+Compare all three segments and the example below them. If you see the default prefix, edit the first literal and check again.
+
+[![Daily purchase number segments and preview](/images/guides/numbering-en.png)](/images/guides/numbering-en.png)
+
 ## When do I need a binding?
 
 Saving a rule stores the format. A binding tells the system **which field receives the number**. Check the target and impact before proceeding.
@@ -55,3 +59,27 @@ Saving a rule stores the format. A binding tells the system **which field receiv
 | Return to old numbering | History is read-only. Replacement leaves existing numbers intact. Previously bound rules cannot be reused. Check with the process owner first |
 
 Continue to [list and form layouts](./page-settings) · [System settings](./settings)
+
+## Developer example
+
+This calls the preview used by the draft editor. It returns examples without consuming a sequence number.
+
+Use this in the signed-in admin app, inside an async function or Vue `<script setup>`.
+
+```ts
+import { api } from '@/api/client'
+
+const { data } = await api.codeRuleValidate({
+  body: {
+    data: {
+      timezone: 'Asia/Shanghai', resetPeriod: 'day', start: '1',
+      segments: [
+        { type: 'literal', value: 'PO-' },
+        { type: 'date', format: 'yyyyMMdd' },
+        { type: 'sequence', width: 4 }
+      ]
+    }
+  }
+})
+console.log(data.codes)
+```

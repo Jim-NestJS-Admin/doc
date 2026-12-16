@@ -25,6 +25,10 @@ curl -sS https://api.example.com/.well-known/oauth-protected-resource/mcp
 
 Check `resource` and `authorization_servers`. This only verifies discovery. Tool calls need an OAuth access token for that resource. An admin login token will fail.
 
+In **MCP → MCP设置**, check the tenant switch. The example shows it off. Ask the administrator before enabling access.
+
+[![Tenant MCP switch and permissions](/images/guides/mcp-en.png)](/images/guides/mcp-en.png)
+
 ## 2. Discover what the current identity can do
 
 Try asking the assistant “Read up to five system parameters from the first page. Return only visible key names. Omit values and make no changes.”
@@ -99,3 +103,16 @@ An empty `list` means the query matched no visible records. Compare the keys wit
 High-risk actions initiated by a person go to **MCP → Pending operations**. Review the application, identity, target and arguments before deciding. A client link only opens the confirmation page. If you have an `operationId`, use `operation_status` to check progress. A service account exemption affects only confirmation for the specified client, organization and permission. It grants no extra business access.
 
 Next: [Expose a CRUD resource to MCP](./mcp-development) · [MCP admin API](./api#mcp)
+
+## Developer example
+
+An administrator can check deployment and tenant enablement separately. If both are true, continue with role and client grants.
+
+Use this in the signed-in admin app, inside an async function or Vue `<script setup>`.
+
+```ts
+import { api } from '@/api/client'
+
+const { data } = await api.mcpConfiguration({})
+console.log(data.deployed, data.enabled)
+```

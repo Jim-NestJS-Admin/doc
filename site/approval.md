@@ -1,5 +1,9 @@
 # 接入 CMS 内容审核
 
+**先识别会直接上线的状态。** 在内容工作台选中示例官网，点「审核与分发」。图中是「不经审批，直接发布」。此时先不要点发布，按下文完成流程绑定。
+
+[![发布审批流程当前允许直接发布](/images/guides/approval-zh.png)](/images/guides/approval-zh.png)
+
 ## 直接审批 CMS 稿件
 
 管理端和服务端都升级到支持业务单据的版本后，先执行数据库迁移 `WorkflowBusiness1814906215535`。无需新建审批表单。
@@ -32,3 +36,18 @@
 已绑定可见文本字段 `title` 的旧流程仍可用。旧表单也可包含 `slug`、`locale`、`summary` 和 `body`。
 
 在审核表单放一个可见的「关联 CMS 内容」字段即可。站点送审时由服务端绑定该语言的具体稿件版本。审批详情按当前 CMS 权限加载，已有内容不会随新草稿改变。普通表单也可以手工选择内容。若送审前已经改稿，重新选择最新稿件。读取历史版本需要内容详情权限。
+
+## 开发示例
+
+在内容工作台页面传入选中站点的 ID，核对流程绑定。`workflowId` 为空时先别发布。
+
+把函数放在 admin/src 下的 TypeScript 模块中，在站点设置页传入选中站点的记录 ID。
+
+```ts
+import { api } from '@/api/client'
+
+export async function checkBinding(siteId: string) {
+  const { data } = await api.cmsContentConfig({ body: { siteId } })
+  console.log(data.workflowId, data.hasKey)
+}
+```

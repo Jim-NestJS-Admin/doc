@@ -14,6 +14,10 @@ For your own columns, try the column settings at the top right of the business l
 
 Missing module? Check whether you can open its business page. If the item is disabled, ask an administrator to check list access for the current organization. Custom pages outside the shared CRUD system may not appear here.
 
+Locate 订单测试 in the module list. Compare the preview with the field order below it.
+
+[![Order fields and table preview](/images/guides/page-settings-en.png)](/images/guides/page-settings-en.png)
+
 ## 2. Put Quantity before Unit price
 
 Find the column settings. Drag the handle on the Quantity (数量) row above Unit price (单价). Alternatively focus the handle and press **Alt + ↑**. Check **Header preview**.
@@ -52,3 +56,16 @@ Your initial order may differ. Check the relative positions of the two columns. 
 | Colleagues see different columns | Compare tenant, roles, personal column settings and access. Hiding a column changes layout. Restrict access using [field permissions](./access) |
 
 [System settings](./settings) · [Make your first code change](./first-change) · [Create a module](./codegen)
+
+## Developer example
+
+Read the catalog of configurable modules for this user. Check menu access if the sample order module is missing.
+
+Use this in the signed-in admin app, inside an async function or Vue `<script setup>`.
+
+```ts
+import { api } from '@/api/client'
+
+const { data } = await api.systemPageConfigCatalog({})
+console.log(data.menus.length)
+```

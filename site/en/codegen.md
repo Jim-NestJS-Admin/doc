@@ -2,6 +2,21 @@
 
 Use **Developer tools → Code generation** for a new resource. Use module configuration to change the presentation of an existing resource.
 
+## Preview a module without writing files
+
+1. Start the backend locally in development with `CODEGEN_ENABLED=true`. Use an authorized account and open **开发工具 → 代码生成 → New module**.
+2. For a practice equipment register choose **New table**. Import only when the table already exists. To explore existing orders, open the [CRUD example](./crud) instead of regenerating it.
+
+[![Generation wizard with source, table, fields, relations, options and preview](/images/guides/codegen-en.png)](/images/guides/codegen-en.png)
+
+Choose Next, enter `asset_device` and name it Equipment. Check the derived `asset`, `device` and `asset:device` values before choosing Single table.
+
+[![Equipment table, derived permission prefix and template](/images/guides/table-spec-en.png)](/images/guides/table-spec-en.png)
+
+Next, add a text field for the equipment name and enable list display and keyword search. Inspect fields and target files in Preview & generate. Return without writing files.
+
+**Check your result.** For “resource not found”, check backend mode and the flag, then restart locally. A visible menu alone does not load the generator.
+
 ## Practice with sample orders
 
 1. Enable the generator in a development environment and verify menu access. Choose a table or import a specification. Review primary keys, types, required fields and filters.
@@ -13,6 +28,19 @@ Use **Developer tools → Code generation** for a new resource. Use module confi
 Use the [module configuration guide](./page-settings) for columns, pagination and forms. Existing pages can use these settings without regenerating code.
 
 Select the resource in module configuration, adjust field, list or form settings, preview and save. Verify the result as a regular user. Restore an earlier revision from history if needed. If a column is still missing, check personal preferences and field permissions. Presentation settings cannot expand backend grants.
+
+## Developer example
+
+Read generator records. An empty array does not mean the database has no tables.
+
+Use this in the signed-in admin app, inside an async function or Vue `<script setup>`.
+
+```ts
+import { api } from '@/api/client'
+
+const { data } = await api.devCodegenList({})
+console.log(data.length)
+```
 
 [Requests and permissions](./api#codegen)
 

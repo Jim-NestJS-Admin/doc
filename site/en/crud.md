@@ -2,6 +2,10 @@
 
 Follow the site resource in `server/src/modules/cms`. The entity, query options, business rules and API each have a dedicated entry point.
 
+Open **业务模块 → 订单测试 → Add**, enter `50` for 单价 and `12` for 数量. Read the order number hint and cancel. If it requests a binding, see [numbering](./numbering). You can practice searches without creating orders.
+
+[![Quantity, unit price and automatic numbering hint](/images/guides/order-form-en.png)](/images/guides/order-form-en.png)
+
 ## Define a resource
 
 1. Start with `CmsSite` in `entity/cms.entity.ts`. Extend `BaseEntity`, declare edit and form rules with `@CrudField`, and validate field length and format. Scope unique indexes to the tenant.

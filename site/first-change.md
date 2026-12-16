@@ -14,6 +14,10 @@ const { port, permissions } = generatedCrud("orderTest", "order:test");
 
 `port` 告诉页面怎么读写数据，`permissions` 告诉页面每个按钮需要什么权限。`CrudPage` 是共用的列表和表单组件。CRUD 就是新增、查询、修改和删除这四类常用操作。
 
+修改前先搜索 `DEMO`，记住输入框左边没有文字。修改后用同样的条件对照。
+
+[![搜索 DEMO 后的订单查询区](/images/guides/crud-zh.png)](/images/guides/crud-zh.png)
+
 ## 2. 替换一小段模板
 
 保留原来的 `<script setup>` 和外层 `<div>`。只把原来的 `<CrudPage ... />` 替换成下面这一段，然后保存文件。

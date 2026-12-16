@@ -2,6 +2,10 @@
 
 先沿着已有的站点管理模块走一遍。在 `server/src/modules/cms` 中，站点字段、可查询列、业务校验和接口分别有明确的入口。
 
+先打开 **业务模块 → 订单测试 → 新增**，单价填 `50`，数量填 `12`，观察订单编码的提示后取消。若显示「请先绑定编码规则」，先看[编码规则](./numbering)。练习查询不需要创建订单。
+
+[![订单数量、单价与自动编码提示](/images/guides/order-form-zh.png)](/images/guides/order-form-zh.png)
+
 ## 定义资源
 
 1. 参照 `entity/cms.entity.ts` 的 `CmsSite`。实体继承 `BaseEntity`，用 `@CrudField` 标明可写场景和表单规则，用校验器限定长度和格式。涉及唯一值时设计租户范围的唯一索引。

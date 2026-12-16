@@ -2,6 +2,8 @@
 
 Start with a task or jump to a module below. Available menus depend on deployment settings, the tenant plan and your role.
 
+**How to use the examples**　Select a screenshot to open it at full size. Screenshots come from an isolated installation with sample data. The English interface retains some Chinese menu and field names supplied by the server. Match those names in the images. Start with a test tenant. Stop before saving shared settings, connecting providers or publishing. Developer examples use the [generated admin client](./contracts).
+
 | Task | Reading order |
 | --- | --- |
 | Evaluate the framework | [Project overview](./overview) → [When to choose Jim](./why) |

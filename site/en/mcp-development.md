@@ -15,6 +15,10 @@ Find `SystemParameterController` in `server/src/modules/system-log/controller/ad
 
 `ActionRegistry` discovers admin controllers at startup and invokes actions with Nest guards, interceptors and pipes. It skips platform, development, MCP and anonymous controllers. Actions without permission metadata or with tenant checks disabled are excluded. Routes requiring raw request or response objects, file streams or dynamic path parameters are unsuitable.
 
+Open the blocked resource picker and search for `system.parameter` or 系统参数. Check its state and press Esc. Selecting an entry blocks it.
+
+[![Blocked modules and resources picker](/images/guides/mcp-resource-en.png)](/images/guides/mcp-resource-en.png)
+
 ## 2. Declare read-only actions
 
 Assume you created a `Device` entity with a searchable `name` field using the [CRUD guide](./crud). This controller excerpt introduces a sample resource, `asset.device`, that you implement in your project.

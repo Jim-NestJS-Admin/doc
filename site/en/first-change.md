@@ -14,6 +14,10 @@ const { port, permissions } = generatedCrud("orderTest", "order:test");
 
 `port` tells the page how to read and write records. `permissions` maps buttons to permissions. `CrudPage` supplies a reusable list and form. CRUD stands for create, read, update and delete.
 
+Before editing, search for `DEMO`. The box has no label on its left. Repeat the search after the change.
+
+[![Order search with the DEMO filter applied](/images/guides/crud-en.png)](/images/guides/crud-en.png)
+
 ## 2. Replace one template block
 
 Keep `<script setup>` and the outer `<div>`. Replace only the self-closing `<CrudPage ... />` with the following block and save the file.

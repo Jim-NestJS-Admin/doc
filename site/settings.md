@@ -40,10 +40,14 @@ import SettingsPractice from './.vitepress/theme/SettingsPractice.vue'
 
 | 字典值 | 显示名称 | 标签样式 | 启用 | 排序 |
 | --- | --- | --- | --- | --- |
-| `courier` | 快递 | 蓝色 | 开 | 10 |
-| `pickup` | 门店自提 | 绿色 | 开 | 20 |
+| `express` | 快递 | 不设置 | 开 | 10 |
+| `pickup` | 门店自提 | 不设置 | 开 | 20 |
 
 **检查结果**　切换到其他字典再切回来，右侧应看到两行，快递在前。点「编辑」可以修改显示名称。已有数据会用到字典值，改文案时保留 `pickup`。
+
+选中配送方式后，右侧出现快递和门店自提两行。
+
+[![配送方式字典与快递、自提两个选项](/images/guides/settings-zh.png)](/images/guides/settings-zh.png)
 
 ### 第三步，让业务页面用上它
 
@@ -82,6 +86,10 @@ delivery!: string
 
 **列表里有了，取货页怎么没变？** 这里的取货页是假设的业务需求。要显示提示语，页面还要读取这个参数。新建一个名叫「开启短信」的参数也不会启用短信服务。密码、令牌和应用密钥不要填进系统参数。
 
+核对参数标识和参数值。说明用于记录这句话出现在哪一页。
+
+[![取货提示的参数标识和参数值](/images/guides/parameter-zh.png)](/images/guides/parameter-zh.png)
+
 ## 找不到按钮或保存失败 {#help}
 
 | 看到什么 | 怎么处理 |
@@ -105,3 +113,18 @@ delivery!: string
 | 让外部助手按权限查数据 | [MCP → MCP 设置](./mcp)，另需应用授权 |
 
 继续练习 [预览第一个自动编号](./numbering) · [调整列表和表单](./page-settings) · [开发接口速查](./api#settings)
+
+## 开发示例
+
+在自己的表单里读取配送方式。检查返回选项是否包含启用的 `pickup`。
+
+在已登录的管理端项目里使用。导入放在文件顶部，调用放在异步函数或 Vue 的 `<script setup>` 中。
+
+```ts
+import { api } from '@/api/client'
+
+const { data } = await api.systemDictionaryOptions({
+  query: { code: 'demo.delivery' }
+})
+console.table(data.items)
+```

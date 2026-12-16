@@ -38,6 +38,10 @@ import SettingsPractice from './.vitepress/theme/SettingsPractice.vue'
 编辑时的「检查格式与示例」从起始值算。已保存规则的详情里，「预计下一批编码」参考当前流水。两种预览都不占号，也不会为你保留某个号码。
 :::
 
+对照图中的三段和底部示例。若仍是默认前缀，修改第一段固定文本，再检查一次。
+
+[![按天重置的采购编号编码段和格式示例](/images/guides/numbering-zh.png)](/images/guides/numbering-zh.png)
+
 ## 什么时候才需要绑定？
 
 保存规则只保留了格式。要让某个表单实际用上它，还要指定**给哪个字段发号**。只在确认目标和影响范围后操作。
@@ -55,3 +59,27 @@ import SettingsPractice from './.vitepress/theme/SettingsPractice.vue'
 | 想改回以前的编号 | 历史版本只能查阅。换绑不会改旧单号，也不能拿曾经绑定过的规则再次绑定。先与业务负责人核对 |
 
 继续阅读 [调整列表和表单](./page-settings) · [返回系统配置](./settings)
+
+## 开发示例
+
+这段代码与「检查格式与示例」使用同一个接口。返回的是示例，不会占用流水号。
+
+在已登录的管理端项目里使用。导入放在文件顶部，调用放在异步函数或 Vue 的 `<script setup>` 中。
+
+```ts
+import { api } from '@/api/client'
+
+const { data } = await api.codeRuleValidate({
+  body: {
+    data: {
+      timezone: 'Asia/Shanghai', resetPeriod: 'day', start: '1',
+      segments: [
+        { type: 'literal', value: 'PO-' },
+        { type: 'date', format: 'yyyyMMdd' },
+        { type: 'sequence', width: 4 }
+      ]
+    }
+  }
+})
+console.log(data.codes)
+```

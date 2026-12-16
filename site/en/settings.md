@@ -40,10 +40,14 @@ Keep Delivery method selected. Click **Add** above the right list, fill in the f
 
 | Value (字典值) | Display name (显示名称) | Tag style | Enabled | Order |
 | --- | --- | --- | --- | --- |
-| `courier` | Courier | Blue | On | 10 |
-| `pickup` | Store pickup | Green | On | 20 |
+| `express` | Courier | Leave unset | On | 10 |
+| `pickup` | Store pickup | Leave unset | On | 20 |
 
 **Check your work.** Switch dictionaries and come back. You should see two rows with Courier first. To change the wording, edit the display name and keep the stored value `pickup` stable for existing records.
+
+With 配送方式 selected, check for express and pickup on the right.
+
+[![Delivery dictionary with express and pickup options](/images/guides/settings-en.png)](/images/guides/settings-en.png)
 
 ### Step 3. Use the options in a form
 
@@ -82,6 +86,10 @@ Suppose a pickup page needs to display “Bring your pickup code”. Use **Syste
 
 **Why is the pickup page unchanged?** This page is a hypothetical feature. Your application must read the parameter before it can display the notice. Adding a key named “Enable SMS” will not activate messaging. Keep passwords, tokens and application secrets out of this screen.
 
+Check the key and value. Use Description to record where the message appears.
+
+[![Pickup notice key and value](/images/guides/parameter-en.png)](/images/guides/parameter-en.png)
+
 ## Missing buttons and save errors {#help}
 
 | Symptom | What to check |
@@ -105,3 +113,18 @@ Use the dedicated menus below. Creating a system parameter will not enable these
 | Allow an external assistant to query data | [MCP → MCP settings](./mcp), with an application grant |
 
 Continue with [number previews](./numbering) · [list and form layouts](./page-settings) · [API reference](./api#settings)
+
+## Developer example
+
+Load delivery options in a form. Check for `pickup` when that item is enabled.
+
+Use this in the signed-in admin app, inside an async function or Vue `<script setup>`.
+
+```ts
+import { api } from '@/api/client'
+
+const { data } = await api.systemDictionaryOptions({
+  query: { code: 'demo.delivery' }
+})
+console.table(data.items)
+```

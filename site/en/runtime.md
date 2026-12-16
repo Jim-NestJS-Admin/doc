@@ -1,5 +1,9 @@
 # Runtime and health checks
 
+If messages lag, separate backend health from live updates. Check health first. Then ask a platform admin to open **平台管理 → 实时通信**. An offline socket does not mean the backend is down.
+
+[![Connection state and test button with real-time updates off](/images/guides/realtime-en.png)](/images/guides/realtime-en.png)
+
 ## Upgrade an existing development environment
 
 Back up local data and check `DB_NAME` and the connection target. For first-time setup see [Local setup](./start). Run these commands in `server` when needed.
@@ -28,3 +32,11 @@ See `server/.env.example` for variable names. Keep secrets on the server. Use HT
 Call `GET /health` on the backend. A healthy response has `status` set to `ok`. A failed check produces HTTP 503. Inspect `checks` for individual results. Health checks live outside the admin OpenAPI.
 
 For writes covered by the idempotency interceptor, reuse the same `Idempotency-Key` when retrying a request. Use a new key for a different action. On a version conflict, reload the data and review changes with the user.
+
+## Try it in a terminal
+
+Run in a terminal and adjust the backend port as needed. Expect HTTP 200 and `status` equal to `ok`.
+
+```bash
+curl -i http://127.0.0.1:3000/health
+```

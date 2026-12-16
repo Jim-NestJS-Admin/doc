@@ -2,6 +2,16 @@
 
 **Try it** · [Tutorial: multi-form approvals](./node-forms) walks through a purchase request from submission to final review.
 
+## Turn a saved form into a task
+
+1. Prepare a [purchase request form](./forms) and a test reviewer. Open **表单与流程 → 流程管理 → New workflow**.
+2. In workflow settings, enter 采购会审. Choose a custom form and select the purchase form version. Click the approval node and assign the reviewer. Start with one review node.
+3. Check the workflow and save a draft. Publish only in a prepared test tenant. Check the version, source and status in the list.
+
+[![Published purchase workflow with version and approval source](/images/guides/workflow-en.png)](/images/guides/workflow-en.png)
+
+**Check your result.** Start an application in the workbench and ask the reviewer to check the reason under pending tasks. Check publication and who may start it if missing. The parallel example follows below.
+
 ## Choose the source
 
 In Forms and workflows → Workflow management, create a workflow and select the source of the request.
@@ -35,5 +45,20 @@ Keep `data.id` as the instance ID. This request also creates the main submission
 ## Check the outcome
 
 Save an ordinary request as a draft or submit via `start-application`. Open it in the reviewer's pending list and inspect fields, current node and history. The requester tracks it under My applications. If the queue is empty, check which branch matched and who was assigned before submitting again.
+
+## Developer example
+
+List workflow definitions. For submitted applications, open the workbench.
+
+Use this in the signed-in admin app, inside an async function or Vue `<script setup>`.
+
+```ts
+import { api } from '@/api/client'
+
+const { data } = await api.workflowDefinitionPage({
+  body: { page: 1, size: 20 }
+})
+console.table(data.list.map(({ name, revision, status }) => ({ name, revision, status })))
+```
 
 [Requests and permissions](./api#workflow)

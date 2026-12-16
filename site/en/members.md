@@ -1,5 +1,15 @@
 # Members and devices
 
+## Prepare a sign-in client for a website
+
+1. [Create a site](./sites) with `guide.example.com` first. Go to **会员管理 → 登录设置 → Add login client** and choose Website.
+2. Use `Guide Web` and `guide_web` for the name and code. Select 示例官网, then choose its domain under Website origin. An empty list usually means the site needs a bound domain.
+3. To admit existing members only, leave registration off. For practice, keep sign-in off, leave SMS credentials empty and cancel.
+
+[![Website client, site, origin and registration controls](/images/guides/members-en.png)](/images/guides/members-en.png)
+
+**Check your result.** The code, client type and site are fixed after saving. Create a separate client for a mobile app.
+
 ## Share a membership across web and app
 
 Members belong to a tenant and have a separate identity from admin users. Each site and client establishes its own session.
@@ -11,5 +21,21 @@ Members belong to a tenant and have a separate identity from admin users. Each s
 ## Verify device isolation
 
 Open a member in the member list. Check linked identities and active devices. Revoke just the app session. Its next `me/info` request should fail while the website session still works. Disabling the member revokes every session. Re-enabling requires a fresh login.
+
+## Developer example
+
+Count configured sign-in clients. Use the members list to count people.
+
+Use this in the signed-in admin app, inside an async function or Vue `<script setup>`.
+
+```ts
+import { api } from '@/api/client'
+
+const { data } = await api.memberClientPage({
+  body: { page: 1, size: 20 }
+})
+console.log(data.total)
+console.table(data.list.map(({ code, channel }) => ({ code, channel })))
+```
 
 [Requests and permissions](./api#members)

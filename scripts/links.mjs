@@ -23,6 +23,11 @@ for (const [path, html] of pages) {
   for (const [, href] of html.matchAll(/<a\s[^>]*?\bhref="([^"]*)"/g)) {
     const url = new URL(href, base)
     if (url.origin !== base.origin) continue
+    if (/^\/doc\/images\/guides\/[a-z-]+-(zh|en)\.png$/.test(url.pathname)) {
+      assert.ok(existsSync('site/.vitepress/dist/' + url.pathname.slice(5)), path + ' 截图链接失效 ' + href)
+      count++
+      continue
+    }
     const target = pages.get(url.pathname.replace(/\/$/, '/index.html'))
     assert.ok(target, path + ' 链接失效 ' + href)
     if (url.hash) {

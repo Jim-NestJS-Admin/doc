@@ -25,6 +25,10 @@ curl -sS https://api.example.com/.well-known/oauth-protected-resource/mcp
 
 核对响应中的 `resource` 和 `authorization_servers`。这一步只检查服务发现。调用工具需要面向该资源的 OAuth 访问令牌，后台登录令牌不能直接使用。
 
+管理员在 **MCP → MCP 设置 → 访问与确认** 核对开关。图中开关关闭，客户端暂时无法连接。没有变更授权时停在这一步。
+
+[![租户 MCP 开关与权限设置](/images/guides/mcp-zh.png)](/images/guides/mcp-zh.png)
+
 ## 2. 看看当前身份能做什么
 
 可以先对助手说「仅查询系统参数第一页，最多五条，只告诉我可见的键名，不要输出值或修改数据」。
@@ -99,3 +103,16 @@ function readPage(result: ToolResult): unknown[] {
 真人发起的高风险动作会进入 **MCP → 待确认操作**。核对应用、身份、目标和参数后再决定是否执行。客户端的确认链接只引导用户进入后台。拿到 `operationId` 后可用 `operation_status` 查进度。服务账号的免确认授权只影响指定应用、组织和权限码的确认步骤，不能扩大业务权限。
 
 下一步：[把自己的 CRUD 接入 MCP](./mcp-development) · [查看 MCP 管理接口](./api#mcp)
+
+## 开发示例
+
+管理员可以分开核对服务端是否部署和当前租户是否启用。两个值都为真才继续检查角色和应用授权。
+
+在已登录的管理端项目里使用。导入放在文件顶部，调用放在异步函数或 Vue 的 `<script setup>` 中。
+
+```ts
+import { api } from '@/api/client'
+
+const { data } = await api.mcpConfiguration({})
+console.log(data.deployed, data.enabled)
+```

@@ -70,6 +70,10 @@ pnpm dev
 
 Open `http://127.0.0.1:8851`. Enter **`default`** as the tenant code and use the username and password from step 3. Complete the verification prompt. Open your profile and refresh. If still signed in, open **System settings → Dictionaries** (系统配置 → 字典管理).
 
+Open your profile from the avatar menu. Check the account without changing or saving personal information.
+
+[![Profile with account and avatar controls](/images/guides/login-en.png)](/images/guides/login-en.png)
+
 ## Troubleshooting
 
 | Symptom | Check |
