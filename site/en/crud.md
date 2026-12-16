@@ -27,6 +27,12 @@ Open **业务模块 → 订单测试 → Add**, enter `50` for 单价 and `12` f
 
 [Sync the API](./contracts), then inspect `admin/src/views/cms/site.vue`. Use the shared CRUD page for standard resources. For a sidebar, locale switching or joined queries, follow the `CrudPort` adapter in `cms/content.vue` and return `rows` and `totalRows`. Pass only authorized fields to `CrudRecordDetails`.
 
+## Narrow and split layouts
+
+Resize the table pane to less than 640 pixels. With two or more default actions, open **Actions** on the row to view, edit or delete. Deletion still requires confirmation. A single action stays directly accessible. Mobile layouts follow the same rule.
+
+Standard and virtual tables share the same width calculation. Without an explicit width, the field type, title and sort icon determine the minimum. Custom `row-actions` slots retain their `rowActionsWidth` and do not collapse automatically.
+
 ## Verify
 
 Create records with the same code in two isolated test tenants and verify separate results. Check the add button, visible fields and direct write requests with a read-only account.
