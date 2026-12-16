@@ -70,6 +70,8 @@ async function submitOrder(id: string, version: number, requestKey: string) {
 
 校验后发布流程版本。单据流程每条路径都要经过审批，不能由发起人临时选人。[CMS 单据审批](./approval)介绍站点绑定和原稿权限。
 
+需要财务在审批时补填打款流水号？参见[本节点必填示例](./node-forms#node-required)。
+
 ## 用接口发起一张请假单
 
 在测试租户中先发布一个绑定请假表单的流程，审批人选固定成员。把下面的 `456` 换成**已发布流程的 ID**，向 `POST /admin/workflow/instance/start-application` 提交。写请求带上唯一的 `Idempotency-Key`。

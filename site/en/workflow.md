@@ -70,6 +70,8 @@ For example, assign leave requests to the supervisor and add another role when t
 
 Validate and publish the workflow version. Each document route must include approval. Requesters cannot pick reviewers at runtime for this source. See [CMS review](./approval) for site binding and document access.
 
+See [Require a payment reference only at Finance](./node-forms#node-required) to make a field mandatory at a single step.
+
 ## Start a leave request through the API
 
 Publish a workflow bound to a leave form in your test tenant. Assign a specific reviewer. Replace `456` with the **published workflow ID** and send this body to `POST /admin/workflow/instance/start-application` with a unique `Idempotency-Key` header.

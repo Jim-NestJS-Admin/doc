@@ -90,6 +90,35 @@ The response is a Blob. Pass the current `taskId` when handling a task. Omit `en
 - **Live** reads the quantity when the review opens. It now shows 5. Multiplying the historical price by a live quantity would give the wrong original amount.
 - **Access changes** hide the reference if the order is disabled, deleted or no longer accessible. Hiding the price column also hides the historical price. If an order changes between selection and submission, select it again. Approval leaves the order unchanged.
 
+### Require a payment reference only at Finance {#node-required}
+
+The screenshots use English controls with a Chinese example form. Look for **财务核验** (Finance) and **打款流水号** (bank reference). These labels come from the workflow and form you design.
+
+A bank reference may arrive after the requester submits a payment request. Keep the reference on the **main form** and require Finance to enter it before approval. Receiving can proceed independently. For a separate receipt from each reviewer, use a task form instead.
+
+1. In Form definitions, create a purchase payment request. Add single-line inputs for purpose, payment method and bank reference. Give the reference the key `receipt` and leave it optional. To follow the example, show it only when the payment method equals `银行转账` (bank transfer).
+2. Bind the saved form version to a workflow. On the Finance step, open **Form field permissions**, choose **Editable** for the reference and select **Required here**. Leave the Receiving step unchanged. Publish and start a bank transfer request without a reference.
+
+[![Setting the bank reference to Editable and Required here on the Finance step](/images/guides/node-required-config-en.png)](/images/guides/node-required-config-en.png)
+
+3. In the approval workbench, open the pending Finance task. Click **Approve** with an empty reference to see the validation message. Enter `BANK-873`, approve and confirm. Open the completed task to check the reference on the main form.
+4. Start a cash request. With the visibility rule above, the hidden field is no longer required. If an administrator revokes access to a required field that would otherwise be visible, approval is blocked. Reviewers can still return or transfer the task.
+
+[![The Finance task shows a validation message below the empty bank reference](/images/guides/node-required-task-en.png)](/images/guides/node-required-task-en.png)
+
+**Constraints.** Requiring a field disables automatic approval when no reviewer is available and prevents skipping repeat reviewers. Parallel branches cannot edit the same field. Switching the field to read-only, masked or hidden clears the step requirement. Changes apply to new workflow versions.
+
+Add the following properties to the approval node. A custom client should fetch the document with `taskId`, use the effective `required` flag in `form.fields` and check `form.fieldStates`. Submit the bank reference in `values.receipt`. Send separate task form answers in `taskValues`.
+
+```json
+{
+  "fieldPermissions": { "receipt": "editable" },
+  "requiredFields": ["receipt"],
+  "empty": "stop",
+  "skipRepeated": false
+}
+```
+
 ## 4. Integrate a custom client
 
 The built-in workbench already handles the steps above. For a custom admin view, [sync the API types](./contracts) and use the generated client in `admin/src/api/client.ts`. The examples below run inside the admin project's `src` tree.
