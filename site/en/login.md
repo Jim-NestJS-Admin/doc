@@ -28,6 +28,8 @@ Request a fresh challenge if it expires. If login succeeds but data is missing, 
 
 The field is hidden by default. This NestJS extension is for teams whose employees have enrolled with a company identity service. Confirm enrollment and account recovery for every admin, including platform administrators. Enabling it affects all admin tenants and leaves member sign-in unchanged.
 
+**Unable to load sign-in settings?** Check the network and backend, then click **Retry** in the alert. No page refresh is needed. The page waits for these settings before enabling sign-in or requesting the visual challenge and social login options. If one-time codes are required, use your account and password even when returning from WeCom, DingTalk or Feishu. Re-enter both codes after switching accounts, tenants or languages, or after a failed sign-in.
+
 In this example, your own module exports `CompanyOtpService`. It must enforce expiry, bind the code to the tenant and user, rate limit verification attempts and consume a code at most once. Never log the code.
 
 ```ts
