@@ -7,6 +7,7 @@ function navigation(en: boolean) {
   return {
     nav: [
       {text: en ? 'Guide' : '开发指南', link: path + 'overview'},
+      {text: en ? 'Settings' : '系统配置', link: path + 'settings'},
       {text: en ? 'Modules' : '功能地图', link: path + 'modules'},
       {text: en ? 'MCP guide' : 'MCP 开发', link: path + 'mcp'},
       {text: en ? 'API reference' : '接口速查', link: path + 'api'},

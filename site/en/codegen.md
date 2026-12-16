@@ -10,6 +10,8 @@ Use **Developer tools → Code generation** for a new resource. Use module confi
 
 ## Change an existing list
 
+Use the [module configuration guide](./page-settings) for columns, pagination and forms. Existing pages can use these settings without regenerating code.
+
 Select the resource in module configuration, adjust field, list or form settings, preview and save. Verify the result as a regular user. Restore an earlier revision from history if needed. If a column is still missing, check personal preferences and field permissions. Presentation settings cannot expand backend grants.
 
 [Requests and permissions](./api#codegen)

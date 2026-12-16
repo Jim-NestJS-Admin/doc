@@ -1,37 +1,85 @@
-# 在本地启动项目
+# 第一次在本机启动
 
-需要 Node.js 22、pnpm 10 和 Docker。前后端是两个仓库。放在同一级目录，前端生成器就能直接读到后端的接口文件。以下命令在 Bash 中执行。
+目标是在浏览器登录自己的测试后台，打开 **系统配置 → 字典管理**。只想先看功能可以跳到[在线练习](./settings)。如果同事已经给了你后台地址和账号，直接使用他们提供的租户编码登录，无需在本机初始化。
 
-## 准备代码
+## 1. 检查工具
+
+准备 Git、Node.js 22（至少 22.13）、pnpm 10 和带 Compose 的 Docker。启动 Docker。Windows 可以打开 Git Bash，以下命令都在同一个新建的空目录开始。
 
 ```bash
+node -v
 corepack enable
+pnpm -v
+docker compose version
+```
+
+看到 Node、pnpm 和 Docker Compose 的版本号后再继续。提示命令不存在时，先安装相应工具并重新打开终端。
+
+## 2. 下载两个项目
+
+```bash
 git clone https://github.com/Jim-NestJS-Admin/server.git
 git clone https://github.com/Jim-NestJS-Admin/admin.git
 cd server
 cp .env.example .env
 ```
 
-## 启动后端
+这时你在 `server` 目录。`server` 提供登录、数据和权限接口。旁边的 `admin` 是浏览器里看到的前端。保留两个目录的相对位置，后续同步接口时会用到。
 
-只在全新的本机开发环境运行初始化。将 `DB_NAME` 设为 `jim_admin_local`，为 MySQL、Redis 和 `AUTH_JWT_SECRET` 分别配置独立随机值。将 `AUTH_ADMIN_ORIGINS` 设为 `http://127.0.0.1:8851`。不要把环境文件提交到 Git。
+## 3. 设置本机环境
+
+用编辑器打开刚复制出的 `server/.env`。有同名项就直接改原值。只在全新的本机开发环境中练习，不要覆盖已有配置。
+
+| 找到这些名字 | 填什么 |
+| --- | --- |
+| `NODE_ENV`、`DB_HOST`、`REDIS_HOST` | 分别填 `development`、`127.0.0.1`、`127.0.0.1` |
+| `DB_NAME` | `jim_admin_local`，初始化脚本要求使用这个库名 |
+| `DB_PASSWORD`、`MYSQL_ROOT_PASSWORD`、`REDIS_PASSWORD` | 各自设置不同的随机密码，第一次启动数据库前填好 |
+| `AUTH_JWT_SECRET` | 单独生成至少 32 个字符的随机字符串 |
+| `AUTH_ADMIN_ORIGINS` | `http://127.0.0.1:8851`，和你稍后访问的地址一致 |
+| `BOOTSTRAP_USERNAME`、`BOOTSTRAP_PASSWORD` | 取消注释或补上这两项。用户名可填 `demo_admin`，密码自行设置并妥善保存 |
+
+不要把 `.env` 提交到 Git。先保留其余服务的默认设置，完成这次登录不需要短信、AI 或 MCP。
+
+## 4. 在第一个终端启动服务端
 
 ```bash
 docker compose --env-file .env -f deploy/docker-compose.yml up -d
+docker compose --env-file .env -f deploy/docker-compose.yml ps
+```
+
+查看 `mysql` 和 `redis` 两行。如果仍在启动，稍后再执行第二条，等两项都显示 `healthy` 后再继续。
+
+```bash
 pnpm install --frozen-lockfile
 pnpm bootstrap:local
 pnpm start:dev
 ```
 
-初始化会执行迁移、写入基础数据和创建本机管理员。默认开发 API 文档在 `http://127.0.0.1:3000/docs`。自定义端口时同步修改下方代理地址。
+`bootstrap:local` 会建表、补菜单和字典，并在空库中创建开发账号。**只在首次初始化时运行**。已有账号不会因为重新执行就改密码。启动后打开 `http://127.0.0.1:3000/docs`，能看到接口文档就保持这个终端运行。
 
-## 启动管理端
+## 5. 在第二个终端启动前端
 
-另开终端，进入 `admin`，在 `.env.local` 中设置 `VITE_ADMIN_PROXY_TARGET=http://127.0.0.1:3000`。
+在刚才两个项目的**父目录**打开另一个终端。先在 `admin/.env.local` 里添加一行 `VITE_ADMIN_PROXY_TARGET=http://127.0.0.1:3000`，让前端知道向哪里请求数据。
 
 ```bash
+cd admin
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-打开 `http://127.0.0.1:8851`。用初始化的开发账号登录并修改初始密码。能加载个人中心且刷新后会话正常，说明代理与认证已连通。接下来可以[跟踪一次请求](./architecture)。
+打开 `http://127.0.0.1:8851`。**租户编码填 `default`**，账号和密码使用第 3 步设置的值，按页面提示填写验证码。打开个人中心，刷新后仍能看到账号，再进入 **系统配置 → 字典管理**。
+
+## 卡在哪一步？
+
+| 现象 | 先检查 |
+| --- | --- |
+| 初始化提示数据库不允许 | 检查环境、主机和库名。不要改脚本绕过本机限制 |
+| 数据库连不上 | 检查容器状态、端口和首次建库时的密码。不要通过删除数据卷重试 |
+| 登录页能开，验证码加载不出来 | 确认第一个终端仍在运行、接口文档可打开、代理地址正确。改前端环境变量后重启前端 |
+| 提示账号或密码不对 | 检查是否自动填成了 `platform`。已有库要使用原账号，不会自动覆盖密码 |
+| 登录成功，菜单不全 | 先核对租户和组织，再查[套餐和角色](./access) |
+
+下次开机只需启动容器，在 `server` 运行 `pnpm start:dev`，在 `admin` 运行 `pnpm dev`。
+
+下一步：[试着配一个下拉框](./settings) · [第一次改代码](./first-change)

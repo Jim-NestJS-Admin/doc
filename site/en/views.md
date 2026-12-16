@@ -5,8 +5,8 @@ Find the Vue component for a business page registered in `admin/src/platform/nav
 | Page | Vue file | Guide |
 | --- | --- | --- |
 | Sample orders | `order/test/index.vue` | [CRUD and sample orders](./crud) |
-| Code generator | `dev/codegen.vue` | [Code generation and layouts](./codegen) |
-| Module configuration | `system/page-config.vue` | [Code generation and layouts](./codegen) |
+| Code generator | `dev/codegen.vue` | [Code generation](./codegen) |
+| Module configuration | `system/page-config.vue` | [List and form layouts](./page-settings) |
 | Tenants | `platform/tenant.vue` | [Tenants and plans](./tenant) |
 | Plans | `platform/package.vue` | [Tenants and plans](./tenant) |
 | Organizations | `system/org.vue` | [Organizations and roles](./access) |
@@ -40,10 +40,10 @@ Find the Vue component for a business page registered in `admin/src/platform/nav
 | Prompt templates | `ai/template.vue` | [AI drafts and usage](./ai) |
 | AI drafts and usage | `ai/task.vue` | [AI drafts and usage](./ai) |
 | Billing reconciliation | `ai/reconciliation.vue` | [AI drafts and usage](./ai) |
-| Dictionary types | `system/dict-type.vue` | [Dictionaries and numbering](./settings) |
-| Dictionary entries | `system/dict-item.vue` | [Dictionaries and numbering](./settings) |
-| System parameters | `system/parameter.vue` | [Dictionaries and numbering](./settings) |
-| Numbering rules | `system/code-rule.vue` | [Dictionaries and numbering](./settings) |
+| Dictionary types | `system/dict-type.vue` | [Dictionaries and parameters](./settings) |
+| Dictionary entries | `system/dict-item.vue` | [Dictionaries and parameters](./settings) |
+| System parameters | `system/parameter.vue` | [Dictionaries and parameters](./settings) |
+| Numbering rules | `system/code-rule.vue` | [Preview and bind numbers](./numbering) |
 | Scheduled tasks | `task/plan.vue` | [Schedules and queues](./tasks) |
 | Execution history | `task/run.vue` | [Schedules and queues](./tasks) |
 | Queue monitor | `task/queue.vue` | [Schedules and queues](./tasks) |

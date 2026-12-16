@@ -12,12 +12,21 @@ hero:
       text: 了解项目
       link: /overview
     - theme: alt
+      text: 免安装练习
+      link: /settings
+    - theme: alt
       text: 本地启动
       link: /start
-    - theme: alt
-      text: 试用 MCP
-      link: /mcp
 features:
+  - title: 适合我的项目吗？
+    details: 对照五个业务场景，看哪些能力可以复用，还要自己开发什么。
+    link: /why
+  - title: 第一次配置后台
+    details: 给下拉框增加「门店自提」，试着改名称和开关。在文档里就能看到效果。
+    link: /settings
+  - title: 第一次改代码
+    details: 改几行 Vue 模板，给订单页加搜索提示，跟踪一次查询怎样到达后端。
+    link: /first-change
   - title: 让 AI 助手查询业务数据
     details: 用 MCP 发现可访问的资源，查询系统参数，再看一次调用如何经过权限检查。
     link: /mcp

@@ -12,12 +12,21 @@ hero:
       text: Project overview
       link: /en/overview
     - theme: alt
+      text: Try without setup
+      link: /en/settings
+    - theme: alt
       text: Run locally
       link: /en/start
-    - theme: alt
-      text: Try MCP
-      link: /en/mcp
 features:
+  - title: Is Jim a good fit?
+    details: Compare five scenarios to see what you can reuse and what your team still needs to build.
+    link: /en/why
+  - title: Practice system settings
+    details: Add Store pickup to a dropdown, rename it and disable it. See the result in this guide.
+    link: /en/settings
+  - title: Make your first change
+    details: Edit a Vue template, add a search label and trace a query to the server.
+    link: /en/first-change
   - title: Query data from an AI assistant
     details: Discover visible resources, read system parameters and trace the access checks behind an MCP call.
     link: /en/mcp

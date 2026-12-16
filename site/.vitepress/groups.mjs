@@ -2,14 +2,21 @@
 export const groups = [
   ['认识项目', 'Introduction', [
     ['overview', '项目介绍与能力', 'Project overview'],
-    ['start', '本地启动', 'Local setup']
+    ['why', '选型与五个应用场景', 'When to choose Jim'],
+    ['start', '本地启动', 'Local setup'],
+    ['first-change', '第一次改代码', 'Your first code change']
+  ]],
+  ['系统配置操作指南', 'System settings', [
+    ['settings', '字典管理与系统参数', 'Dictionaries and parameters', 'admin/system/dict-type admin/system/dict-item admin/system/parameter'],
+    ['numbering', '预览与绑定自动编号', 'Preview and bind numbers', 'admin/system/code-rule admin/system/code-sequence'],
+    ['page-settings', '调整列表和表单', 'List and form layouts', 'admin/system/page-config']
   ]],
   ['上手与开发', 'Development', [
     ['architecture', '请求与权限', 'Request lifecycle'],
     ['frontend', '布局、路由与多语言', 'Layout, routes and locales'],
     ['views', '业务页面与源码', 'Page source index'],
     ['crud', 'CRUD 与订单示例', 'CRUD and sample orders', 'admin/order'],
-    ['codegen', '代码生成与模块配置', 'Code generation and layouts', 'admin/dev admin/system/page-config'],
+    ['codegen', '代码生成', 'Code generation', 'admin/dev'],
     ['contracts', '同步接口', 'Sync the API']
   ]],
   ['账号与组织', 'Identity and access', [
@@ -35,8 +42,7 @@ export const groups = [
     ['mcp-development', '接入业务资源', 'Expose a resource to MCP'],
     ['ai', 'AI 草稿、模板与用量', 'AI drafts and usage', 'admin/ai']
   ]],
-  ['配置与运维', 'Operations', [
-    ['settings', '字典、参数与编码', 'Dictionaries and numbering', 'admin/system/dict-type admin/system/dict-item admin/system/parameter admin/system/code-rule admin/system/code-sequence'],
+  ['运维与排错', 'Operations', [
     ['tasks', '定时任务与队列', 'Schedules and queues', 'admin/task'],
     ['realtime', 'WebSocket 实时通信', 'WebSocket updates', 'admin/realtime admin/platform/realtime'],
     ['audit', '日志与故障定位', 'Logs and diagnostics', 'admin/system/login-log admin/system/operation-log'],

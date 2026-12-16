@@ -4,9 +4,11 @@ Start with a task or jump to a module below. Available menus depend on deploymen
 
 | Task | Reading order |
 | --- | --- |
+| Evaluate the framework | [Project overview](./overview) → [When to choose Jim](./why) |
+| Try a first task | [Dictionary exercise](./settings) → [Change a list](./page-settings) → [Edit a page](./first-change) |
 | Give an AI assistant read access | [First MCP query](./mcp) → [Expose a resource](./mcp-development) |
 | A user can sign in but cannot see a menu | [Tenants and plans](./tenant) → [Organizations and roles](./access) → [Layout, routes and locales](./frontend) |
-| Turn an existing table into an admin page | [Code generation and layouts](./codegen) → [CRUD and sample orders](./crud) → [Sync the API](./contracts) |
+| Turn an existing table into an admin page | [Code generation](./codegen) → [CRUD and sample orders](./crud) → [Sync the API](./contracts) |
 | Submit leave and track its approval | [Forms and submissions](./forms) → [Workflows and approvals](./workflow) → [Inbox and pending tasks](./inbox) |
 | Collect payment and receiving details in parallel | [Tutorial: multi-form approvals](./node-forms) |
 | Sign members in on web and app | [Members and devices](./members) → [Runtime and health checks](./runtime) |
@@ -17,7 +19,15 @@ Start with a task or jump to a module below. Available menus depend on deploymen
 ## Introduction
 
 - [Project overview](./overview)
+- [When to choose Jim](./why)
 - [Local setup](./start)
+- [Your first code change](./first-change)
+
+## System settings
+
+- [Dictionaries and parameters](./settings)
+- [Automatic numbering](./numbering)
+- [Module configuration and history](./page-settings)
 
 ## Development
 
@@ -25,7 +35,7 @@ Start with a task or jump to a module below. Available menus depend on deploymen
 - [Layout, routes and locales](./frontend)
 - [Page source index](./views)
 - [CRUD and sample orders](./crud)
-- [Code generation and layouts](./codegen)
+- [Code generation](./codegen)
 - [Sync the API](./contracts)
 
 ## Identity and access
@@ -56,7 +66,6 @@ Start with a task or jump to a module below. Available menus depend on deploymen
 
 ## Operations
 
-- [Dictionaries and numbering](./settings)
 - [Schedules and queues](./tasks)
 - [WebSocket updates](./realtime)
 - [Logs and diagnostics](./audit)

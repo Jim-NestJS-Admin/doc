@@ -2,6 +2,8 @@
 
 Jim NestJS Admin 是一套给开发团队用的多租户后台框架。后端用 NestJS、TypeORM 和 MySQL，管理端用 Vue 3、Element Plus 和 Pure Admin。你可以用它做面向多家企业的 SaaS、内部业务系统，或给网站和 App 提供后台服务。
 
+第一次来可以先[试着配置一个下拉框](./settings)。准备选型，可以[对照五个真实需求](./why)。已经启动项目，可以[跟着改一处代码](./first-change)。
+
 假设你在做一个采购系统。你负责定义采购什么、谁能批、哪些情况不能提交。框架提供账号与组织、列表和表单、审批待办、访问控制和操作记录。下面是用现有组件搭出的采购会审流程。
 
 [![采购部发起，财务与仓库并行填表，最后复核](/images/workflow/flow-zh.png)](./node-forms)
