@@ -72,6 +72,33 @@ Validate and publish the workflow version. Each document route must include appr
 
 See [Require a payment reference only at Finance](./node-forms#node-required) to make a field mandatory at a single step.
 
+## Control transfers, rejection comments and deadlines
+
+Finance should handle the request personally, explain a return and finish within an hour.
+
+1. Open a draft in Workflow management, or create a new revision. Choose the Finance approval step and open **Advanced settings**.
+2. Turn off **Allow manual transfer** and turn on **Require a comment on rejection**. Approval still validates the main and task forms. Old revisions allow manual transfer and have optional comments.
+3. Set a 60-minute timeout with a reminder 10 minutes before the deadline and two extra reminders 15 minutes apart. Check and publish the revision.
+4. Submit a request. A task assigned at 09:00 receives a reminder at 09:50 and is due at 10:00. Extra reminders run at 10:15 and 10:30 if still pending. Completion or cancellation stops them. Missed intervals are skipped after downtime.
+5. Open the task from the inbox or workbench. Look for **Due soon** in the last 30 minutes and **Overdue** after that. Transfer is hidden. Returning without a reason should focus the comment. Automatic escalation to a supervisor is independent of manual transfer and has no repeat option.
+
+Apply migration `WorkflowDeadline1814906215540` to populate deadlines on existing pending tasks from their timers. The following approval node properties use minutes.
+
+
+```json
+{
+  "allowTransfer": false,
+  "requireRejectComment": true,
+  "timeout": {
+    "minutes": 60,
+    "action": "remind",
+    "advanceMinutes": 10,
+    "repeatCount": 2,
+    "repeatMinutes": 15
+  }
+}
+```
+
 ## Start a leave request through the API
 
 Publish a workflow bound to a leave form in your test tenant. Assign a specific reviewer. Replace `456` with the **published workflow ID** and send this body to `POST /admin/workflow/instance/start-application` with a unique `Idempotency-Key` header.
