@@ -12,6 +12,53 @@
 
 **做完后检查**　列表中出现的是可反复使用的空白表单。预览输入的办公椅没有成为一条申请。要走审批，下一步[配置流程](./workflow)。
 
+## 选择已有订单 {#business-reference}
+
+已有订单时，申请人只需选一条记录，复核人就能看到订单编码、报送单价和当前数量。需要逐行填写新商品时，用下方的明细表格。
+
+1. 用有订单列表权限的测试账号登录，确认同一租户的订单列表里有一条启用的订单。没有订单模块时也可以试用站点或栏目。
+2. 打开 **表单与流程 → 表单定义**，新建「采购核价申请」。添加「业务数据引用」，字段名称填「关联订单」，字段标识填 `order`，开启必填。
+3. 在右侧 **属性配置 → 业务来源** 选择「示例订单」。订单编码固定选中。保留单价和数量，或取消不需要的列。引用字段不能作为查询条件或自动编号。
+4. 点击 **检查表单 → 填写预览 → 选择示例订单**。输入订单编码片段，搜索后点击行尾的「选择」。可更换或清除，预览不会发起审批。
+5. 保存表单并[配置审批流程](./workflow)。如果由财务在办理时选订单，把这个字段放在[财务节点的独立表单](./node-forms#order-review)上。
+
+[![在订单选择器中按编码搜索](/images/guides/reference-picker-zh.png)](/images/guides/reference-picker-zh.png)
+
+**找不到记录？** 先用同一账号检查原列表。未授权的来源不会出现。停用、删除或不在本人数据范围内的订单无法选择。「字段受限」表示缺少所选列的读取权限，可请表单设计者减少展示列。
+
+### 接入自定义申请页
+
+下面的示例假设表单还有 `note` 字段。将 `searchOrders` 返回的候选项交给用户选择，把 `purchaseValues` 返回值放入发起接口的 `values`。不要自己拼编号或把单价作为可信输入。
+
+```ts [order-reference.ts]
+import { api } from "@/api/client"
+
+export const business = {
+  source: "order/test",
+  fields: ["orderNo", "unitPrice", "qty"]
+}
+
+export async function searchOrders(keyword: string, page = 1) {
+  const { data } = await api.formReferenceSearch({
+    body: { ...business, keyword, page }
+  })
+  return data.list
+}
+
+export function purchaseValues(selected: { value: string }) {
+  return { note: "Office equipment", order: selected.value }
+}
+
+export async function readOrder(value: string) {
+  const { data } = await api.formReferenceRead({ body: { ...business, value } })
+  return data
+}
+```
+
+`api.formReferenceSources()` 返回可用来源、列和 `live` 标志。表单设计使用 `type: "input"`、`field: "order"`、`meta: { business, queryable: false }`。保存后将服务端返回的 `values.order` 原样交给 `readOrder`，按 `cells` 展示可见值，用 `changed` 提醒记录有更新。
+
+**扩展来源**　在服务端 `src/modules/form/service/business-sources.ts` 登记已有 CRUD 的资源路径、`snapshot` 和 `live` 列，第一列须能识别记录。需要限制可选状态时，在来源 CRUD 开放相应等值过滤，再配置 `enabled`。确认该资源启用了所需的数据范围，分别用本人、其他组织和字段受限账号测试。升级时先运行 `FormReference1814906215538` 迁移。
+
 ## 给采购单加明细和报价单 {#purchase-lines}
 
 **先在测试环境操作。** 打开「表单与流程 → 表单定义」，编辑采购申请，保留原来的采购事由。依次点击左侧的「明细表格」和「附件上传」。选中画布上的控件，在右侧调整配置。

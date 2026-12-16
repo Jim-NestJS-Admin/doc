@@ -80,6 +80,16 @@ export function readAttachment(
 
 The response is a Blob. Pass the current `taskId` when handling a task. Omit `entryId` for the main form. If the field is hidden, masked or the file belongs to another entry, refresh the document and check access. The general file center cannot download form attachments.
 
+### Review a linked order {#order-review}
+
+[Set up an order reference](./forms#business-reference). Start a price review with a test order priced at 12.50 and a quantity of 3. After submission, change that same test order to 29.00 and 5 units in your test environment. As a reviewer with access to the order, open the pending review in the workbench.
+
+[![The reviewer sees the original price and the current quantity](/images/guides/business-reference-en.png)](/images/guides/business-reference-en.png)
+
+- **At submission** keeps the original order number and unit price. The review shows 12.50. A new selection shows 29.00.
+- **Live** reads the quantity when the review opens. It now shows 5. Multiplying the historical price by a live quantity would give the wrong original amount.
+- **Access changes** hide the reference if the order is disabled, deleted or no longer accessible. Hiding the price column also hides the historical price. If an order changes between selection and submission, select it again. Approval leaves the order unchanged.
+
 ## 4. Integrate a custom client
 
 The built-in workbench already handles the steps above. For a custom admin view, [sync the API types](./contracts) and use the generated client in `admin/src/api/client.ts`. The examples below run inside the admin project's `src` tree.
