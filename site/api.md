@@ -268,7 +268,7 @@
 
 ## 表单设计与提交记录 {#forms}
 
-[查看操作指南](./forms) · 14 个接口
+[查看操作指南](./forms) · 17 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
@@ -281,6 +281,9 @@
 | `GET /admin/form/definition/schema` | `formDefinitionSchema` | `form:definition:page` |
 | `POST /admin/form/definition/set-archived` | `formDefinitionSetArchived` | `form:definition:update` |
 | `POST /admin/form/definition/validate` | `formDefinitionValidate` | `form:definition:validate` |
+| `POST /admin/form/reference/read` | `formReferenceRead` | — |
+| `POST /admin/form/reference/search` | `formReferenceSearch` | — |
+| `POST /admin/form/reference/sources` | `formReferenceSources` | — |
 | `POST /admin/form/submission/add` | `formSubmissionAdd` | `form:submission:add` |
 | `POST /admin/form/submission/info` | `formSubmissionInfo` | `form:submission:info` |
 | `POST /admin/form/submission/mine` | `formSubmissionMine` | `form:submission:page` |
