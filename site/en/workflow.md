@@ -126,8 +126,11 @@ For a panel of three with two approvals required, open an approval node in a for
 
 **What if a reviewer leaves the panel?** Suppose you selected two reviewers and one later left the group. Reopen the request in **My drafts**. The eligible reviewer stays selected and you see **Select 1 more**. Choose a replacement and wait for the preview to update before starting the request.
 
+- If an older draft says the saved reviewer list could not be restored, check each step, reselect the reviewers and save the draft. Opening the draft alone does not overwrite it.
 - If too few reviewers are available, save the draft and ask an administrator to check the group membership. Click **Refresh** after the change and complete your selection.
 - If the preview fails, click **Retry**. The main form keeps your edits. Save the draft before switching organizations. Switching organizations or losing permission to start requests clears the editor.
+
+When calling `POST /admin/workflow/instance/draft-save`, use the IDs of applicant-selectable nodes as keys in `selections`. For example, `{"panel":["12"]}` saves one reviewer so you can choose the second later. Each node accepts up to 50 unique member IDs as strings. An empty array is valid in a draft. Starting the request still requires enough reviewers.
 
 Eligibility is checked at start, assignment and transfer. Replace the sample IDs with enabled members in the same tenant.
 
