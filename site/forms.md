@@ -12,6 +12,48 @@
 
 **做完后检查**　列表中出现的是可反复使用的空白表单。预览输入的办公椅没有成为一条申请。要走审批，下一步[配置流程](./workflow)。
 
+## 给采购单加明细和报价单 {#purchase-lines}
+
+**先在测试环境操作。** 打开「表单与流程 → 表单定义」，编辑采购申请，保留原来的采购事由。依次点击左侧的「明细表格」和「附件上传」。选中画布上的控件，在右侧调整配置。
+
+| 控件 | 字段标识 | 如何设置 |
+| --- | --- | --- |
+| 明细表格 | `items` | 标题填「采购明细」，保留商品 `item`、数量 `qty`、单价 `price` 三列。勾选必填 |
+| 附件上传 | `quote` | 标题填「报价单」，设置数量上限，勾选必填 |
+
+点击「检查表单」，然后保存。已有流程需要**选用新表单版本并重新发布流程**。旧申请继续按原版本显示。下一步按[采购会审教程](./node-forms#purchase-review)添加财务凭证并核对合计。
+
+- 每张明细表最多 100 行、12 列。文本最多 200 字，数量为 1 至 99999 的整数，单价非负且最多两位小数。数量和单价各最多一列，两者都有才显示小计和合计。
+- 每个附件字段最多 5 个文件，单个 PNG、JPG、WebP 或 PDF 不超过 10 MB。上传人需要文件上传权限。移除附件仅从本次填写中移除引用。
+- 如果提示第几行有错，先检查该列的类型和必填开关。不要保留空行。上传未结束时请等候再提交。
+
+### 自定义发起页
+
+选择文件时用 `crypto.randomUUID()` 创建请求键，重试同一次上传时沿用它。将 `uploadQuote` 返回的编号交给 `purchaseValues`，把结果作为发起申请接口的 `values`。只提交原始单元格，额外的小计、合计列会被拒绝。
+
+```ts [purchase.ts]
+import { api } from "@/api/client"
+
+export async function uploadQuote(file: File, requestKey: string) {
+  const { data } = await api.fileAssetFormUpload(
+    { body: { file } },
+    { headers: { "Idempotency-Key": requestKey } }
+  )
+  return data.id
+}
+
+export function purchaseValues(fileId: string) {
+  return {
+    note: "Office equipment",
+    items: [
+      { item: "Chair", qty: 12, price: 369.90 },
+      { item: "Monitor arm", qty: 6, price: 99.99 }
+    ],
+    quote: [fileId]
+  }
+}
+```
+
 ## 以请假申请为例
 
 在「表单与流程 → 表单定义」添加请假事由和天数，给字段设置稳定的键，如 `reason` 和 `days`。配置必填、数字范围后先预览，分别尝试空值和超出范围的天数。

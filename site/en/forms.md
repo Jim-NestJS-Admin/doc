@@ -12,6 +12,48 @@
 
 **Check your result.** The saved item is a reusable definition. The preview did not create a request for chairs. Next, [connect a workflow](./workflow).
 
+## Add line items and a quote {#purchase-lines}
+
+Use a test environment. In **表单与流程 → 表单定义**, edit the purchase request and keep the reason field. Select **Line items** and **Attachments** in the component list. Select each component on the canvas to edit its settings.
+
+| Component | Field key | Settings |
+| --- | --- | --- |
+| Line items | `items` | Set the title to Purchase items. Keep Item (`item`), Quantity (`qty`) and Unit price (`price`). Mark it required. |
+| Attachments | `quote` | Set the title to Quote, choose a file count limit and mark it required. |
+
+Check the form and save. For an existing workflow, **select the new form version and publish the workflow again**. Existing requests keep their original versions. Next, [add proof of payment and review the total](./node-forms#purchase-review).
+
+- Each table supports up to 100 rows and 12 columns. Text accepts up to 200 characters. Quantities must be integers from 1 to 99,999. Prices must be nonnegative with at most two decimal places. There can be one quantity and one unit price column. Include both for subtotals and a total.
+- Each attachment field accepts up to five PNG, JPG, WebP or PDF files of up to 10 MB each. The uploader needs file upload permission. Removing an item clears its reference from the current answer.
+- If a row fails validation, check the indicated column type and required flag. Remove blank rows and wait for uploads to finish before submitting.
+
+### Build a custom request page
+
+Generate a request key with `crypto.randomUUID()` for each upload. Reuse the key when retrying that upload. Pass the ID returned by `uploadQuote` to `purchaseValues` and send its result as `values` when starting the request. Send only raw cells. Extra subtotal or total columns are rejected.
+
+```ts [purchase.ts]
+import { api } from "@/api/client"
+
+export async function uploadQuote(file: File, requestKey: string) {
+  const { data } = await api.fileAssetFormUpload(
+    { body: { file } },
+    { headers: { "Idempotency-Key": requestKey } }
+  )
+  return data.id
+}
+
+export function purchaseValues(fileId: string) {
+  return {
+    note: "Office equipment",
+    items: [
+      { item: "Chair", qty: 12, price: 369.90 },
+      { item: "Monitor arm", qty: 6, price: 99.99 }
+    ],
+    quote: [fileId]
+  }
+}
+```
+
 ## Model a leave request
 
 Under Forms and workflows → Form definitions, add a reason and the number of days. Give each field a stable key such as `reason` or `days`. Set required fields and numeric bounds. Try missing values and an out-of-range duration in preview.

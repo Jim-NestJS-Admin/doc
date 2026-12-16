@@ -289,7 +289,7 @@
 
 ## 流程设计与审批工作台 {#workflow}
 
-[查看操作指南](./workflow) · 34 个接口
+[查看操作指南](./workflow) · 35 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
@@ -309,6 +309,7 @@
 | `POST /admin/workflow/instance/draft-info` | `workflowInstanceDraftInfo` | `workflow:instance:add` |
 | `POST /admin/workflow/instance/draft-page` | `workflowInstanceDraftPage` | `workflow:instance:add` |
 | `POST /admin/workflow/instance/draft-save` | `workflowInstanceDraftSave` | `workflow:instance:add` |
+| `POST /admin/workflow/instance/form-attachment` | `workflowInstanceFormAttachment` | `workflow:instance:info` |
 | `POST /admin/workflow/instance/info` | `workflowInstanceInfo` | `workflow:instance:info` |
 | `POST /admin/workflow/instance/page` | `workflowInstancePage` | `workflow:instance:page` |
 | `POST /admin/workflow/instance/preview` | `workflowInstancePreview` | `workflow:instance:info` |
@@ -343,11 +344,12 @@
 
 ## 文件、预览与存储 {#files}
 
-[查看操作指南](./files) · 7 个接口
+[查看操作指南](./files) · 8 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
 | `POST /admin/file/asset/download` | `fileAssetDownload` | `file:asset:read` |
+| `POST /admin/file/asset/form-upload` | `fileAssetFormUpload` | `file:asset:upload` |
 | `POST /admin/file/asset/info` | `fileAssetInfo` | `file:asset:info` |
 | `POST /admin/file/asset/page` | `fileAssetPage` | `file:asset:page` |
 | `GET /admin/file/asset/schema` | `fileAssetSchema` | `file:asset:page` |

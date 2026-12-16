@@ -54,6 +54,32 @@ A step with a form cannot pass automatically when no reviewer is available or sk
 - Access to other people's responses covers submitted entries in this round only, subject to field permissions. Being the requester does not automatically grant that access.
 :::
 
+### Practice: match a quote to proof of payment {#purchase-review}
+
+1. [Configure line items and a quote](./forms#purchase-lines). Add a required Attachments field to Finance with the title Proof of payment and key `proof`. Select the new versions on the main request and Finance step. Allow the reviewer to read submitted task forms. Publish and start a new request.
+2. Select **Add row** twice. Enter 12 chairs at 369.90 and six monitor arms at 99.99. Upload a sample quote and check the total of **5038.74**. Try zero for one quantity to see the row error, then correct it before submitting.
+3. Finance uploads proof in the **task form**. A file attached to a comment does not satisfy the required field. Once Warehouse has recorded the location, the reviewer opens the pending request.
+4. Select **Preview** for the quote, then expand Finance under **Submitted task forms** to inspect its attachment. You can stop here without approving the request.
+
+[![Reviewer checking two line items, their total, a quote and a finance receipt. Form labels are defined in Chinese in this example.](/images/guides/approval-lines-en.png)](/images/guides/approval-lines-en.png)
+
+In a custom client, read quote IDs from `form.values.quote` on the workflow document. For proof of payment, find the visible Finance entry in `taskForms`. Use its `form.id` as `entryId`, `proof` as the field and an ID from `form.values.proof`. Both fields contain arrays of IDs.
+
+```ts [attachment.ts]
+import { api } from "@/api/client"
+
+export function readAttachment(
+  instanceId: string, field: string, fileId: string,
+  taskId?: string, entryId?: string
+) {
+  return api.workflowInstanceFormAttachment({
+    body: { id: instanceId, field, fileId, taskId, entryId }
+  })
+}
+```
+
+The response is a Blob. Pass the current `taskId` when handling a task. Omit `entryId` for the main form. If the field is hidden, masked or the file belongs to another entry, refresh the document and check access. The general file center cannot download form attachments.
+
 ## 4. Integrate a custom client
 
 The built-in workbench already handles the steps above. For a custom admin view, [sync the API types](./contracts) and use the generated client in `admin/src/api/client.ts`. The examples below run inside the admin project's `src` tree.
