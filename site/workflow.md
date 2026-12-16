@@ -114,6 +114,39 @@ async function submitOrder(id: string, version: number, requestKey: string) {
 }
 ```
 
+## 从候选人里选出会签人
+
+以「三名评委中至少两人同意」为例，打开主表单流程的审批节点。
+
+1. 办理人来源选「发起人自选」，可选范围选指定成员，勾选三位评委。选角色时，系统按申请人所在组织和角色授权筛出可用成员。旧流程默认可选全部可用成员。
+2. 选择会签，打开「按同意人数通过」，把「最少同意人数」设为 2。系统会关闭跳过重复审批，并在人数不足时停止。想让三位都收到待办，可直接选择指定成员作为办理人来源。
+3. 发布后发起申请，至少选两位。选三位时，第二位同意后剩下的待办取消。达标前有人驳回，整单退回。相同办理人只计一票。
+
+发起和派单都会检查候选范围。转交也必须在范围内。调试时将示例中的编号换成本租户已启用的成员编号。
+
+
+```json
+{
+  "id": "panel",
+  "name": "Panel",
+  "type": "approve",
+  "actor": {
+    "type": "self_select",
+    "candidateType": "users",
+    "ids": [
+      "10",
+      "11",
+      "12"
+    ]
+  },
+  "mode": "all",
+  "minApprovals": 2,
+  "empty": "stop",
+  "skipRepeated": false,
+  "rejectTo": "applicant"
+}
+```
+
 ## 用接口发起一张请假单
 
 在测试租户中先发布一个绑定请假表单的流程，审批人选固定成员。把下面的 `456` 换成**已发布流程的 ID**，向 `POST /admin/workflow/instance/start-application` 提交。写请求带上唯一的 `Idempotency-Key`。

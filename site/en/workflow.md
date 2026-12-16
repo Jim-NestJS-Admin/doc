@@ -114,6 +114,39 @@ This records one day without changing pay or leave balances. Returns and withdra
 }
 ```
 
+## Choose reviewers from an eligible pool
+
+For a panel of three with two approvals required, open an approval node in a form workflow.
+
+1. Let the applicant select reviewers. Under **Candidate pool**, choose specific members and select three reviewers. For a role pool, membership follows the applicant's organization and role grants. Existing workflows default to all available members.
+2. Choose parallel approval, enable **Use an approval threshold** and enter **2**. This disables skipping and stops assignment if there are too few reviewers. To always invite all three, assign the members directly.
+3. Publish and start a request. Choose at least two reviewers. If you choose three, the second approval cancels the remaining task. An earlier rejection returns the whole request. Each reviewer counts once.
+
+Eligibility is checked at start, assignment and transfer. Replace the sample IDs with enabled members in the same tenant.
+
+
+```json
+{
+  "id": "panel",
+  "name": "Panel",
+  "type": "approve",
+  "actor": {
+    "type": "self_select",
+    "candidateType": "users",
+    "ids": [
+      "10",
+      "11",
+      "12"
+    ]
+  },
+  "mode": "all",
+  "minApprovals": 2,
+  "empty": "stop",
+  "skipRepeated": false,
+  "rejectTo": "applicant"
+}
+```
+
 ## Start a leave request through the API
 
 Publish a workflow bound to a leave form in your test tenant. Assign a specific reviewer. Replace `456` with the **published workflow ID** and send this body to `POST /admin/workflow/instance/start-application` with a unique `Idempotency-Key` header.
