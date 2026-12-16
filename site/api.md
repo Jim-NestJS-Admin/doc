@@ -71,7 +71,7 @@
 
 ## CRUD 与订单示例 {#crud}
 
-[查看操作指南](./crud) · 7 个接口
+[查看操作指南](./crud) · 9 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
@@ -80,7 +80,9 @@
 | `POST /admin/order/test/export` | `orderTestExport` | `order:test:export` |
 | `POST /admin/order/test/info` | `orderTestInfo` | `order:test:info` |
 | `POST /admin/order/test/page` | `orderTestPage` | `order:test:page` |
+| `POST /admin/order/test/review-plan` | `orderTestReviewPlan` | `order:test:submit` |
 | `GET /admin/order/test/schema` | `orderTestSchema` | `order:test:page` |
+| `POST /admin/order/test/submit` | `orderTestSubmit` | `order:test:submit` |
 | `POST /admin/order/test/update` | `orderTestUpdate` | `order:test:update` |
 
 ## 代码生成 {#codegen}

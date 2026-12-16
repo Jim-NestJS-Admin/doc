@@ -71,7 +71,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## CRUD and sample orders {#crud}
 
-[Read the guide](./crud) · 7 operations
+[Read the guide](./crud) · 9 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
@@ -80,7 +80,9 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/order/test/export` | `orderTestExport` | `order:test:export` |
 | `POST /admin/order/test/info` | `orderTestInfo` | `order:test:info` |
 | `POST /admin/order/test/page` | `orderTestPage` | `order:test:page` |
+| `POST /admin/order/test/review-plan` | `orderTestReviewPlan` | `order:test:submit` |
 | `GET /admin/order/test/schema` | `orderTestSchema` | `order:test:page` |
+| `POST /admin/order/test/submit` | `orderTestSubmit` | `order:test:submit` |
 | `POST /admin/order/test/update` | `orderTestUpdate` | `order:test:update` |
 
 ## Code generation {#codegen}

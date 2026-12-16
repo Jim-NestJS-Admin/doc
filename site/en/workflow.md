@@ -20,6 +20,49 @@ In Forms and workflows → Workflow management, create a workflow and select the
 | --- | --- | --- |
 | Leave or procurement | A version of a custom form | Approval workbench → New application |
 | Existing article | Business document → CMS content | The draft, after binding the workflow to the site |
+| Review an existing order | Business document → sample order | Business modules → Test orders → Submit |
+
+## Review an existing order
+
+Use a [business reference](./forms) to mention an order on a purchase request. Use a document workflow to lock the order and update its approval status. The order already contains the price and quantity, so you can skip the form designer.
+
+1. **Prepare access.** Apply migration `OrderApproval1814906215539` and sync menus when upgrading. The requester needs order list, detail, submit and workflow start permissions. The reviewer needs task access and permission to read this order and its pricing fields.
+2. **Publish a workflow.** Under Workflow management → New workflow → Settings, choose Business document → sample order. Name it Order review, add an approval step, assign a reviewer and publish it. New submissions use the most recently published order workflow in this tenant. Existing reviews keep their original version.
+3. **Submit.** Open Business modules → Test orders. Click Submit on an enabled order. Check the workflow version, order number, unit price and quantity before confirming. Use View review to follow progress.
+
+   [![Review PO-2026-002 before submission](/images/guides/order-submit-en.png)](/images/guides/order-submit-en.png)
+
+4. **Check the values.** In the approval workbench, open the pending task and check Business document. If the snapshot is unavailable, check the reviewer's record scope and field permissions.
+
+Two orders were submitted in this demo. The screenshot below shows the remaining pending order, `PO-2026-001`. Always match the order number before approving.
+
+[![Checking the order number, price and quantity at submission](/images/guides/order-approval-en.png)](/images/guides/order-approval-en.png)
+
+| Action | What to check on the order |
+| --- | --- |
+| Final approval | The order stays locked against edits and deletion. Its enabled flag stays unchanged. |
+| Rejection or withdrawal | Edit and submit again from the order list. The earlier review retains its snapshot. |
+| Writeback fails | The task action rolls back. Refresh the task and the order before retrying. |
+
+### Submit from a custom page
+
+Use the generated admin client with the order ID and version from the list. Generate one request key with `crypto.randomUUID()` per submission. Reuse it for an identical request after a timeout. On a version conflict, reload and verify the order.
+
+```ts
+import { api } from "@/api/client"
+
+async function submitOrder(id: string, version: number, requestKey: string) {
+  const { data: plan } = await api.orderTestReviewPlan()
+  if (!plan.definitionId) return
+  const { data } = await api.orderTestSubmit(
+    { body: { id, version, definitionId: plan.definitionId } },
+    { headers: { "Idempotency-Key": requestKey } }
+  )
+  return data.instanceId
+}
+```
+
+To add another document type, follow the registration in `server/src/modules/order/service.ts`. Expose only approved fields and check detail permissions again for historical snapshots. Use the workflow transaction's `EntityManager` and verify tenant, instance and record version before updating the status. Replaying a result must have no effect, and an earlier instance must never overwrite a later review.
 
 ## Route requests
 
