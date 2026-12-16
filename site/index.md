@@ -12,8 +12,8 @@ hero:
       text: 了解项目
       link: /overview
     - theme: alt
-      text: 免安装练习
-      link: /settings
+      text: 技术栈与依赖
+      link: /stack
     - theme: alt
       text: 本地启动
       link: /start

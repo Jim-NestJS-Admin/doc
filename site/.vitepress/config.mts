@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress'
+import { ImagePreviewPlugin } from 'vitepress-plugin-image-preview'
 
 import { groups } from './groups.mjs'
 
@@ -26,6 +27,17 @@ function navigation(en: boolean) {
   }
 }
 export default defineConfig({
+  vite: {
+    plugins: [
+      ImagePreviewPlugin({
+        slots: ['doc-before'],
+        wrapperId: '.VPDoc .content-container',
+        selector: 'img[data-preview]',
+        hideOnClickModal: true,
+        toolbar: ['zoomOut', 'zoomIn', 'reset', 'download']
+      })
+    ]
+  },
   base:'/doc/',
   title:'Jim NestJS Admin',
   description:'基于 NestJS 和 Vue 3 的多租户业务后台开发框架，提供 CRUD、字段权限、审批流程与 MCP 工具。',

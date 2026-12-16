@@ -12,8 +12,8 @@ hero:
       text: Project overview
       link: /en/overview
     - theme: alt
-      text: Try without setup
-      link: /en/settings
+      text: Stack & setup
+      link: /en/stack
     - theme: alt
       text: Run locally
       link: /en/start

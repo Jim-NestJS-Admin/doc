@@ -2,9 +2,11 @@
 
 Sign in to a local test admin and open **System settings → Dictionaries**. You can also [practice without installing](./settings). If a teammate supplied a running environment, use its address, tenant code and account directly.
 
+Run these two apps with MySQL and Redis. See [the stack and prerequisites](./stack) for included tools, optional services and how the ports connect.
+
 ## 1. Check the tools
 
-Install Git, Node.js 22 (at least 22.13), pnpm 10 and Docker with Compose. Start Docker. On Windows, use Git Bash. Begin in a new empty directory.
+Install Git, Node.js 22 (at least 22.13), pnpm 10.28.0 and Docker with Compose. Start Docker. On Windows, use Git Bash. Begin in a new empty directory.
 
 ```bash
 node -v
@@ -39,7 +41,34 @@ Open the new `server/.env` in an editor. Edit existing keys in place. Use a fres
 | `AUTH_ADMIN_ORIGINS` | `http://127.0.0.1:8851` to match the browser address |
 | `BOOTSTRAP_USERNAME`, `BOOTSTRAP_PASSWORD` | Uncomment or add these keys. Try `demo_admin` and choose your own password. Keep it private |
 
+**Change both template defaults.** Replace the database name `jim_admin` with `jim_admin_local` and the admin origin `http://localhost:8848` with `http://127.0.0.1:8851`. Keep `DB_USER=jim_admin` for the local Compose setup. The database user and your admin sign-in are separate.
+
+Set `BOOTSTRAP_PASSWORD` explicitly to avoid the local fallback password. Run this command separately for each password and signing secret. Copy each result into its own field and keep the output private.
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
 Keep `.env` out of Git. Leave other services at their defaults. SMS, AI and MCP are optional for this exercise.
+
+Compare these non-secret values with the two files. Keep the credentials and other settings from the steps above. Edit existing keys in place.
+
+```dotenv [server/.env]
+NODE_ENV=development
+PORT=3000
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=jim_admin_local
+DB_USER=jim_admin
+REDIS_HOST=127.0.0.1
+REDIS_PORT=6379
+AUTH_ADMIN_ORIGINS=http://127.0.0.1:8851
+```
+
+```dotenv [admin/.env.local]
+VITE_PORT=8851
+VITE_ADMIN_PROXY_TARGET=http://127.0.0.1:3000
+```
 
 ## 4. Start the server in terminal one
 
@@ -60,7 +89,7 @@ pnpm start:dev
 
 ## 5. Start the frontend in terminal two
 
-Open another terminal in the **parent of both repositories**. Add `VITE_ADMIN_PROXY_TARGET=http://127.0.0.1:3000` to `admin/.env.local` so the frontend can reach the server.
+Open another terminal in the **parent of both repositories**. Check that you saved the frontend settings from step 3 in `admin/.env.local`.
 
 ```bash
 cd admin

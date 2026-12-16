@@ -2,6 +2,7 @@
 export const groups = [
   ['认识项目', 'Introduction', [
     ['overview', '项目介绍与能力', 'Project overview'],
+    ['stack', '技术栈与运行依赖', 'Tech stack and prerequisites'],
     ['why', '选型与五个应用场景', 'When to choose Jim'],
     ['start', '本地启动', 'Local setup'],
     ['first-change', '第一次改代码', 'Your first code change']

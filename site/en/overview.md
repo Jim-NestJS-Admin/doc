@@ -2,7 +2,7 @@
 
 Jim NestJS Admin is a multi-tenant framework for teams building SaaS products, internal business tools and backends for websites and apps. The server uses NestJS, TypeORM and MySQL. The admin interface uses Vue 3, Element Plus and Pure Admin.
 
-Start with a [dropdown exercise](./settings), [evaluate five use cases](./why) or [make your first code change](./first-change) if the app is running.
+Before installing, review the [tech stack, required services and configuration files](./stack). Start with a [dropdown exercise](./settings), [evaluate five use cases](./why) or [make your first code change](./first-change) if the app is running.
 
 Consider a purchasing system. Your team decides what people can request, who approves it and what makes a request invalid. The framework supplies accounts, organizations, forms, lists, approval tasks, access checks and audit records. This is a purchase review built with those components.
 

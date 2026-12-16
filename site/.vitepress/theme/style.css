@@ -16,7 +16,7 @@
 .VPFeature .title { font-size: 18px; }
 .vp-doc p, .vp-doc li { line-height: 1.85; }
 
-.vp-doc a > img[src*="/images/guides/"] {
+.vp-doc img[data-preview] {
   cursor: zoom-in;
   border: 1px solid var(--vp-c-divider);
   border-radius: 8px;

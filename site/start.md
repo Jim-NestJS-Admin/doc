@@ -2,9 +2,11 @@
 
 目标是在浏览器登录自己的测试后台，打开 **系统配置 → 字典管理**。只想先看功能可以跳到[在线练习](./settings)。如果同事已经给了你后台地址和账号，直接使用他们提供的租户编码登录，无需在本机初始化。
 
+这次会启动前端、后端、MySQL 和 Redis。先看[技术栈与运行依赖](./stack)，了解集成组件、端口与可选服务。
+
 ## 1. 检查工具
 
-准备 Git、Node.js 22（至少 22.13）、pnpm 10 和带 Compose 的 Docker。启动 Docker。Windows 可以打开 Git Bash，以下命令都在同一个新建的空目录开始。
+准备 Git、Node.js 22（至少 22.13）、pnpm 10.28.0 和带 Compose 的 Docker。启动 Docker。Windows 可以打开 Git Bash，以下命令都在同一个新建的空目录开始。
 
 ```bash
 node -v
@@ -39,7 +41,34 @@ cp .env.example .env
 | `AUTH_ADMIN_ORIGINS` | `http://127.0.0.1:8851`，和你稍后访问的地址一致 |
 | `BOOTSTRAP_USERNAME`、`BOOTSTRAP_PASSWORD` | 取消注释或补上这两项。用户名可填 `demo_admin`，密码自行设置并妥善保存 |
 
+**模板有两处必须改。** 把库名 `jim_admin` 改为 `jim_admin_local`，把后台来源 `http://localhost:8848` 改为 `http://127.0.0.1:8851`。使用本机 Compose 时可保留 `DB_USER=jim_admin`。数据库用户和后台登录账号分别设置。
+
+显式填写 `BOOTSTRAP_PASSWORD`，避免使用脚本内置的本机默认密码。每个密码和签名密钥都单独运行一次下面的命令，分别填入生成的随机值。不要分享终端输出。
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
 不要把 `.env` 提交到 Git。先保留其余服务的默认设置，完成这次登录不需要短信、AI 或 MCP。
+
+对照下面两段检查两份文件里的普通配置。请保留上面填好的密码、密钥及其他设置，同名项只保留一份。
+
+```dotenv [server/.env]
+NODE_ENV=development
+PORT=3000
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=jim_admin_local
+DB_USER=jim_admin
+REDIS_HOST=127.0.0.1
+REDIS_PORT=6379
+AUTH_ADMIN_ORIGINS=http://127.0.0.1:8851
+```
+
+```dotenv [admin/.env.local]
+VITE_PORT=8851
+VITE_ADMIN_PROXY_TARGET=http://127.0.0.1:3000
+```
 
 ## 4. 在第一个终端启动服务端
 
@@ -60,7 +89,7 @@ pnpm start:dev
 
 ## 5. 在第二个终端启动前端
 
-在刚才两个项目的**父目录**打开另一个终端。先在 `admin/.env.local` 里添加一行 `VITE_ADMIN_PROXY_TARGET=http://127.0.0.1:3000`，让前端知道向哪里请求数据。
+在刚才两个项目的**父目录**打开另一个终端。确认第 3 步的前端配置已保存到 `admin/.env.local`。
 
 ```bash
 cd admin
