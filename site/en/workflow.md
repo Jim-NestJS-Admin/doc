@@ -181,6 +181,23 @@ The following properties belong to the approval node. The transfer API accepts `
 }
 ```
 
+## Delegate new tasks while away
+
+1. As the workflow administrator, enable **Allow leave delegation** on a top-level approval step with one named reviewer. Allow transfer, stop on missing reviewers and use a read-only form. Disable skipping, collaboration, task forms and prior form review. Publish the revision.
+2. As the reviewer, open **Approval workbench → Leave delegation**. Choose a colleague with approval permissions and a period within the next 90 days. Save and confirm. This setting is scoped to your current organization.
+3. Check the history of a new request. Tasks stay with the owner if the delegate is disabled, lacks permissions or submitted the request. Delegation never follows a second hop.
+4. To end it early, reopen the dialog and click **Stop delegation**. Tasks already assigned stay with the delegate.
+
+Read the current version via `POST /admin/workflow/task/delegation`. Send that version, `enabled: true`, `delegateId` and millisecond timestamps `startsAt` and `endsAt` to `POST /admin/workflow/task/save-delegation`. To stop, use the following body with the current version.
+
+
+```json
+{
+  "version": 1,
+  "enabled": false
+}
+```
+
 ## Start a leave request through the API
 
 Publish a workflow bound to a leave form in your test tenant. Assign a specific reviewer. Replace `456` with the **published workflow ID** and send this body to `POST /admin/workflow/instance/start-application` with a unique `Idempotency-Key` header.

@@ -294,7 +294,7 @@
 
 ## 流程设计与审批工作台 {#workflow}
 
-[查看操作指南](./workflow) · 35 个接口
+[查看操作指南](./workflow) · 37 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
@@ -328,9 +328,11 @@
 | `POST /admin/workflow/record/page` | `workflowRecordPage` | `workflow:record:page` |
 | `GET /admin/workflow/record/schema` | `workflowRecordSchema` | `workflow:record:page` |
 | `POST /admin/workflow/task/approve` | `workflowTaskApprove` | `workflow:task:approve` |
+| `POST /admin/workflow/task/delegation` | `workflowTaskDelegation` | `workflow:task:page` |
 | `POST /admin/workflow/task/info` | `workflowTaskInfo` | `workflow:task:info` |
 | `POST /admin/workflow/task/page` | `workflowTaskPage` | `workflow:task:page` |
 | `POST /admin/workflow/task/reject` | `workflowTaskReject` | `workflow:task:reject` |
+| `POST /admin/workflow/task/save-delegation` | `workflowTaskSaveDelegation` | `workflow:task:transfer` |
 | `GET /admin/workflow/task/schema` | `workflowTaskSchema` | `workflow:task:page` |
 | `POST /admin/workflow/task/transfer` | `workflowTaskTransfer` | `workflow:task:transfer` |
 

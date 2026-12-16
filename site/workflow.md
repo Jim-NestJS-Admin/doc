@@ -181,6 +181,23 @@ async function submitOrder(id: string, version: number, requestKey: string) {
 }
 ```
 
+## 休假时把新待办委托给同事
+
+1. 流程管理员在顶层单人审批节点勾选「允许休假委托」，发布新版本。节点要允许转交、无人时停止，使用只读主单，关闭跳过审批和协作，不绑定或复核办理表单。
+2. 办理人进入「审批工作台 → 休假委托」，选有审批权限的同事，设置未来 90 天内的起止时间，保存并确认。设置只对本人当前组织生效。
+3. 有新任务时，在审批记录中核对「休假委托」。受托人已停用、缺少办理权限或是本次申请人时，仍派给原办理人。委托只走一层。
+4. 需要提前结束时，重新打开弹窗并点「停止委托」。已派出的任务不受影响。
+
+读取 `POST /admin/workflow/task/delegation` 获取当前版本。保存时向 `POST /admin/workflow/task/save-delegation` 提交该版本、`enabled: true`、`delegateId` 和毫秒时间戳 `startsAt`、`endsAt`。下面是停止委托示例，版本号用查询结果替换。
+
+
+```json
+{
+  "version": 1,
+  "enabled": false
+}
+```
+
 ## 用接口发起一张请假单
 
 在测试租户中先发布一个绑定请假表单的流程，审批人选固定成员。把下面的 `456` 换成**已发布流程的 ID**，向 `POST /admin/workflow/instance/start-application` 提交。写请求带上唯一的 `Idempotency-Key`。

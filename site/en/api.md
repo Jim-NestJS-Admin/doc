@@ -294,7 +294,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Workflows and approvals {#workflow}
 
-[Read the guide](./workflow) · 35 operations
+[Read the guide](./workflow) · 37 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
@@ -328,9 +328,11 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/workflow/record/page` | `workflowRecordPage` | `workflow:record:page` |
 | `GET /admin/workflow/record/schema` | `workflowRecordSchema` | `workflow:record:page` |
 | `POST /admin/workflow/task/approve` | `workflowTaskApprove` | `workflow:task:approve` |
+| `POST /admin/workflow/task/delegation` | `workflowTaskDelegation` | `workflow:task:page` |
 | `POST /admin/workflow/task/info` | `workflowTaskInfo` | `workflow:task:info` |
 | `POST /admin/workflow/task/page` | `workflowTaskPage` | `workflow:task:page` |
 | `POST /admin/workflow/task/reject` | `workflowTaskReject` | `workflow:task:reject` |
+| `POST /admin/workflow/task/save-delegation` | `workflowTaskSaveDelegation` | `workflow:task:transfer` |
 | `GET /admin/workflow/task/schema` | `workflowTaskSchema` | `workflow:task:page` |
 | `POST /admin/workflow/task/transfer` | `workflowTaskTransfer` | `workflow:task:transfer` |
 
