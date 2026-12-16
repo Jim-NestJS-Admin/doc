@@ -54,6 +54,32 @@
 - 查看其他人的授权只覆盖本轮已经提交的记录，并继续受字段权限约束。申请人身份本身不授予查看他人答复的权限。
 :::
 
+### 进阶练习：核对报价和付款凭证 {#purchase-review}
+
+1. 按[明细和附件配置](./forms#purchase-lines)更新采购申请。在财务核验表单中添加必填的「附件上传」，标题填「付款凭证」，标识填 `proof`。把新版本分别绑定到主单和财务节点，保留复核节点查看办理记录的权限。发布后发起一张新申请。
+2. 点「新增明细」填两行，人体工学椅 12 把、每把 369.90，显示器支架 6 个、每个 99.99。上传测试报价单，确认合计 **5038.74** 后发起。可以先把数量改成 0，看错误是否指向对应行，再改回正确数量。
+3. 财务在**办理表单**上传付款凭证。放到下方的意见附件里，仍然无法满足表单必填要求。仓库完成登记后，复核人从「我的待办」打开申请。
+4. 点击主单的「预览」核对报价，再展开「办理表单记录 → 财务核验」核对凭证。只做练习时，停在复核即可。
+
+[![复核人看到采购明细、合计、报价单及财务办理凭证](/images/guides/approval-lines-zh.png)](/images/guides/approval-lines-zh.png)
+
+自定义客户端从审批详情的 `form.values.quote` 取报价单编号。读取付款凭证时，从当前可见的 `taskForms` 中找到财务记录，另传该条记录的 `form.id` 作为 `entryId`，字段名用 `proof`，文件编号来自 `form.values.proof`。两个字段都存编号数组。
+
+```ts [attachment.ts]
+import { api } from "@/api/client"
+
+export function readAttachment(
+  instanceId: string, field: string, fileId: string,
+  taskId?: string, entryId?: string
+) {
+  return api.workflowInstanceFormAttachment({
+    body: { id: instanceId, field, fileId, taskId, entryId }
+  })
+}
+```
+
+返回值是文件 Blob。办理时带当前待办的 `taskId`。主单不传 `entryId`。如果字段不可见、已脱敏或附件不属于该记录，先刷新详情核对当前权限。普通文件中心不能直接下载表单附件。
+
 ## 4. 接入自己的页面
 
 已有后台可以直接完成以上操作。开发自定义页面时，复用 `admin/src/api/client.ts` 导出的 `api`。下面的 TypeScript 示例放在前端 `src` 内。先确认[接口类型已同步](./contracts)。
