@@ -289,7 +289,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Workflows and approvals {#workflow}
 
-[Read the guide](./workflow) · 34 operations
+[Read the guide](./workflow) · 35 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
@@ -309,6 +309,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/workflow/instance/draft-info` | `workflowInstanceDraftInfo` | `workflow:instance:add` |
 | `POST /admin/workflow/instance/draft-page` | `workflowInstanceDraftPage` | `workflow:instance:add` |
 | `POST /admin/workflow/instance/draft-save` | `workflowInstanceDraftSave` | `workflow:instance:add` |
+| `POST /admin/workflow/instance/form-attachment` | `workflowInstanceFormAttachment` | `workflow:instance:info` |
 | `POST /admin/workflow/instance/info` | `workflowInstanceInfo` | `workflow:instance:info` |
 | `POST /admin/workflow/instance/page` | `workflowInstancePage` | `workflow:instance:page` |
 | `POST /admin/workflow/instance/preview` | `workflowInstancePreview` | `workflow:instance:info` |
@@ -343,11 +344,12 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Files and storage {#files}
 
-[Read the guide](./files) · 7 operations
+[Read the guide](./files) · 8 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
 | `POST /admin/file/asset/download` | `fileAssetDownload` | `file:asset:read` |
+| `POST /admin/file/asset/form-upload` | `fileAssetFormUpload` | `file:asset:upload` |
 | `POST /admin/file/asset/info` | `fileAssetInfo` | `file:asset:info` |
 | `POST /admin/file/asset/page` | `fileAssetPage` | `file:asset:page` |
 | `GET /admin/file/asset/schema` | `fileAssetSchema` | `file:asset:page` |
