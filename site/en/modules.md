@@ -4,6 +4,7 @@ Start with a task or jump to a module below. Available menus depend on deploymen
 
 | Task | Reading order |
 | --- | --- |
+| Give an AI assistant read access | [First MCP query](./mcp) → [Expose a resource](./mcp-development) |
 | A user can sign in but cannot see a menu | [Tenants and plans](./tenant) → [Organizations and roles](./access) → [Layout, routes and locales](./frontend) |
 | Turn an existing table into an admin page | [Code generation and layouts](./codegen) → [CRUD and sample orders](./crud) → [Sync the API](./contracts) |
 | Submit leave and track its approval | [Forms and submissions](./forms) → [Workflows and approvals](./workflow) → [Inbox and pending tasks](./inbox) |
@@ -13,9 +14,13 @@ Start with a task or jump to a module below. Available menus depend on deploymen
 | Connect an external identity | [WeCom, DingTalk and Feishu](./integrations) → [OAuth, SSO and grants](./oauth) |
 | Debug missing notifications | [Inbox and pending tasks](./inbox) → [WebSocket updates](./realtime) → [Logs and diagnostics](./audit) |
 
+## Introduction
+
+- [Project overview](./overview)
+- [Local setup](./start)
+
 ## Development
 
-- [Local setup](./start)
 - [Request lifecycle](./architecture)
 - [Layout, routes and locales](./frontend)
 - [Page source index](./views)
@@ -45,7 +50,8 @@ Start with a task or jump to a module below. Available menus depend on deploymen
 
 - [WeCom, DingTalk and Feishu](./integrations)
 - [OAuth, SSO and grants](./oauth)
-- [MCP tools and approvals](./mcp)
+- [First MCP query and approvals](./mcp)
+- [Expose a resource to MCP](./mcp-development)
 - [AI drafts and usage](./ai)
 
 ## Operations

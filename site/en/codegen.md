@@ -13,3 +13,11 @@ Use **Developer tools → Code generation** for a new resource. Use module confi
 Select the resource in module configuration, adjust field, list or form settings, preview and save. Verify the result as a regular user. Restore an earlier revision from history if needed. If a column is still missing, check personal preferences and field permissions. Presentation settings cannot expand backend grants.
 
 [Requests and permissions](./api#codegen)
+
+## Use local MCP in an editor
+
+Run `pnpm build` in `server`. Configure your editor's MCP client for stdio with `server` as the working directory, `node` as the command and `dist/scripts/codegen-mcp.js` as the argument. This requires development mode, `CODEGEN_ENABLED=true` and a local database. See `src/scripts/codegen-runtime.ts`.
+
+Call `list_field_types` to inspect field types, `validate_spec` to check the module specification and `preview_spec` to review proposed files. If you choose to write files, `write_spec` requires the preview fingerprint. It does not run migrations or commit code.
+
+For querying business records, use [server MCP](./mcp).

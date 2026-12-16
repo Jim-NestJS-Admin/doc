@@ -51,3 +51,5 @@ Replace `DEMO` with part of a sample order number. Combine quick search with adv
 - **Concurrent writes** include the parent `version` even for detail-only changes. On conflict, reload before editing. For batch operations, include an unauthorized row in an isolated test and check that no partial changes persist.
 
 These patterns require the corresponding resource declarations. The sample order above demonstrates a single table.
+
+Next, [expose a resource to MCP](./mcp-development) and compare the fields visible to the same role in the admin and the assistant.

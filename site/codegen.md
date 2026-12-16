@@ -13,3 +13,11 @@
 在模块配置选择资源，调整字段、列表或表单，预览后保存。用非管理员验证列顺序和可见性。配置错误可从历史版本恢复。若仍看不到某列，检查个人列偏好和字段权限，展示配置不会扩大后端授权。
 
 [查看接口与权限码](./api#codegen)
+
+## 在编辑器里使用本地 MCP
+
+在 `server` 目录执行 `pnpm build`，将编辑器的 MCP 客户端设为 stdio，工作目录选 `server`，命令为 `node`，参数为 `dist/scripts/codegen-mcp.js`。需要开发环境、`CODEGEN_ENABLED=true` 和本机数据库，配置参考 `src/scripts/codegen-runtime.ts`。
+
+先调用 `list_field_types` 查看可用字段类型，再用 `validate_spec` 校验模块规格，`preview_spec` 检查预期文件。预览后若决定写入，`write_spec` 需要该次预览的指纹。它不会执行迁移或提交代码。
+
+想让助手查业务记录，请改用[服务端 MCP](./mcp)。

@@ -1,15 +1,101 @@
-# MCP 工具与确认
+# 用 MCP 完成第一次业务查询
 
-## 让一个客户端只读查询
+MCP（Model Context Protocol）让外部助手调用后台提供的工具。这里用一个只读任务跑通整个过程：**查看当前用户有权读取的前 5 条系统参数**。你会知道如何找资源、确认可用字段、读取结果，以及去哪里核对这次调用。
 
-1. 核对部署是否提供 MCP 服务，在「MCP 设置」开启当前租户的访问。角色还要有 MCP 准入权限和目标资源的查询权限。
-2. 使用[应用授权](./oauth)限制范围，检查是否关闭了对应模块或资源。先查询一页测试记录，再与同一身份在后台能看到的行和字段对照。
-3. 如果没有预期的工具，逐项检查部署、租户开关、授权范围、角色和资源禁用清单。调用结果从「MCP 调用审计」按时间核对。
+::: tip 先选对入口
+查询租户的业务数据，连接服务端的 `/mcp`。如果你想让编辑器在本机预览或生成模块代码，使用[本地代码生成工具](./codegen)。两个入口各有自己的工具列表。
+:::
 
-## 处理需要确认的操作
+## 1. 准备只读连接
 
-在「待确认操作」核对发起应用、执行身份、目标和参数。确认可能立即执行写操作，查看详情即可完成只读排查。
+在隔离的测试租户中使用无敏感值的测试参数。先在后台 **系统配置 → 系统参数** 查看当前账号能读到的记录，记下一个测试键名，稍后用来比对。
 
-内置高风险操作需要确认，租户可追加权限。服务账号的免确认范围按应用、账号、组织和具体权限码设置，只影响确认步骤，不能授予缺少的业务权限。
+| 在哪里配置 | 需要满足的条件 |
+| --- | --- |
+| [服务端环境](./runtime) | 已配置 OAuth 的签发地址和密钥，`OAUTH_ENABLED`、`MCP_ENABLED` 均为 `true`。浏览器客户端还需核对允许的来源 |
+| 业务租户 → MCP → MCP 设置 | 启用当前租户访问，未关闭 `system` 或 `system.parameter`。平台身份不能代替业务租户 |
+| [角色权限](./access) | 当前组织下有 `mcp:use` 和 `system:parameter:page` |
+| [OAuth 应用](./oauth) | 登记客户端实际的回调地址，允许并授予 `system:read`。这是系统模块的读取范围，具体可读资源还受角色约束 |
 
-[查看接口与权限码](./api#mcp)
+在 MCP 客户端中选择 Streamable HTTP，使用后端公布的 `resource` 地址，完成 OAuth 登录和授权。比如签发地址为 `https://api.example.com/oauth` 时，连接地址为 `https://api.example.com/mcp`。用你自己的后端域名替换示例域名。
+
+```bash
+curl -sS https://api.example.com/.well-known/oauth-protected-resource/mcp
+```
+
+核对响应中的 `resource` 和 `authorization_servers`。这一步只检查服务发现。调用工具需要面向该资源的 OAuth 访问令牌，后台登录令牌不能直接使用。
+
+## 2. 看看当前身份能做什么
+
+可以先对助手说「仅查询系统参数第一页，最多五条，只告诉我可见的键名，不要输出值或修改数据」。
+
+调试时，下面三段 JSON 对应已初始化连接里的 `tools/call` 的 **params**。如果工具面板已选好工具名，只填 `arguments` 的内容。
+
+**发现资源**。返回的 `resources` 应包含 `system.parameter`。这是名为 `list_resources` 的工具。协议的 `resources/list` 可以为空。
+
+```json
+{
+  "name": "list_resources",
+  "arguments": {}
+}
+```
+
+**检查结构**。在 `actions` 里找到 `page`，核对 `permission` 和 `inputSchema`。`fields` 来自可访问的页面结构，隐藏字段会被过滤。客户端也能通过 `resources/read` 读取 `jim-admin://schema/system.parameter`。
+
+```json
+{
+  "name": "describe_resource",
+  "arguments": {
+    "resource": "system.parameter"
+  }
+}
+```
+
+## 3. 读取第一页
+
+```json
+{
+  "name": "query",
+  "arguments": {
+    "resource": "system.parameter",
+    "input": {
+      "page": 1,
+      "size": 5
+    }
+  }
+}
+```
+
+工具成功时，`result.content[0].text` 是 JSON 字符串。将 JSON-RPC 响应中的 `result` 传给下面的函数。如果使用 SDK 已拿到工具结果，直接传入即可。
+
+```ts
+type ToolResult = {
+  isError?: boolean
+  content: { type: string, text?: string }[]
+}
+
+function readPage(result: ToolResult): unknown[] {
+  const text = result.content[0]?.text
+  if (result.isError || !text) throw new Error(text || 'MCP query failed')
+  const page = JSON.parse(text)
+  if (!Array.isArray(page?.list)) throw new Error('Expected a CRUD page')
+  return page.list
+}
+```
+
+`list` 为空表示本次查询没有匹配记录。对照同一租户、组织和账号的后台列表，检查可见键名，最后在 **MCP → MCP 调用审计** 按时间查找 `system.parameter` 的 `page` 调用。
+
+## 遇到问题
+
+| 现象 | 先检查 |
+| --- | --- |
+| 发现地址返回 404 | 后端地址、代理路径与 `MCP_ENABLED` |
+| 连接返回 401 | OAuth 令牌是否面向当前 `/mcp` 地址，授权是否已撤销 |
+| 看得到 `query` 却找不到系统参数 | 核对业务租户、禁用清单、角色权限和实际授予的 scope。工具列表只说明服务提供哪些工具 |
+| `isError` 为真 | 先查看返回文本和审计记录，再对照 `inputSchema` 检查参数。不要当作空列表处理 |
+
+## 写入需要人工确认时
+
+真人发起的高风险动作会进入 **MCP → 待确认操作**。核对应用、身份、目标和参数后再决定是否执行。客户端的确认链接只引导用户进入后台。拿到 `operationId` 后可用 `operation_status` 查进度。服务账号的免确认授权只影响指定应用、组织和权限码的确认步骤，不能扩大业务权限。
+
+下一步：[把自己的 CRUD 接入 MCP](./mcp-development) · [查看 MCP 管理接口](./api#mcp)

@@ -1,7 +1,10 @@
 // 页面标识、中文标题、英文标题、可选的接口资源前缀。导航和契约检查共用。
 export const groups = [
+  ['认识项目', 'Introduction', [
+    ['overview', '项目介绍与能力', 'Project overview'],
+    ['start', '本地启动', 'Local setup']
+  ]],
   ['上手与开发', 'Development', [
-    ['start', '本地启动', 'Local setup'],
     ['architecture', '请求与权限', 'Request lifecycle'],
     ['frontend', '布局、路由与多语言', 'Layout, routes and locales'],
     ['views', '业务页面与源码', 'Page source index'],
@@ -29,6 +32,7 @@ export const groups = [
     ['integrations', '企微、钉钉与飞书', 'WeCom, DingTalk and Feishu', 'admin/social admin/integration'],
     ['oauth', 'OAuth、SSO 与授权', 'OAuth, SSO and grants', 'admin/oauth'],
     ['mcp', 'MCP 工具与确认', 'MCP tools and approvals', 'admin/mcp'],
+    ['mcp-development', '接入业务资源', 'Expose a resource to MCP'],
     ['ai', 'AI 草稿、模板与用量', 'AI drafts and usage', 'admin/ai']
   ]],
   ['配置与运维', 'Operations', [

@@ -1,15 +1,101 @@
-# MCP tools and approvals
+# Run your first business query with MCP
 
-## Set up read-only access
+MCP (Model Context Protocol) lets an external assistant call tools provided by the backend. In this read-only walkthrough, **fetch up to five system parameters that the current user can read**. You will discover a resource, inspect its fields, parse a page and verify the call.
 
-1. Verify MCP is available in this deployment and enable it for the tenant in MCP settings. The role needs MCP admission and read access to the target resource.
-2. Restrict [application scopes](./oauth) and check the disabled resources. Query one page of test records and compare its rows and fields with those available to the same identity in Admin.
-3. For a missing tool, check deployment, tenant switch, scopes, role and disabled resources. Match the request time in the MCP call audit.
+::: tip Choose the right endpoint
+Connect to the server at `/mcp` for tenant data. For previewing or generating module code in your editor, use the [local code generator](./codegen). These services have separate tool lists.
+:::
 
-## Review pending operations
+## 1. Prepare a read-only connection
 
-Open Pending operations to inspect the application, acting identity, target and arguments. Confirmation can execute a write immediately. Stay in the details view for read-only diagnosis.
+Use an isolated test tenant with non-sensitive sample values. Open **System settings → System parameters** in the admin and note a visible test key for comparison.
 
-Built-in high-risk actions require confirmation. Tenants can add permissions to that list. Service-account exemptions are scoped to the application, account, organization and permission. They only affect the confirmation step and confer no additional business rights.
+| Where | What to check |
+| --- | --- |
+| [Server environment](./runtime) | Configure the OAuth issuer and keys. Set both `OAUTH_ENABLED` and `MCP_ENABLED` to `true`. Check the allowed origins for browser clients |
+| Business tenant → MCP → MCP settings | Enable tenant access and check that neither `system` nor `system.parameter` is blocked. A platform identity cannot act as the business tenant |
+| [Role permissions](./access) | The user has `mcp:use` and `system:parameter:page` in the current organization |
+| [OAuth client](./oauth) | Register the actual callback URL. Allow and grant `system:read`. This scope covers system reads, subject to the user's role |
 
-[Requests and permissions](./api#mcp)
+Choose Streamable HTTP in the MCP client, connect to the advertised `resource` and complete OAuth sign-in and consent. For an issuer of `https://api.example.com/oauth`, connect to `https://api.example.com/mcp`. Replace the example host with your backend.
+
+```bash
+curl -sS https://api.example.com/.well-known/oauth-protected-resource/mcp
+```
+
+Check `resource` and `authorization_servers`. This only verifies discovery. Tool calls need an OAuth access token for that resource. An admin login token will fail.
+
+## 2. Discover what the current identity can do
+
+Try asking the assistant “Read up to five system parameters from the first page. Return only visible key names. Omit values and make no changes.”
+
+For debugging, each JSON block below is the **params** object for `tools/call` on an initialized connection. If your tool inspector already selected a tool, paste only the contents of `arguments`.
+
+**Discover resources.** Check that `resources` contains `system.parameter`. Call the tool named `list_resources`. The protocol's `resources/list` can be empty.
+
+```json
+{
+  "name": "list_resources",
+  "arguments": {}
+}
+```
+
+**Inspect the schema.** Find `page` in `actions` and review its `permission` and `inputSchema`. When the page schema is available, `fields` excludes hidden fields. You can also read `jim-admin://schema/system.parameter` with `resources/read`.
+
+```json
+{
+  "name": "describe_resource",
+  "arguments": {
+    "resource": "system.parameter"
+  }
+}
+```
+
+## 3. Fetch the first page
+
+```json
+{
+  "name": "query",
+  "arguments": {
+    "resource": "system.parameter",
+    "input": {
+      "page": 1,
+      "size": 5
+    }
+  }
+}
+```
+
+On success, `result.content[0].text` contains a JSON string. Pass the JSON-RPC response's `result` to this function. If your SDK already returns the tool result, pass it directly.
+
+```ts
+type ToolResult = {
+  isError?: boolean
+  content: { type: string, text?: string }[]
+}
+
+function readPage(result: ToolResult): unknown[] {
+  const text = result.content[0]?.text
+  if (result.isError || !text) throw new Error(text || 'MCP query failed')
+  const page = JSON.parse(text)
+  if (!Array.isArray(page?.list)) throw new Error('Expected a CRUD page')
+  return page.list
+}
+```
+
+An empty `list` means the query matched no visible records. Compare the keys with the admin list under the same tenant, organization and account. In **MCP → Call audit**, look up the `page` action on `system.parameter` by time.
+
+## Troubleshooting
+
+| Symptom | Check first |
+| --- | --- |
+| Discovery returns 404 | Backend host, proxy path and `MCP_ENABLED` |
+| Connection returns 401 | Check the OAuth token's target `/mcp` URL and whether the grant was revoked |
+| `query` exists but the resource is missing | Check tenant, blocked resources, role and granted scopes. Tool discovery only lists server capabilities |
+| `isError` is true | Read the text and audit record, then compare the arguments with `inputSchema`. Handle errors separately from empty lists |
+
+## When a write needs confirmation
+
+High-risk actions initiated by a person go to **MCP → Pending operations**. Review the application, identity, target and arguments before deciding. A client link only opens the confirmation page. If you have an `operationId`, use `operation_status` to check progress. A service account exemption affects only confirmation for the specified client, organization and permission. It grants no extra business access.
+
+Next: [Expose a CRUD resource to MCP](./mcp-development) · [MCP admin API](./api#mcp)
