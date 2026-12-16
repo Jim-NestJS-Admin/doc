@@ -4,6 +4,71 @@
 
 本页收录管理端和会员端 OpenAPI 快照。公开站点的分发接口见 [Nuxt 接入](./cms)。
 
+## 字典管理与系统参数 {#settings}
+
+[查看操作指南](./settings) · 22 个接口
+
+| 请求 | 操作名 | 权限码 |
+| --- | --- | --- |
+| `POST /admin/system/dict-item/add` | `systemDictItemAdd` | `system:dict-item:add` |
+| `POST /admin/system/dict-item/delete` | `systemDictItemDelete` | `system:dict-item:delete` |
+| `POST /admin/system/dict-item/export` | `systemDictItemExport` | `system:dict-item:export` |
+| `POST /admin/system/dict-item/info` | `systemDictItemInfo` | `system:dict-item:info` |
+| `POST /admin/system/dict-item/page` | `systemDictItemPage` | `system:dict-item:page` |
+| `GET /admin/system/dict-item/schema` | `systemDictItemSchema` | `system:dict-item:page` |
+| `POST /admin/system/dict-item/update` | `systemDictItemUpdate` | `system:dict-item:update` |
+| `POST /admin/system/dict-type/add` | `systemDictTypeAdd` | `system:dict-type:add` |
+| `GET /admin/system/dict-type/data` | `systemDictionaryOptions` | — |
+| `POST /admin/system/dict-type/delete` | `systemDictTypeDelete` | `system:dict-type:delete` |
+| `POST /admin/system/dict-type/export` | `systemDictTypeExport` | `system:dict-type:export` |
+| `POST /admin/system/dict-type/info` | `systemDictTypeInfo` | `system:dict-type:info` |
+| `POST /admin/system/dict-type/page` | `systemDictTypePage` | `system:dict-type:page` |
+| `GET /admin/system/dict-type/schema` | `systemDictTypeSchema` | `system:dict-type:page` |
+| `POST /admin/system/dict-type/update` | `systemDictTypeUpdate` | `system:dict-type:update` |
+| `POST /admin/system/parameter/add` | `systemParameterAdd` | `system:parameter:add` |
+| `POST /admin/system/parameter/delete` | `systemParameterDelete` | `system:parameter:delete` |
+| `POST /admin/system/parameter/export` | `systemParameterExport` | `system:parameter:export` |
+| `POST /admin/system/parameter/info` | `systemParameterInfo` | `system:parameter:info` |
+| `POST /admin/system/parameter/page` | `systemParameterPage` | `system:parameter:page` |
+| `GET /admin/system/parameter/schema` | `systemParameterSchema` | `system:parameter:page` |
+| `POST /admin/system/parameter/update` | `systemParameterUpdate` | `system:parameter:update` |
+
+## 预览与绑定自动编号 {#numbering}
+
+[查看操作指南](./numbering) · 15 个接口
+
+| 请求 | 操作名 | 权限码 |
+| --- | --- | --- |
+| `POST /admin/system/code-rule/add` | `systemCodeRuleAdd` | `system:code-rule:add` |
+| `POST /admin/system/code-rule/binding/set` | `codeRuleBindingSet` | `system:code-rule:bind` |
+| `POST /admin/system/code-rule/delete` | `systemCodeRuleDelete` | `system:code-rule:delete` |
+| `POST /admin/system/code-rule/history` | `codeRuleHistory` | `system:code-rule:info` |
+| `POST /admin/system/code-rule/info` | `systemCodeRuleInfo` | `system:code-rule:info` |
+| `POST /admin/system/code-rule/page` | `systemCodeRulePage` | `system:code-rule:page` |
+| `POST /admin/system/code-rule/preview` | `codeRulePreview` | `system:code-rule:preview` |
+| `GET /admin/system/code-rule/schema` | `systemCodeRuleSchema` | `system:code-rule:page` |
+| `POST /admin/system/code-rule/timezones` | `codeRuleTimeZones` | `system:code-rule:page` |
+| `POST /admin/system/code-rule/update` | `systemCodeRuleUpdate` | `system:code-rule:update` |
+| `POST /admin/system/code-rule/usage/list` | `codeRuleUsageList` | `system:code-rule:page` |
+| `POST /admin/system/code-rule/validate` | `codeRuleValidate` | `system:code-rule:preview` |
+| `POST /admin/system/code-sequence/info` | `systemCodeSequenceInfo` | `system:code-sequence:info` |
+| `POST /admin/system/code-sequence/page` | `systemCodeSequencePage` | `system:code-sequence:page` |
+| `GET /admin/system/code-sequence/schema` | `systemCodeSequenceSchema` | `system:code-sequence:page` |
+
+## 调整列表和表单 {#page-settings}
+
+[查看操作指南](./page-settings) · 7 个接口
+
+| 请求 | 操作名 | 权限码 |
+| --- | --- | --- |
+| `GET /admin/system/page-config` | `systemPageConfigInfo` | `system:page-config:info` |
+| `GET /admin/system/page-config/catalog` | `systemPageConfigCatalog` | `system:page-config:info` |
+| `POST /admin/system/page-config/history` | `systemPageConfigHistory` | `system:page-config:info` |
+| `POST /admin/system/page-config/history-info` | `systemPageConfigHistoryInfo` | `system:page-config:info` |
+| `POST /admin/system/page-config/reset` | `systemPageConfigReset` | `system:page-config:update` |
+| `POST /admin/system/page-config/restore` | `systemPageConfigRestore` | `system:page-config:update` |
+| `POST /admin/system/page-config/save` | `systemPageConfigSave` | `system:page-config:update` |
+
 ## CRUD 与订单示例 {#crud}
 
 [查看操作指南](./crud) · 7 个接口
@@ -18,9 +83,9 @@
 | `GET /admin/order/test/schema` | `orderTestSchema` | `order:test:page` |
 | `POST /admin/order/test/update` | `orderTestUpdate` | `order:test:update` |
 
-## 代码生成与模块配置 {#codegen}
+## 代码生成 {#codegen}
 
-[查看操作指南](./codegen) · 24 个接口
+[查看操作指南](./codegen) · 17 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
@@ -41,13 +106,6 @@
 | `POST /admin/dev/codegen/validate-spec` | `devCodegenValidateSpec` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/write` | `devCodegenWrite` | `dev:codegen:write` |
 | `POST /admin/dev/codegen/write-spec` | `devCodegenWriteSpec` | `dev:codegen:write` |
-| `GET /admin/system/page-config` | `systemPageConfigInfo` | `system:page-config:info` |
-| `GET /admin/system/page-config/catalog` | `systemPageConfigCatalog` | `system:page-config:info` |
-| `POST /admin/system/page-config/history` | `systemPageConfigHistory` | `system:page-config:info` |
-| `POST /admin/system/page-config/history-info` | `systemPageConfigHistoryInfo` | `system:page-config:info` |
-| `POST /admin/system/page-config/reset` | `systemPageConfigReset` | `system:page-config:update` |
-| `POST /admin/system/page-config/restore` | `systemPageConfigRestore` | `system:page-config:update` |
-| `POST /admin/system/page-config/save` | `systemPageConfigSave` | `system:page-config:update` |
 
 ## 登录与个人中心 {#login}
 
@@ -438,50 +496,6 @@
 | `POST /admin/ai/template/page` | `aiTemplatePage` | `ai:template:page` |
 | `POST /admin/ai/template/save` | `aiTemplateSave` | `ai:template:add` |
 | `GET /admin/ai/template/schema` | `aiTemplateSchema` | `ai:template:page` |
-
-## 字典、参数与编码 {#settings}
-
-[查看操作指南](./settings) · 37 个接口
-
-| 请求 | 操作名 | 权限码 |
-| --- | --- | --- |
-| `POST /admin/system/code-rule/add` | `systemCodeRuleAdd` | `system:code-rule:add` |
-| `POST /admin/system/code-rule/binding/set` | `codeRuleBindingSet` | `system:code-rule:bind` |
-| `POST /admin/system/code-rule/delete` | `systemCodeRuleDelete` | `system:code-rule:delete` |
-| `POST /admin/system/code-rule/history` | `codeRuleHistory` | `system:code-rule:info` |
-| `POST /admin/system/code-rule/info` | `systemCodeRuleInfo` | `system:code-rule:info` |
-| `POST /admin/system/code-rule/page` | `systemCodeRulePage` | `system:code-rule:page` |
-| `POST /admin/system/code-rule/preview` | `codeRulePreview` | `system:code-rule:preview` |
-| `GET /admin/system/code-rule/schema` | `systemCodeRuleSchema` | `system:code-rule:page` |
-| `POST /admin/system/code-rule/timezones` | `codeRuleTimeZones` | `system:code-rule:page` |
-| `POST /admin/system/code-rule/update` | `systemCodeRuleUpdate` | `system:code-rule:update` |
-| `POST /admin/system/code-rule/usage/list` | `codeRuleUsageList` | `system:code-rule:page` |
-| `POST /admin/system/code-rule/validate` | `codeRuleValidate` | `system:code-rule:preview` |
-| `POST /admin/system/code-sequence/info` | `systemCodeSequenceInfo` | `system:code-sequence:info` |
-| `POST /admin/system/code-sequence/page` | `systemCodeSequencePage` | `system:code-sequence:page` |
-| `GET /admin/system/code-sequence/schema` | `systemCodeSequenceSchema` | `system:code-sequence:page` |
-| `POST /admin/system/dict-item/add` | `systemDictItemAdd` | `system:dict-item:add` |
-| `POST /admin/system/dict-item/delete` | `systemDictItemDelete` | `system:dict-item:delete` |
-| `POST /admin/system/dict-item/export` | `systemDictItemExport` | `system:dict-item:export` |
-| `POST /admin/system/dict-item/info` | `systemDictItemInfo` | `system:dict-item:info` |
-| `POST /admin/system/dict-item/page` | `systemDictItemPage` | `system:dict-item:page` |
-| `GET /admin/system/dict-item/schema` | `systemDictItemSchema` | `system:dict-item:page` |
-| `POST /admin/system/dict-item/update` | `systemDictItemUpdate` | `system:dict-item:update` |
-| `POST /admin/system/dict-type/add` | `systemDictTypeAdd` | `system:dict-type:add` |
-| `GET /admin/system/dict-type/data` | `systemDictionaryOptions` | — |
-| `POST /admin/system/dict-type/delete` | `systemDictTypeDelete` | `system:dict-type:delete` |
-| `POST /admin/system/dict-type/export` | `systemDictTypeExport` | `system:dict-type:export` |
-| `POST /admin/system/dict-type/info` | `systemDictTypeInfo` | `system:dict-type:info` |
-| `POST /admin/system/dict-type/page` | `systemDictTypePage` | `system:dict-type:page` |
-| `GET /admin/system/dict-type/schema` | `systemDictTypeSchema` | `system:dict-type:page` |
-| `POST /admin/system/dict-type/update` | `systemDictTypeUpdate` | `system:dict-type:update` |
-| `POST /admin/system/parameter/add` | `systemParameterAdd` | `system:parameter:add` |
-| `POST /admin/system/parameter/delete` | `systemParameterDelete` | `system:parameter:delete` |
-| `POST /admin/system/parameter/export` | `systemParameterExport` | `system:parameter:export` |
-| `POST /admin/system/parameter/info` | `systemParameterInfo` | `system:parameter:info` |
-| `POST /admin/system/parameter/page` | `systemParameterPage` | `system:parameter:page` |
-| `GET /admin/system/parameter/schema` | `systemParameterSchema` | `system:parameter:page` |
-| `POST /admin/system/parameter/update` | `systemParameterUpdate` | `system:parameter:update` |
 
 ## 定时任务与队列 {#tasks}
 

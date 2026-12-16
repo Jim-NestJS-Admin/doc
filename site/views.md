@@ -5,8 +5,8 @@
 | 功能 | Vue 文件 | 操作指南 |
 | --- | --- | --- |
 | 订单测试 | `order/test/index.vue` | [CRUD 与订单示例](./crud) |
-| 代码生成 | `dev/codegen.vue` | [代码生成与模块配置](./codegen) |
-| 模块配置 | `system/page-config.vue` | [代码生成与模块配置](./codegen) |
+| 代码生成 | `dev/codegen.vue` | [代码生成](./codegen) |
+| 模块配置 | `system/page-config.vue` | [调整列表和表单](./page-settings) |
 | 租户管理 | `platform/tenant.vue` | [租户、套餐与配额](./tenant) |
 | 套餐管理 | `platform/package.vue` | [租户、套餐与配额](./tenant) |
 | 组织管理 | `system/org.vue` | [组织、角色与字段权限](./access) |
@@ -40,10 +40,10 @@
 | 提示词模板 | `ai/template.vue` | [AI 草稿、模板与用量](./ai) |
 | AI 草稿与用量 | `ai/task.vue` | [AI 草稿、模板与用量](./ai) |
 | 异常账单核对 | `ai/reconciliation.vue` | [AI 草稿、模板与用量](./ai) |
-| 字典类型 | `system/dict-type.vue` | [字典、参数与编码](./settings) |
-| 字典项 | `system/dict-item.vue` | [字典、参数与编码](./settings) |
-| 系统参数 | `system/parameter.vue` | [字典、参数与编码](./settings) |
-| 编码规则 | `system/code-rule.vue` | [字典、参数与编码](./settings) |
+| 字典类型 | `system/dict-type.vue` | [字典管理与系统参数](./settings) |
+| 字典项 | `system/dict-item.vue` | [字典管理与系统参数](./settings) |
+| 系统参数 | `system/parameter.vue` | [字典管理与系统参数](./settings) |
+| 编码规则 | `system/code-rule.vue` | [预览与绑定自动编号](./numbering) |
 | 定时任务 | `task/plan.vue` | [定时任务与队列](./tasks) |
 | 执行记录 | `task/run.vue` | [定时任务与队列](./tasks) |
 | 队列监控 | `task/queue.vue` | [定时任务与队列](./tasks) |

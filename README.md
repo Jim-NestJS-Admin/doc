@@ -13,3 +13,7 @@ Use Node.js 22.12+ and npm. Run `npm ci`, `npm run dev` and `npm run build`. Kee
 每次功能变更都要更新中英文指南和功能地图。通过 `site/.vitepress/groups.mjs` 维护侧栏和接口归属。在与 `server`、`admin` 同级的目录中运行 `npm run sync:api` 生成公开字段快照、页面索引和接口速查，运行 `npm run check:api` 对照源契约与动态页面注册表。业务页变化时同步 `scripts/views.mjs` 中的标题和文件路径。提交前检查差异并执行 `npm run build`。单独检出时，构建仅校验已提交的快照、指南映射和中英文页面。
 
 Update both languages and module maps with every feature change. With sibling `server` and `admin` checkouts, run `npm run sync:api` to regenerate the snapshot, page indexes and API references, then `npm run check:api` to compare with the source contracts and registered views. Review the diff and run `npm run build`. Standalone builds validate the committed snapshot, guide mapping and bilingual pages without a server checkout.
+
+功能地图在 `site/.vitepress/theme/map.data.ts` 维护任务、双语节点和相对路径。构建时从同一份数据生成 Mermaid 流程图和窄屏步骤。正文截图用 Markdown 图片，链接到原图时可在页内放大，链接到其他教程时仍然跳转。
+
+Edit task paths and bilingual labels in `site/.vitepress/theme/map.data.ts`. The build generates Mermaid diagrams and compact steps from the same data. Markdown screenshots support inline preview, including images linked to their originals. Images linking to other guides keep their navigation.

@@ -1,25 +1,36 @@
+<script setup>
+import ModuleMap from '../.vitepress/theme/ModuleMap.vue'
+</script>
+
 # Module map
 
-Start with a task or jump to a module below. Available menus depend on deployment settings, the tenant plan and your role.
+Choose a goal and follow one branch. Select any step to open its guide. [Jump to the module index](#directory).
 
-| Task | Reading order |
-| --- | --- |
-| A user can sign in but cannot see a menu | [Tenants and plans](./tenant) → [Organizations and roles](./access) → [Layout, routes and locales](./frontend) |
-| Turn an existing table into an admin page | [Code generation and layouts](./codegen) → [CRUD and sample orders](./crud) → [Sync the API](./contracts) |
-| Submit leave and track its approval | [Forms and submissions](./forms) → [Workflows and approvals](./workflow) → [Inbox and pending tasks](./inbox) |
-| Sign members in on web and app | [Members and devices](./members) → [Runtime and health checks](./runtime) |
-| Publish translated articles to Nuxt | [Sites, languages and menus](./sites) → [CMS document review](./approval) → [Nuxt delivery](./cms) |
-| Connect an external identity | [WeCom, DingTalk and Feishu](./integrations) → [OAuth, SSO and grants](./oauth) |
-| Debug missing notifications | [Inbox and pending tasks](./inbox) → [WebSocket updates](./realtime) → [Logs and diagnostics](./audit) |
+<ModuleMap />
+
+**How to use the examples**　Select a screenshot in a guide to preview it here. Use the toolbar to zoom, the arrow keys to switch images and Esc to close. Screenshots come from an isolated installation with sample data. The English interface retains some Chinese menu and field names supplied by the server. Match those names in the images. Start with a test tenant. Stop before saving shared settings, connecting providers or publishing. Developer examples use the [generated admin client](./contracts).
+
+## Introduction {#directory}
+
+- [Project overview](./overview)
+- [Tech stack and prerequisites](./stack)
+- [When to choose Jim](./why)
+- [Local setup](./start)
+- [Your first code change](./first-change)
+
+## System settings
+
+- [Dictionaries and parameters](./settings)
+- [Automatic numbering](./numbering)
+- [Module configuration and history](./page-settings)
 
 ## Development
 
-- [Local setup](./start)
 - [Request lifecycle](./architecture)
 - [Layout, routes and locales](./frontend)
 - [Page source index](./views)
 - [CRUD and sample orders](./crud)
-- [Code generation and layouts](./codegen)
+- [Code generation](./codegen)
 - [Sync the API](./contracts)
 
 ## Identity and access
@@ -33,6 +44,7 @@ Start with a task or jump to a module below. Available menus depend on deploymen
 
 - [Forms and submissions](./forms)
 - [Workflows and approvals](./workflow)
+- [Tutorial: multi-form approvals](./node-forms)
 - [Inbox and pending tasks](./inbox)
 - [Files and storage](./files)
 - [Sites, languages and menus](./sites)
@@ -43,12 +55,12 @@ Start with a task or jump to a module below. Available menus depend on deploymen
 
 - [WeCom, DingTalk and Feishu](./integrations)
 - [OAuth, SSO and grants](./oauth)
-- [MCP tools and approvals](./mcp)
+- [First MCP query and approvals](./mcp)
+- [Expose a resource to MCP](./mcp-development)
 - [AI drafts and usage](./ai)
 
 ## Operations
 
-- [Dictionaries and numbering](./settings)
 - [Schedules and queues](./tasks)
 - [WebSocket updates](./realtime)
 - [Logs and diagnostics](./audit)

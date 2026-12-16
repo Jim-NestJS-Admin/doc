@@ -8,6 +8,10 @@
 2. 在内容工作台创建编码为 `article` 的列表模型，填写文章并提交发布。开启审核的站点要等审批通过。
 3. 在「审核与分发」生成该站点的分发密钥。将它保存在 Nuxt 私有运行时配置 `cmsKey`，服务地址保存在 `cmsBaseUrl`。在 `nuxt.config.ts` 的 `runtimeConfig` 中声明这两个字段，部署时分别传入 `NUXT_CMS_KEY` 和 `NUXT_CMS_BASE_URL`。不要放入 `public`。
 
+找到「站点分发密钥」。图中示例站 `guide` 尚未启用密钥，面板展示的是 `v1` 路径。下面的动态模型示例使用 `v2`、站点 `studio` 和语言 `en`，请用你自己的站点编码和该站点的密钥。
+
+[![站点分发密钥未启用时的示例地址](/images/guides/delivery-zh.png)](/images/guides/delivery-zh.png)
+
 ## 从服务端读取文章
 
 ```ts

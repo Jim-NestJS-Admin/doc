@@ -1,0 +1,80 @@
+# Expose a business resource to MCP
+
+Start with the [system parameter query](./mcp). Trace that call back to its controller, then add read-only access to a device inventory. The existing CRUD controller handles validation and data access, so most integrations only need a resource declaration and grants.
+
+## 1. Trace a tool call to its controller
+
+Find `SystemParameterController` in `server/src/modules/system-log/controller/admin/system-log.controller.ts`.
+
+| Caller input | How the framework resolves it |
+| --- | --- |
+| `resource: "system.parameter"` | After removing the admin prefix, `system/parameter` becomes a dotted resource name |
+| `name: "query"` | Maps to `page`, the same handler as `POST /admin/system/parameter/page` |
+| `input: { page: 1, size: 5 }` | Passes through the original argument pipes and query logic |
+| User and client grants | Requires `system:parameter:page` and `system:read`. Row and field restrictions still apply |
+
+`ActionRegistry` discovers admin controllers at startup and invokes actions with Nest guards, interceptors and pipes. It skips platform, development, MCP and anonymous controllers. Actions without permission metadata or with tenant checks disabled are excluded. Routes requiring raw request or response objects, file streams or dynamic path parameters are unsuitable.
+
+Open the blocked resource picker and search for `system.parameter` or 系统参数. Check its state and press Esc. Selecting an entry blocks it.
+
+[![Blocked modules and resources picker](/images/guides/mcp-resource-en.png)](/images/guides/mcp-resource-en.png)
+
+## 2. Declare read-only actions
+
+Assume you created a `Device` entity with a searchable `name` field using the [CRUD guide](./crud). This controller excerpt introduces a sample resource, `asset.device`, that you implement in your project.
+
+```ts
+@CrudController({
+  prefix: 'asset/device',
+  label: 'Device',
+  entity: Device,
+  api: ['page', 'info'],
+  pageQuery: { keyWords: ['name'] },
+})
+export class DeviceController extends BaseController<Device> {}
+```
+
+1. Register the controller and entity in the business module, [sync the API](./contracts) and restart the test server. Verify that `POST /admin/asset/device/page` can search by name from the admin.
+2. Give the test role `mcp:use` and `asset:device:page`. Add `asset:device:info` only for details. Allow `asset:read` on the OAuth client and authorize again. Existing grants do not acquire new scopes automatically.
+3. Look for `asset.device` in `list_resources`. Check `actions` in `describe_resource` for `page` and the absence of `add`, `update` and `delete`. Replace `D-01` with part of a test device name.
+
+```json
+{
+  "name": "query",
+  "arguments": {
+    "resource": "asset.device",
+    "input": { "keyword": "D-01", "page": 1, "size": 5 }
+  }
+}
+```
+
+## 3. Pick a tool
+
+| Tool | Resource action | Integration detail |
+| --- | --- | --- |
+| `query`, `get` | `page`, `info` | Read argument constraints from `actions[].inputSchema` |
+| `create`, `update`, `delete` | `add`, `update`, `delete` | The resource must provide the action. Writes also require `requestId` |
+| `invoke_action` | Registered custom action | Set `arguments.action` to the discovered action name. Keep permission checks and validation in the original handler |
+| `operation_status` | Receipt lookup | Pass `operationId` as a string. Checking status cannot confirm an action |
+
+`OAuthScopesService.scopeFor` derives scopes from permission codes. High-risk actions use the module's `:risk` scope. Ordinary codes ending in `:page`, `:list`, `:info` or `:tree` use `:read`. Other ordinary actions use `:write`. The HTTP verb alone cannot tell you which scope to request.
+
+For writes, set `arguments.requestId` to 8–64 letters, digits, underscores or hyphens. Retry with the same ID and arguments. Use a fresh ID for each new operation. Mark high-risk actions such as publishing and deleting on the server and follow the [confirmation process](./mcp). A `pending` receipt means execution is still awaiting a decision.
+
+## 4. Regression checks and source files
+
+- Compare the admin and tool results for the same account, organization and filters. Hidden fields must stay out of tool results.
+- Test with a role missing the business permission. Knowing the resource name must not be enough to query it. Repeat with a grant missing the scope.
+- See the MCP discovery and high-risk confirmation cases in `server/test/stage6-smoke.e2e-spec.ts`. Prepare an isolated test database using [Testing and debugging](./testing).
+
+```text
+server/src/
+├── core/endpoint/action-registry.ts
+├── modules/oauth/service/oauth-scopes.service.ts
+└── modules/mcp/service/
+    ├── mcp-runtime.service.ts
+    ├── mcp-primitives.service.ts
+    └── mcp.service.ts
+```
+
+Start with `mcp-runtime` for connections and identity, `mcp-primitives` for tool mappings and `mcp.service` for visibility, idempotency and confirmation. Check `action-registry` if the controller is missing.

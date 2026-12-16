@@ -2,6 +2,10 @@
 
 Follow the site resource in `server/src/modules/cms`. The entity, query options, business rules and API each have a dedicated entry point.
 
+Open **业务模块 → 订单测试 → Add**, enter `50` for 单价 and `12` for 数量. Read the order number hint and cancel. If it requests a binding, see [numbering](./numbering). You can practice searches without creating orders.
+
+[![Quantity, unit price and automatic numbering hint](/images/guides/order-form-en.png)](/images/guides/order-form-en.png)
+
 ## Define a resource
 
 1. Start with `CmsSite` in `entity/cms.entity.ts`. Extend `BaseEntity`, declare edit and form rules with `@CrudField`, and validate field length and format. Scope unique indexes to the tenant.
@@ -51,3 +55,5 @@ Replace `DEMO` with part of a sample order number. Combine quick search with adv
 - **Concurrent writes** include the parent `version` even for detail-only changes. On conflict, reload before editing. For batch operations, include an unauthorized row in an isolated test and check that no partial changes persist.
 
 These patterns require the corresponding resource declarations. The sample order above demonstrates a single table.
+
+Next, [expose a resource to MCP](./mcp-development) and compare the fields visible to the same role in the admin and the assistant.

@@ -4,6 +4,71 @@ Search this page for a path or operation ID. A dash means the contract lists no 
 
 This index covers the admin and member OpenAPI snapshots. For public site delivery, see [Nuxt](./cms).
 
+## Dictionaries and parameters {#settings}
+
+[Read the guide](./settings) · 22 operations
+
+| Request | Operation ID | Permission |
+| --- | --- | --- |
+| `POST /admin/system/dict-item/add` | `systemDictItemAdd` | `system:dict-item:add` |
+| `POST /admin/system/dict-item/delete` | `systemDictItemDelete` | `system:dict-item:delete` |
+| `POST /admin/system/dict-item/export` | `systemDictItemExport` | `system:dict-item:export` |
+| `POST /admin/system/dict-item/info` | `systemDictItemInfo` | `system:dict-item:info` |
+| `POST /admin/system/dict-item/page` | `systemDictItemPage` | `system:dict-item:page` |
+| `GET /admin/system/dict-item/schema` | `systemDictItemSchema` | `system:dict-item:page` |
+| `POST /admin/system/dict-item/update` | `systemDictItemUpdate` | `system:dict-item:update` |
+| `POST /admin/system/dict-type/add` | `systemDictTypeAdd` | `system:dict-type:add` |
+| `GET /admin/system/dict-type/data` | `systemDictionaryOptions` | — |
+| `POST /admin/system/dict-type/delete` | `systemDictTypeDelete` | `system:dict-type:delete` |
+| `POST /admin/system/dict-type/export` | `systemDictTypeExport` | `system:dict-type:export` |
+| `POST /admin/system/dict-type/info` | `systemDictTypeInfo` | `system:dict-type:info` |
+| `POST /admin/system/dict-type/page` | `systemDictTypePage` | `system:dict-type:page` |
+| `GET /admin/system/dict-type/schema` | `systemDictTypeSchema` | `system:dict-type:page` |
+| `POST /admin/system/dict-type/update` | `systemDictTypeUpdate` | `system:dict-type:update` |
+| `POST /admin/system/parameter/add` | `systemParameterAdd` | `system:parameter:add` |
+| `POST /admin/system/parameter/delete` | `systemParameterDelete` | `system:parameter:delete` |
+| `POST /admin/system/parameter/export` | `systemParameterExport` | `system:parameter:export` |
+| `POST /admin/system/parameter/info` | `systemParameterInfo` | `system:parameter:info` |
+| `POST /admin/system/parameter/page` | `systemParameterPage` | `system:parameter:page` |
+| `GET /admin/system/parameter/schema` | `systemParameterSchema` | `system:parameter:page` |
+| `POST /admin/system/parameter/update` | `systemParameterUpdate` | `system:parameter:update` |
+
+## Preview and bind numbers {#numbering}
+
+[Read the guide](./numbering) · 15 operations
+
+| Request | Operation ID | Permission |
+| --- | --- | --- |
+| `POST /admin/system/code-rule/add` | `systemCodeRuleAdd` | `system:code-rule:add` |
+| `POST /admin/system/code-rule/binding/set` | `codeRuleBindingSet` | `system:code-rule:bind` |
+| `POST /admin/system/code-rule/delete` | `systemCodeRuleDelete` | `system:code-rule:delete` |
+| `POST /admin/system/code-rule/history` | `codeRuleHistory` | `system:code-rule:info` |
+| `POST /admin/system/code-rule/info` | `systemCodeRuleInfo` | `system:code-rule:info` |
+| `POST /admin/system/code-rule/page` | `systemCodeRulePage` | `system:code-rule:page` |
+| `POST /admin/system/code-rule/preview` | `codeRulePreview` | `system:code-rule:preview` |
+| `GET /admin/system/code-rule/schema` | `systemCodeRuleSchema` | `system:code-rule:page` |
+| `POST /admin/system/code-rule/timezones` | `codeRuleTimeZones` | `system:code-rule:page` |
+| `POST /admin/system/code-rule/update` | `systemCodeRuleUpdate` | `system:code-rule:update` |
+| `POST /admin/system/code-rule/usage/list` | `codeRuleUsageList` | `system:code-rule:page` |
+| `POST /admin/system/code-rule/validate` | `codeRuleValidate` | `system:code-rule:preview` |
+| `POST /admin/system/code-sequence/info` | `systemCodeSequenceInfo` | `system:code-sequence:info` |
+| `POST /admin/system/code-sequence/page` | `systemCodeSequencePage` | `system:code-sequence:page` |
+| `GET /admin/system/code-sequence/schema` | `systemCodeSequenceSchema` | `system:code-sequence:page` |
+
+## List and form layouts {#page-settings}
+
+[Read the guide](./page-settings) · 7 operations
+
+| Request | Operation ID | Permission |
+| --- | --- | --- |
+| `GET /admin/system/page-config` | `systemPageConfigInfo` | `system:page-config:info` |
+| `GET /admin/system/page-config/catalog` | `systemPageConfigCatalog` | `system:page-config:info` |
+| `POST /admin/system/page-config/history` | `systemPageConfigHistory` | `system:page-config:info` |
+| `POST /admin/system/page-config/history-info` | `systemPageConfigHistoryInfo` | `system:page-config:info` |
+| `POST /admin/system/page-config/reset` | `systemPageConfigReset` | `system:page-config:update` |
+| `POST /admin/system/page-config/restore` | `systemPageConfigRestore` | `system:page-config:update` |
+| `POST /admin/system/page-config/save` | `systemPageConfigSave` | `system:page-config:update` |
+
 ## CRUD and sample orders {#crud}
 
 [Read the guide](./crud) · 7 operations
@@ -18,9 +83,9 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `GET /admin/order/test/schema` | `orderTestSchema` | `order:test:page` |
 | `POST /admin/order/test/update` | `orderTestUpdate` | `order:test:update` |
 
-## Code generation and layouts {#codegen}
+## Code generation {#codegen}
 
-[Read the guide](./codegen) · 24 operations
+[Read the guide](./codegen) · 17 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
@@ -41,13 +106,6 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/dev/codegen/validate-spec` | `devCodegenValidateSpec` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/write` | `devCodegenWrite` | `dev:codegen:write` |
 | `POST /admin/dev/codegen/write-spec` | `devCodegenWriteSpec` | `dev:codegen:write` |
-| `GET /admin/system/page-config` | `systemPageConfigInfo` | `system:page-config:info` |
-| `GET /admin/system/page-config/catalog` | `systemPageConfigCatalog` | `system:page-config:info` |
-| `POST /admin/system/page-config/history` | `systemPageConfigHistory` | `system:page-config:info` |
-| `POST /admin/system/page-config/history-info` | `systemPageConfigHistoryInfo` | `system:page-config:info` |
-| `POST /admin/system/page-config/reset` | `systemPageConfigReset` | `system:page-config:update` |
-| `POST /admin/system/page-config/restore` | `systemPageConfigRestore` | `system:page-config:update` |
-| `POST /admin/system/page-config/save` | `systemPageConfigSave` | `system:page-config:update` |
 
 ## Sign-in and profile {#login}
 
@@ -438,50 +496,6 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/ai/template/page` | `aiTemplatePage` | `ai:template:page` |
 | `POST /admin/ai/template/save` | `aiTemplateSave` | `ai:template:add` |
 | `GET /admin/ai/template/schema` | `aiTemplateSchema` | `ai:template:page` |
-
-## Dictionaries and numbering {#settings}
-
-[Read the guide](./settings) · 37 operations
-
-| Request | Operation ID | Permission |
-| --- | --- | --- |
-| `POST /admin/system/code-rule/add` | `systemCodeRuleAdd` | `system:code-rule:add` |
-| `POST /admin/system/code-rule/binding/set` | `codeRuleBindingSet` | `system:code-rule:bind` |
-| `POST /admin/system/code-rule/delete` | `systemCodeRuleDelete` | `system:code-rule:delete` |
-| `POST /admin/system/code-rule/history` | `codeRuleHistory` | `system:code-rule:info` |
-| `POST /admin/system/code-rule/info` | `systemCodeRuleInfo` | `system:code-rule:info` |
-| `POST /admin/system/code-rule/page` | `systemCodeRulePage` | `system:code-rule:page` |
-| `POST /admin/system/code-rule/preview` | `codeRulePreview` | `system:code-rule:preview` |
-| `GET /admin/system/code-rule/schema` | `systemCodeRuleSchema` | `system:code-rule:page` |
-| `POST /admin/system/code-rule/timezones` | `codeRuleTimeZones` | `system:code-rule:page` |
-| `POST /admin/system/code-rule/update` | `systemCodeRuleUpdate` | `system:code-rule:update` |
-| `POST /admin/system/code-rule/usage/list` | `codeRuleUsageList` | `system:code-rule:page` |
-| `POST /admin/system/code-rule/validate` | `codeRuleValidate` | `system:code-rule:preview` |
-| `POST /admin/system/code-sequence/info` | `systemCodeSequenceInfo` | `system:code-sequence:info` |
-| `POST /admin/system/code-sequence/page` | `systemCodeSequencePage` | `system:code-sequence:page` |
-| `GET /admin/system/code-sequence/schema` | `systemCodeSequenceSchema` | `system:code-sequence:page` |
-| `POST /admin/system/dict-item/add` | `systemDictItemAdd` | `system:dict-item:add` |
-| `POST /admin/system/dict-item/delete` | `systemDictItemDelete` | `system:dict-item:delete` |
-| `POST /admin/system/dict-item/export` | `systemDictItemExport` | `system:dict-item:export` |
-| `POST /admin/system/dict-item/info` | `systemDictItemInfo` | `system:dict-item:info` |
-| `POST /admin/system/dict-item/page` | `systemDictItemPage` | `system:dict-item:page` |
-| `GET /admin/system/dict-item/schema` | `systemDictItemSchema` | `system:dict-item:page` |
-| `POST /admin/system/dict-item/update` | `systemDictItemUpdate` | `system:dict-item:update` |
-| `POST /admin/system/dict-type/add` | `systemDictTypeAdd` | `system:dict-type:add` |
-| `GET /admin/system/dict-type/data` | `systemDictionaryOptions` | — |
-| `POST /admin/system/dict-type/delete` | `systemDictTypeDelete` | `system:dict-type:delete` |
-| `POST /admin/system/dict-type/export` | `systemDictTypeExport` | `system:dict-type:export` |
-| `POST /admin/system/dict-type/info` | `systemDictTypeInfo` | `system:dict-type:info` |
-| `POST /admin/system/dict-type/page` | `systemDictTypePage` | `system:dict-type:page` |
-| `GET /admin/system/dict-type/schema` | `systemDictTypeSchema` | `system:dict-type:page` |
-| `POST /admin/system/dict-type/update` | `systemDictTypeUpdate` | `system:dict-type:update` |
-| `POST /admin/system/parameter/add` | `systemParameterAdd` | `system:parameter:add` |
-| `POST /admin/system/parameter/delete` | `systemParameterDelete` | `system:parameter:delete` |
-| `POST /admin/system/parameter/export` | `systemParameterExport` | `system:parameter:export` |
-| `POST /admin/system/parameter/info` | `systemParameterInfo` | `system:parameter:info` |
-| `POST /admin/system/parameter/page` | `systemParameterPage` | `system:parameter:page` |
-| `GET /admin/system/parameter/schema` | `systemParameterSchema` | `system:parameter:page` |
-| `POST /admin/system/parameter/update` | `systemParameterUpdate` | `system:parameter:update` |
 
 ## Schedules and queues {#tasks}
 

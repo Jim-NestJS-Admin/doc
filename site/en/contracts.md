@@ -2,6 +2,10 @@
 
 The admin client is generated from the backend OpenAPI contract. When inputs or outputs change, update the operation ID, permission and DTO before generating code.
 
+Pick one field to trace. In 站点管理, 默认语言 corresponds to `defaultLocale`. Compare a row in the `site/page` response with `CmsSiteRow` in `admin/src/api/schema.d.ts`. Skip regeneration if the contract is current.
+
+[![Sample site and default language in the site list](/images/guides/sites-en.png)](/images/guides/sites-en.png)
+
 ## Start in the parent directory
 
 ```bash

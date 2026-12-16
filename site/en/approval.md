@@ -1,5 +1,9 @@
 # Review CMS content
 
+**Check for direct publishing first.** Select 示例官网 and open Review & delivery. The current setting allows direct publication. Do not click Publish until the workflow below is bound.
+
+[![Publication workflow set to direct publishing](/images/guides/approval-en.png)](/images/guides/approval-en.png)
+
 ## Review a CMS revision directly
 
 Upgrade both the admin and the server and run migration `WorkflowBusiness1814906215535`. You can review the original CMS revision without creating an approval form.
@@ -32,3 +36,18 @@ Review and publication run in different modules. If approval is complete but the
 Workflows with a visible `title` text field remain supported. Forms may also include `slug`, `locale`, `summary` and `body`.
 
 Place a visible CMS content reference on the review form. The server binds the exact locale and revision on submission. The review view checks current CMS permissions and keeps the original revision when the content changes. In a regular form, select content manually. If the draft changes before submission, select the latest revision again. Historical versions require content detail access.
+
+## Developer example
+
+Pass the selected site ID from the workspace to inspect the binding. Do not publish if `workflowId` is empty.
+
+Put this function in a TypeScript module under admin/src. Call it from the site settings view using the selected record ID.
+
+```ts
+import { api } from '@/api/client'
+
+export async function checkBinding(siteId: string) {
+  const { data } = await api.cmsContentConfig({ body: { siteId } })
+  console.log(data.workflowId, data.hasKey)
+}
+```

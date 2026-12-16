@@ -2,6 +2,10 @@
 
 后台客户端来自服务端公开给管理端的 OpenAPI 契约。改动参数或返回值后，先更新控制器的操作标识、权限和 DTO，再重新生成。
 
+先找一个可以对照的字段。站点管理表头「默认语言」对应 `defaultLocale`。在网络面板查看 `site/page` 的那一行，再到 `admin/src/api/schema.d.ts` 搜索 `CmsSiteRow`。两边一致时无需重新生成。
+
+[![站点列表中的示例官网及默认语言](/images/guides/sites-zh.png)](/images/guides/sites-zh.png)
+
 ## 从仓库父目录执行
 
 ```bash

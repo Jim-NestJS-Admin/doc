@@ -1,0 +1,80 @@
+# 把一个业务资源接入 MCP
+
+先[完成一次系统参数查询](./mcp)。下面从这次调用反查源码，再给自己的设备台账接入只读查询。已有的 CRUD 控制器可以继续处理业务校验和数据权限，你通常只需检查资源声明和授权。
+
+## 1. 从工具追到控制器
+
+打开 `server/src/modules/system-log/controller/admin/system-log.controller.ts`，找到 `SystemParameterController`。对照下表跟踪请求。
+
+| 客户端传入 | 框架如何定位 |
+| --- | --- |
+| `resource: "system.parameter"` | 去掉管理端前缀后，控制器的 `system/parameter` 转为点分资源名 |
+| `name: "query"` | 对应 `page` 动作，与 `POST /admin/system/parameter/page` 使用同一处理逻辑 |
+| `input: { page: 1, size: 5 }` | 进入原有的参数管道和查询逻辑 |
+| 用户和应用的授权 | 校验 `system:parameter:page` 与 `system:read`，继续应用数据范围和字段权限 |
+
+`ActionRegistry` 在启动时发现管理端控制器，用 Nest 的守卫、拦截器和参数管道执行动作。它会跳过平台、开发工具、MCP 自身的控制器，以及匿名控制器、缺少权限元数据或忽略租户的动作。依赖原始请求、响应、文件流或动态路径参数的接口也不适用。
+
+打开「关闭的模块或资源」，搜索 `system.parameter` 或「系统参数」。只检查它是否受限，然后按 Esc 退出。勾选表示关闭，别为接入工具把它勾上。
+
+[![关闭的模块或资源选择器](/images/guides/mcp-resource-zh.png)](/images/guides/mcp-resource-zh.png)
+
+## 2. 给新模块声明只读动作
+
+假设你已按 [CRUD 教程](./crud) 建好 `Device` 实体，有一个可查询的 `name` 字段。以下是新模块的控制器片段，`asset.device` 是示例资源，需要在自己的项目中实现。
+
+```ts
+@CrudController({
+  prefix: 'asset/device',
+  label: 'Device',
+  entity: Device,
+  api: ['page', 'info'],
+  pageQuery: { keyWords: ['name'] },
+})
+export class DeviceController extends BaseController<Device> {}
+```
+
+1. 将控制器和实体注册到业务模块，完成[接口同步](./contracts)并重启测试服务。检查 `POST /admin/asset/device/page` 在后台能否按名称查询。
+2. 为测试角色配置 `mcp:use`、`asset:device:page`。需要详情时再加 `asset:device:info`。为 OAuth 应用配置并重新授权 `asset:read`。沿用旧授权时新增范围不会自动出现。
+3. 调用 `list_resources`，确认存在 `asset.device`。用 `describe_resource` 检查 `actions`，应有 `page`，不应有 `add`、`update` 或 `delete`。将 `D-01` 换成测试设备名称的一部分。
+
+```json
+{
+  "name": "query",
+  "arguments": {
+    "resource": "asset.device",
+    "input": { "keyword": "D-01", "page": 1, "size": 5 }
+  }
+}
+```
+
+## 3. 选择合适的工具
+
+| 工具 | 资源动作 | 开发注意事项 |
+| --- | --- | --- |
+| `query`、`get` | `page`、`info` | 从 `actions[].inputSchema` 读取入参约束 |
+| `create`、`update`、`delete` | `add`、`update`、`delete` | 资源必须已声明动作，写操作还要传 `requestId` |
+| `invoke_action` | 已注册的自定义动作 | 在 `arguments.action` 传描述结果中的动作名。保留原接口权限和校验 |
+| `operation_status` | 回执查询 | 传字符串 `operationId`。查询不会替用户确认 |
+
+`OAuthScopesService.scopeFor` 按权限码计算范围。高风险动作对应模块的 `:risk`，普通权限码以 `:page`、`:list`、`:info` 或 `:tree` 结尾时对应 `:read`，其余普通动作对应 `:write`。避免只凭 HTTP 方法推断授权范围。
+
+写操作的 `arguments.requestId` 使用 8–64 位字母、数字、下划线或短横线。同一次重试保持请求 ID 和参数一致，新操作换新 ID。发布、删除等高风险操作需要在服务端声明风险并走[确认流程](./mcp)。不要在客户端把 `pending` 当作执行成功。
+
+## 4. 回归检查与源码入口
+
+- 同账号、同组织、同过滤条件，比对后台和工具的可见记录。隐藏字段不应出现在工具结果里。
+- 用无业务权限的角色复测。即使客户端知道资源名，也不能查询。再用缺少 scope 的授权复测。
+- 在隔离测试环境查看 `server/test/stage6-smoke.e2e-spec.ts` 的「MCP资源发现」和「MCP高风险待确认」用例。按[测试与排错](./testing)准备独立测试库。
+
+```text
+server/src/
+├── core/endpoint/action-registry.ts
+├── modules/oauth/service/oauth-scopes.service.ts
+└── modules/mcp/service/
+    ├── mcp-runtime.service.ts
+    ├── mcp-primitives.service.ts
+    └── mcp.service.ts
+```
+
+从 `mcp-runtime` 查连接和身份，从 `mcp-primitives` 查工具名与动作映射，从 `mcp.service` 查资源可见性、幂等与确认。要查控制器为何没有注册，直接看 `action-registry`。

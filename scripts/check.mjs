@@ -16,5 +16,17 @@ assert.deepEqual(pages,list('site/en'),'请同步中英文页面')
 for(const f of pages){
   const zh=readFileSync('site/'+f,'utf8'), en=readFileSync('site/en/'+f,'utf8')
   assert.ok(zh.trim() && en.trim() && zh!==en, f)
+  // 同一步骤使用各自语言的界面。文件存在性由构建后的链接检查负责。
+  function screenshots(source, language) {
+    return Array.from(source.matchAll(/!\[[^\]]+\]\(\/images\/guides\/(.+?)-(zh|en)\.png\)/g), ([, name, locale]) => {
+      assert.equal(locale, language, f + ' 截图语言错误 ' + name)
+      return name
+    })
+  }
+  const images = screenshots(zh, 'zh')
+  assert.deepEqual(images, screenshots(en, 'en'), f + ' 中英文操作图不一致')
+  if (images.length) {
+    for (const source of [zh, en]) assert.match(source, /^```(?:ts|json|bash|vue)\b/m, f + ' 缺少代码示例')
+  }
 }
 console.log('中英文页面各 '+pages.length+' 篇')

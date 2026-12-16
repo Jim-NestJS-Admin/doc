@@ -2,35 +2,47 @@
 layout: home
 hero:
   name: Jim NestJS Admin
-  text: Developer guides
-  tagline: Set up the project, build business features and operate a multi-tenant admin system.
+  text: A multi-tenant admin framework
+  tagline: Build business applications with NestJS and Vue 3. Reuse identity, permissions and approvals across admin screens and MCP tools.
   image:
     src: /jim-logo.svg
     alt: Jim NestJS Admin
   actions:
     - theme: brand
-      text: Browse all modules
-      link: /en/modules
+      text: Project overview
+      link: /en/overview
     - theme: alt
-      text: Local setup
+      text: Stack & setup
+      link: /en/stack
+    - theme: alt
+      text: Run locally
       link: /en/start
 features:
-  - title: Accounts and access
-    details: Trace access through tenant plans, organizations, roles and field permissions.
-    link: /en/access
-  - title: Build a module
-    details: Follow the sample order from API contract and code generation to a searchable list and editor.
+  - title: Is Jim a good fit?
+    details: Compare five scenarios to see what you can reuse and what your team still needs to build.
+    link: /en/why
+  - title: Practice system settings
+    details: Add Store pickup to a dropdown, rename it and disable it. See the result in this guide.
+    link: /en/settings
+  - title: Make your first change
+    details: Edit a Vue template, add a search label and trace a query to the server.
+    link: /en/first-change
+  - title: Query data from an AI assistant
+    details: Discover visible resources, read system parameters and trace the access checks behind an MCP call.
+    link: /en/mcp
+  - title: Build an admin screen
+    details: Follow a sample order from field definitions to filters, details, forms and a typed client.
     link: /en/crud
-  - title: Route an approval
-    details: Choose a form or document, route it to reviewers and track the request in the inbox.
-    link: /en/workflow
-  - title: Member sign-in
-    details: Set up web and app entry points, registration, linked identities and active devices.
-    link: /en/members
-  - title: Multilingual sites
-    details: Manage navigation, models and translations, then deliver published content to Nuxt.
-    link: /en/sites
-  - title: API reference
-    details: Look up request paths, operation IDs and permissions, then open the relevant guide.
-    link: /en/api
+  - title: Control access
+    details: Trace differences between two users down to the tenant, organization, row and field.
+    link: /en/access
+  - title: Route work across teams
+    details: Follow a purchase request through Finance, Receiving and final review with screenshots and code.
+    link: /en/node-forms
+  - title: Serve websites and apps
+    details: Manage independent member sessions and deliver published multilingual content to Nuxt.
+    link: /en/overview#channels
+  - title: Explore all modules
+    details: Find OAuth, SSO, AI drafts, file storage, scheduled jobs and real-time notifications.
+    link: /en/modules
 ---
