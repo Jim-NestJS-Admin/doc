@@ -99,6 +99,21 @@ Apply migration `WorkflowDeadline1814906215540` to populate deadlines on existin
 }
 ```
 
+## Record a day of leave after approval
+
+1. Add a required date picker named `leaveDay` to the main form. Use `YYYY-MM-DD`, keep it visible and exclude it from linkage targets.
+2. Bind the form to a workflow. Under **Record leave on approval**, select the date field. Clear the selection to opt out. Require human approval on every path, stop if no approver is available and disable repeated approver skipping.
+3. Publish the workflow and request a day off. After final approval, refresh the document. **Leave pending entry** changes to **Leave recorded** once the worker succeeds. If it stays pending, check the notification worker and database migrations.
+
+This records one day without changing pay or leave balances. Returns and withdrawals create no entry. Failed writes roll back and retries are deduplicated by tenant and instance. Merge this fragment into the existing `designer` object.
+
+
+```json
+{
+  "attendanceDateField": "leaveDay"
+}
+```
+
 ## Start a leave request through the API
 
 Publish a workflow bound to a leave form in your test tenant. Assign a specific reviewer. Replace `456` with the **published workflow ID** and send this body to `POST /admin/workflow/instance/start-application` with a unique `Idempotency-Key` header.
