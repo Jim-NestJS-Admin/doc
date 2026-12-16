@@ -33,6 +33,8 @@ Resize the table pane to less than 640 pixels. With two or more default actions,
 
 Standard and virtual tables share the same width calculation. Without an explicit width, the field type, title and sort icon determine the minimum. Custom `row-actions` slots retain their `rowActionsWidth` and do not collapse automatically.
 
+Batch deletion checks selected child rows in tree tables. Deselect any rows locked by business rules. If the list refreshes, the organization changes or you lose delete permission while the dialog is open, the old confirmation will not submit. Check the current rows before trying again.
+
 ## Verify
 
 Create records with the same code in two isolated test tenants and verify separate results. Check the add button, visible fields and direct write requests with a read-only account.
