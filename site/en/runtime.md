@@ -35,6 +35,17 @@ Sign in with a platform account and open **Platform → Runtime monitor**. The p
 - **Resident memory** reports physical memory used by this process. The heap numbers show used and allocated bytes converted to MiB. The second value does not indicate host capacity.
 - **Database and Redis** reflect the latest probes. On failure, check the dependency and backend logs. The elapsed time covers both probes running concurrently.
 
+### What if a refresh fails?
+
+| What you see | What to do |
+| --- | --- |
+| “Check failed” next to Redis or the database | The snapshot arrived. Check the sample time, then investigate that service. |
+| “Could not load the snapshot” | Check your connection to the backend and select **Refresh**. A missing snapshot alone cannot tell you whether Redis or the database is down. |
+| “Your session changed” | The previous sample was cleared. Check your account and organization, then select **Refresh**. |
+| “You don't have permission to access this page” | Check that you are using a platform account and ask the administrator to verify your monitor permission. Business tenants cannot access this page. |
+
+After you change organizations or lose access, a delayed response from the previous session cannot repopulate the monitor.
+
 Read the same snapshot with the generated client. The response omits host names, connection details and exception traces.
 
 ```ts
