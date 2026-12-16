@@ -124,6 +124,11 @@ For a panel of three with two approvals required, open an approval node in a for
 2. Choose parallel approval, enable **Use an approval threshold** and enter **2**. This disables skipping and stops assignment if there are too few reviewers. To always invite all three, assign the members directly.
 3. Publish and start a request. Choose at least two reviewers. If you choose three, the second approval cancels the remaining task. An earlier rejection returns the whole request. Each reviewer counts once.
 
+**What if a reviewer leaves the panel?** Suppose you selected two reviewers and one later left the group. Reopen the request in **My drafts**. The eligible reviewer stays selected and you see **Select 1 more**. Choose a replacement and wait for the preview to update before starting the request.
+
+- If too few reviewers are available, save the draft and ask an administrator to check the group membership. Click **Refresh** after the change and complete your selection.
+- If the preview fails, click **Retry**. The main form keeps your edits. Save the draft before switching organizations. Switching organizations or losing permission to start requests clears the editor.
+
 Eligibility is checked at start, assignment and transfer. Replace the sample IDs with enabled members in the same tenant.
 
 
