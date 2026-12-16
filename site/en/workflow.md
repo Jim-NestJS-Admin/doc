@@ -198,6 +198,23 @@ Read the current version via `POST /admin/workflow/task/delegation`. Send that v
 }
 ```
 
+## Reuse a published linear workflow
+
+Suppose contract and purchasing requests both need compliance review. Create and publish a linear **Compliance** workflow first. Bind the contract workflow to the exact same form revision and select **Compliance** under **Final subprocess**. Save, publish and check the steps in a request.
+
+- The additional steps run on the same request with its access controls, history and transaction. Only final compliance approval completes the request. Resubmission starts at the beginning.
+- The child version is pinned. To adopt a newer one, revise the parent, select the new version and publish.
+- Use one linear child. Nesting, self-references, different form revisions and direct business documents are excluded. The child cannot include branches, repeated approval skipping, task-form history review, independent attendance recording or resume-on-return.
+
+Pass the published version ID inside the parent's `designer`. Send only the parent's own nodes. The server appends the steps from the pinned revision.
+
+
+```json
+{
+  "subprocessId": "42"
+}
+```
+
 ## Start a leave request through the API
 
 Publish a workflow bound to a leave form in your test tenant. Assign a specific reviewer. Replace `456` with the **published workflow ID** and send this body to `POST /admin/workflow/instance/start-application` with a unique `Idempotency-Key` header.
