@@ -82,6 +82,8 @@ Finance should handle the request personally, explain a return and finish within
 4. Submit a request. A task assigned at 09:00 receives a reminder at 09:50 and is due at 10:00. Extra reminders run at 10:15 and 10:30 if still pending. Completion or cancellation stops them. Missed intervals are skipped after downtime.
 5. Open the task from the inbox or workbench. Look for **Due soon** in the last 30 minutes and **Overdue** after that. Transfer is hidden. Returning without a reason should focus the comment. Automatic escalation to a supervisor is independent of manual transfer and has no repeat option.
 
+**How do I check that I have the right request?** When several requests share a title, check the title and instance number in the approval or return dialog. In “Purchase request · #302”, 302 identifies the workflow instance. Choose **Cancel** to edit the comment. If the workbench asks to discard changes, cancel the switch to keep your comment. Switching organizations or losing permission closes the pending action. Reopen the task in the current organization to check it again.
+
 Apply migration `WorkflowDeadline1814906215540` to populate deadlines on existing pending tasks from their timers. The following approval node properties use minutes.
 
 
@@ -170,6 +172,8 @@ Suppose an operations lead needs legal review. Assign one named reviewer, enable
 - Choose **Request sign-off** to require legal consent. After sign-off, the original reviewer still needs to approve. A rejection returns the request to its applicant.
 - Choose **Consult** for advice only. A reply creates a task for the original reviewer. The consulted member cannot reject or decide the request.
 - Each node permits one invitation per round. You cannot invite yourself or the applicant. The invited reviewer cannot transfer the task. Invitations require transfer permission. Choose someone with task handling permissions.
+
+The member picker explains why you and the applicant cannot be invited. Select a colleague, then choose **Request sign-off** or **Consult** in the picker to send the invitation. A consulted colleague must enter a comment before choosing **Send reply**. No approval or rejection is needed.
 
 The following properties belong to the approval node. The transfer API accepts `collaboration` set to `sign` or `consult`. Omit it for a normal transfer.
 
