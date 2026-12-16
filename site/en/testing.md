@@ -36,6 +36,16 @@ pnpm test:e2e tenant-management -t "T98"
 
 The first command rehearses migrations on uniquely named tables in the test database. Your development database stays unchanged. If the checks pass but the entry is missing, check that the platform menus were synchronized and sign in again with a platform account.
 
+## Check mobile and split tables
+
+Run this command from `admin`. Node must be able to load Playwright with Chromium installed. To use an installed copy of Edge, set `JNA_BROWSER_CHANNEL=msedge`. The test starts a local server on port 18857, renders real CRUD components with synthetic records and blocks access to backend endpoints.
+
+```sh
+node test/crud-layout.browser.mjs
+```
+
+Look for four `PASS` lines, covering standard and virtual tables in Chinese and English. The test checks a 390-pixel viewport, then widens the left pane in a 1040-pixel window until the table uses its compact layout. It also scrolls to the last row, cancels a deletion and simulates permission changes and list refreshes. Run the server tests separately to verify authorization and data isolation.
+
 ## Diagnose a failure
 
 - **401**. Check the session. For CMS delivery, verify the server-side key, site code and locale.
