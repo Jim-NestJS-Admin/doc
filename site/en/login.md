@@ -24,6 +24,30 @@ Open the avatar menu and go to your profile. Upload and crop an avatar, edit you
 
 Request a fresh challenge if it expires. If login succeeds but data is missing, verify the tenant and organization and inspect [login logs](./audit). Website users use [member login](./members).
 
+## Connect a one-time code provider
+
+The field is hidden by default. This NestJS extension is for teams whose employees have enrolled with a company identity service. Confirm enrollment and account recovery for every admin, including platform administrators. Enabling it affects all admin tenants and leaves member sign-in unchanged.
+
+In this example, your own module exports `CompanyOtpService`. It must enforce expiry, bind the code to the tenant and user, rate limit verification attempts and consume a code at most once. Never log the code.
+
+```ts
+import { Injectable } from '@nestjs/common'
+import { LoginFactor } from './core/auth/login-factor.js'
+import { CompanyOtpService } from './company/otp.service.js'
+
+@Injectable()
+export class CompanyFactor extends LoginFactor {
+  constructor(private readonly otp: CompanyOtpService) { super() }
+  verify(tenantId: string, userId: string, code: string) {
+    return this.otp.consume({ tenantId, userId, code })
+  }
+}
+```
+
+Add `loginFactor: CompanyFactor` to the existing `AuthModule.forRoot` options and include the provider module in `imports`. Restart, refresh the login page and check `secondFactor` in `GET /admin/auth/tenant-hint`. Enter the password, one-time code and visual challenge. Wrong codes and passwords count toward the same sign-in limit. Provider errors block session creation.
+
+Social sign-in cannot issue new admin sessions while this provider is active. Existing sessions keep their original lifetime. Self-service enrollment, key management and recovery codes are outside this extension.
+
 ## Developer example
 
 Read the current session profile. Inspect it locally without logging personal data.

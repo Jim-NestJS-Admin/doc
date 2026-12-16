@@ -24,6 +24,30 @@
 
 验证码失效时重新获取。登录成功却看不到数据时，核对租户和组织，再查[登录日志](./audit)。注册网站会员请走[会员入口](./members)。
 
+## 为后台登录接入动态码
+
+默认登录页没有动态码。项目提供 NestJS 验证接口，适合已在公司统一身份服务中绑定验证器的团队。开通前先确认所有后台账号都有可用的验证方式和恢复渠道，尤其是平台管理员。开启范围是全部后台租户，不影响独立会员登录。
+
+下面的 `CompanyOtpService` 代表你自己的验证服务，需由公司模块导出。它负责限制有效时间、核对租户和用户、限制重试并保证同一动态码只能成功一次。请勿记录动态码。
+
+```ts
+import { Injectable } from '@nestjs/common'
+import { LoginFactor } from './core/auth/login-factor.js'
+import { CompanyOtpService } from './company/otp.service.js'
+
+@Injectable()
+export class CompanyFactor extends LoginFactor {
+  constructor(private readonly otp: CompanyOtpService) { super() }
+  verify(tenantId: string, userId: string, code: string) {
+    return this.otp.consume({ tenantId, userId, code })
+  }
+}
+```
+
+在现有 `AuthModule.forRoot` 配置中追加 `loginFactor: CompanyFactor`，把提供验证服务的模块加入 `imports`。重启后刷新登录页，检查 `GET /admin/auth/tenant-hint` 中的 `secondFactor`。启用后输入密码、动态码和图形验证码。密码或动态码错误都计入登录失败次数，验证服务异常时不会签发会话。
+
+启用时第三方登录不会签发新后台会话。已登录的会话继续沿用原来的有效期。本扩展不包含用户自助绑定、密钥托管或恢复码发放。
+
 ## 开发示例
 
 获取本次会话的资料。只在本地调试器查看，不要把整份资料写进日志。
