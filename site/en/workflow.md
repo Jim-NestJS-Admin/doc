@@ -147,6 +147,40 @@ Eligibility is checked at start, assignment and transfer. Replace the sample IDs
 }
 ```
 
+## Resubmit a comment to the reviewer who returned the request
+
+Suppose a department lead approved your request and Finance wants an explanation. Enable **Return to rejecting reviewer for comments only** and publish a new form workflow version. Assign one named member per step, stop on missing reviewers, disable skipping and omit task forms.
+
+- Open the returned request as its applicant, add a comment and resubmit. If the request contains no form edits, Finance receives a new task. Old tasks cannot be reused.
+- Submitting a field starts approval from the beginning, even if the field has its original value.
+
+Restarting is the default. Conditional, parallel, multi-reviewer, task-form and direct business workflows retain their existing routes. Set this property in an eligible `designer` object.
+
+
+```json
+{
+  "resumeRejected": true
+}
+```
+
+## Request sign-off or advice
+
+Suppose an operations lead needs legal review. Assign one named reviewer, enable **Allow sign-off and consultation** and allow transfers. Keep the main form read-only. Do not attach or review task forms, skip repeated approvals or escalate on timeout.
+
+- Choose **Request sign-off** to require legal consent. After sign-off, the original reviewer still needs to approve. A rejection returns the request to its applicant.
+- Choose **Consult** for advice only. A reply creates a task for the original reviewer. The consulted member cannot reject or decide the request.
+- Each node permits one invitation per round. You cannot invite yourself or the applicant. The invited reviewer cannot transfer the task. Invitations require transfer permission. Choose someone with task handling permissions.
+
+The following properties belong to the approval node. The transfer API accepts `collaboration` set to `sign` or `consult`. Omit it for a normal transfer.
+
+
+```json
+{
+  "allowTransfer": true,
+  "allowCollaboration": true
+}
+```
+
 ## Start a leave request through the API
 
 Publish a workflow bound to a leave form in your test tenant. Assign a specific reviewer. Replace `456` with the **published workflow ID** and send this body to `POST /admin/workflow/instance/start-application` with a unique `Idempotency-Key` header.
