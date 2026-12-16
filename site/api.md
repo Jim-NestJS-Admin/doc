@@ -550,3 +550,11 @@
 | `POST /admin/system/operation-log/info` | `systemOperationLogInfo` | `system:operation-log:info` |
 | `POST /admin/system/operation-log/page` | `systemOperationLogPage` | `system:operation-log:page` |
 | `GET /admin/system/operation-log/schema` | `systemOperationLogSchema` | `system:operation-log:page` |
+
+## 环境配置与健康检查 {#runtime}
+
+[查看操作指南](./runtime) · 1 个接口
+
+| 请求 | 操作名 | 权限码 |
+| --- | --- | --- |
+| `GET /admin/platform/monitor/info` | `platformMonitorInfo` | `platform:monitor:info` |

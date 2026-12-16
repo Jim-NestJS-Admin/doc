@@ -550,3 +550,11 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/system/operation-log/info` | `systemOperationLogInfo` | `system:operation-log:info` |
 | `POST /admin/system/operation-log/page` | `systemOperationLogPage` | `system:operation-log:page` |
 | `GET /admin/system/operation-log/schema` | `systemOperationLogSchema` | `system:operation-log:page` |
+
+## Runtime and health checks {#runtime}
+
+[Read the guide](./runtime) · 1 operations
+
+| Request | Operation ID | Permission |
+| --- | --- | --- |
+| `GET /admin/platform/monitor/info` | `platformMonitorInfo` | `platform:monitor:info` |

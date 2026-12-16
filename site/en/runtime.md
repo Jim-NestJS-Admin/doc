@@ -27,6 +27,21 @@ Sign in again and check plans and roles. Keep local initialization commands away
 
 See `server/.env.example` for variable names. Keep secrets on the server. Use HTTPS for sign-in and authorization callbacks. Verify origins and trusted proxies behind a reverse proxy.
 
+## Inspect the current instance
+
+Sign in with a platform account and open **Platform → Runtime monitor**. The page takes one sample when opened. Press **Refresh** to sample again. If the menu is missing, check the local menu sync and the role's `platform:monitor:info` permission.
+
+- **Process uptime** resets after a restart. Behind a load balancer, successive requests can reach different instances.
+- **Resident memory** reports physical memory used by this process. The heap numbers show used and allocated bytes converted to MiB. The second value does not indicate host capacity.
+- **Database and Redis** reflect the latest probes. On failure, check the dependency and backend logs. The elapsed time covers both probes running concurrently.
+
+Read the same snapshot with the generated client. The response omits host names, connection details and exception traces.
+
+```ts
+const { data } = await api.platformMonitorInfo({})
+console.log(data.sampledAt, data.database, data.redis)
+```
+
 ## Health and retries
 
 Call `GET /health` on the backend. A healthy response has `status` set to `ok`. A failed check produces HTTP 503. Inspect `checks` for individual results. Health checks live outside the admin OpenAPI.

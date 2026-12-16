@@ -47,6 +47,7 @@
 | 定时任务 | `task/plan.vue` | [定时任务与队列](./tasks) |
 | 执行记录 | `task/run.vue` | [定时任务与队列](./tasks) |
 | 队列监控 | `task/queue.vue` | [定时任务与队列](./tasks) |
+| 运行监控 | `platform/monitor.vue` | [环境配置与健康检查](./runtime) |
 | 实时通信 | `platform/realtime.vue` | [WebSocket 实时通信](./realtime) |
 | 登录日志 | `system/login-log.vue` | [日志与故障定位](./audit) |
 | 操作日志 | `system/operation-log.vue` | [日志与故障定位](./audit) |

@@ -47,6 +47,7 @@ Find the Vue component for a business page registered in `admin/src/platform/nav
 | Scheduled tasks | `task/plan.vue` | [Schedules and queues](./tasks) |
 | Execution history | `task/run.vue` | [Schedules and queues](./tasks) |
 | Queue monitor | `task/queue.vue` | [Schedules and queues](./tasks) |
+| Runtime monitor | `platform/monitor.vue` | [Runtime and health checks](./runtime) |
 | Real-time communication | `platform/realtime.vue` | [WebSocket updates](./realtime) |
 | Login logs | `system/login-log.vue` | [Logs and diagnostics](./audit) |
 | Operation logs | `system/operation-log.vue` | [Logs and diagnostics](./audit) |

@@ -169,6 +169,7 @@
   ["GET","/admin/order/test/schema","orderTestSchema","order:test:page"],
   ["POST","/admin/order/test/submit","orderTestSubmit","order:test:submit"],
   ["POST","/admin/order/test/update","orderTestUpdate","order:test:update"],
+  ["GET","/admin/platform/monitor/info","platformMonitorInfo","platform:monitor:info"],
   ["POST","/admin/platform/package/add","platformPackageAdd","platform:package:add"],
   ["POST","/admin/platform/package/delete","platformPackageDelete","platform:package:delete"],
   ["POST","/admin/platform/package/export","platformPackageExport","platform:package:export"],

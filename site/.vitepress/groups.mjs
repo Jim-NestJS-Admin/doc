@@ -47,7 +47,7 @@ export const groups = [
     ['tasks', '定时任务与队列', 'Schedules and queues', 'admin/task'],
     ['realtime', 'WebSocket 实时通信', 'WebSocket updates', 'admin/realtime admin/platform/realtime'],
     ['audit', '日志与故障定位', 'Logs and diagnostics', 'admin/system/login-log admin/system/operation-log'],
-    ['runtime', '环境配置与健康检查', 'Runtime and health checks'],
+    ['runtime', '环境配置与健康检查', 'Runtime and health checks', 'admin/platform/monitor'],
     ['testing', '测试与排错', 'Testing and debugging'],
     ['api', '接口速查', 'API reference']
   ]]

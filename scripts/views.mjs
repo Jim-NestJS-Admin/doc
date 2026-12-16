@@ -47,6 +47,7 @@ const pages = [
   ['task/plan', '定时任务', 'Scheduled tasks'],
   ['task/run', '执行记录', 'Execution history'],
   ['task/queue', '队列监控', 'Queue monitor'],
+  ['platform/monitor', '运行监控', 'Runtime monitor'],
   ['platform/realtime', '实时通信', 'Real-time communication'],
   ['system/login-log', '登录日志', 'Login logs'],
   ['system/operation-log', '操作日志', 'Operation logs']
