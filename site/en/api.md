@@ -268,7 +268,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Forms and submissions {#forms}
 
-[Read the guide](./forms) · 14 operations
+[Read the guide](./forms) · 17 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
@@ -281,6 +281,9 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `GET /admin/form/definition/schema` | `formDefinitionSchema` | `form:definition:page` |
 | `POST /admin/form/definition/set-archived` | `formDefinitionSetArchived` | `form:definition:update` |
 | `POST /admin/form/definition/validate` | `formDefinitionValidate` | `form:definition:validate` |
+| `POST /admin/form/reference/read` | `formReferenceRead` | — |
+| `POST /admin/form/reference/search` | `formReferenceSearch` | — |
+| `POST /admin/form/reference/sources` | `formReferenceSources` | — |
 | `POST /admin/form/submission/add` | `formSubmissionAdd` | `form:submission:add` |
 | `POST /admin/form/submission/info` | `formSubmissionInfo` | `form:submission:info` |
 | `POST /admin/form/submission/mine` | `formSubmissionMine` | `form:submission:page` |
