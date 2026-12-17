@@ -68,3 +68,22 @@ pnpm codegen supplier.json --preview
 
 
 [初始化项目并试用供应商准入](./starter)。示例已接入审批，预览出现冲突时不要用通用模板覆盖这些业务代码。
+
+## 检查模块交付 {#module-audit}
+
+构建后在 server 目录执行。grants.json 是套餐权限码字符串数组，evidence.json 是同一租户下脱敏后的验收清单。
+
+```bash
+node dist/scripts/jim.js audit .agents/skills/jim-approval/references/access.json --approval --grants grants.json --evidence evidence.json
+```
+
+```json
+{
+  "migrations": ["CreateAssetAccess1831346279810"],
+  "components": ["asset/access"],
+  "permissions": ["asset:access:page","asset:access:info","asset:access:submit","workflow:instance:add"],
+  "publishedSources": ["asset/access"]
+}
+```
+
+把迁移类名替换成实际执行的名称，permissions 填测试申请人实际权限，publishedSources 填已发布流程的单据来源。不要传凭据。MCP 的 audit_module 直接接收 spec、approval、grants、evidence 四项的值。先看 missingMenu 和 missingGrants。缺少 grants 时 package 为 null，命令返回非零。缺少 evidence 时 runtime 为 null，ready 只代表静态检查结果。工具不会连接租户库、执行迁移或授权，仍需实际登录核验组织范围、送审和回写。

@@ -68,3 +68,22 @@ For querying business records, use [server MCP](./mcp).
 
 
 [Set up a project and try supplier onboarding](./starter). The bundled example contains custom approval code. Do not overwrite it with the generic template.
+
+## Check module delivery {#module-audit}
+
+Run from server after building. Pass the path to your spec, a JSON array of package permission codes and optionally a sanitized inventory from the same tenant.
+
+```bash
+node dist/scripts/jim.js audit .agents/skills/jim-approval/references/access.json --approval --grants grants.json --evidence evidence.json
+```
+
+```json
+{
+  "migrations": ["CreateAssetAccess1831346279810"],
+  "components": ["asset/access"],
+  "permissions": ["asset:access:page","asset:access:info","asset:access:submit","workflow:instance:add"],
+  "publishedSources": ["asset/access"]
+}
+```
+
+Replace the migration class with the one actually applied. Use permissions for the tested submitter and publishedSources for active workflow bindings. Never include credentials. MCP audit_module accepts spec, approval, grants and evidence as values. Check missingMenu and missingGrants first. Without grants, package is null and the CLI exits nonzero. Without evidence, runtime is null and ready covers static checks only. This tool does not query tenants, run migrations or grant access. Verify real sign-in, scope, submission and write-back separately.
