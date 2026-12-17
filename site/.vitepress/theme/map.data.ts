@@ -33,6 +33,7 @@ function routes(english: boolean) {
       root: step('start', '启动本机后台', 'Run the admin locally'),
       paths: [
         { title: t('从表建页面', 'Build a list'), steps: [
+          step('starter', '选择项目模块', 'Select modules'),
           step('codegen', '导入表结构', 'Import a table'),
           step('crud', '接入 CRUD', 'Wire up CRUD'),
           step('contracts', '同步接口', 'Sync the API')

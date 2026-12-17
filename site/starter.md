@@ -1,0 +1,67 @@
+# 从初始化到供应商准入
+
+想做一个按组织管理的供应商目录？先检查会生成哪些接口和权限，再用项目里已有的示例体验送审。供应商电话对普通角色默认脱敏，超级管理员可查看原值，审批只需要看名称。
+
+## 1. 先看计划，不连接数据库
+
+按[本地启动](./start)准备并排的 `server` 和 `admin` Git 仓库。进入原始的 `server`，运行以下命令。
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+pnpm jim doctor
+pnpm jim plan supplier --approval
+```
+
+`doctor` 检查 Node 版本、两个仓库的提交和已跟踪文件的改动。它不检查数据库连接。计划中的 `dataScope` 应为 true，`privateFields` 包含 `contactPhone`。查看 `review.submitPermission` 确认单独的送审权限。规划自己的业务时可以把 supplier 换成 [ModuleSpec 文件](./codegen)。
+
+## 2. 选择要启用的模块
+
+已有完整项目时可以跳到第 3 步。以下命令从干净源码创建一份独立副本。先查看目标路径和两个版本号，确认后才加 `--apply`。
+
+```bash
+pnpm jim init ../demo --modules supplier,member
+pnpm jim init ../demo --modules supplier,member --apply
+```
+
+| 选择 | 新项目运行时 |
+| --- | --- |
+| 省略模块参数 | 保留公共后台、表单、审批等基础能力，关闭下列四个模块 |
+| `supplier` | 供应商列表和准入审批 |
+| `order` | 示例订单及核价审批 |
+| `cms` | 站点、栏目和内容 |
+| `member` | 独立会员，自动启用依赖的 CMS |
+
+初始化从 Git 索引导出前后端。父目录必须存在，目标目录必须全新。不会复制本地环境变量文件、依赖、Git 历史或发布工作流。检查 `demo/jim-project.json` 和 `demo/server/src/examples.ts`。源码、公共迁移和接口类型仍然保留，测试与契约导出覆盖全量模块。请勿在已有审批实例的项目中随意取消模块。
+
+在新目录分别建立 Git 仓库并提交初始版本，随后按[本地启动](./start)从创建环境文件开始，在独立的本机环境安装依赖、初始化数据库和菜单。不要让练习项目指向已有业务库。初始化命令本身不启动服务或修改数据库。
+
+## 3. 试一次送审
+
+1. 打开 **业务模块 → 供应商**，新增一家测试供应商并启用。菜单不可见时，先核对所选模块、本机迁移和菜单，再检查租户套餐和角色的 `purchasing:supplier:page`。
+2. 在 **流程管理** 新建流程，选择 **业务单据 → 供应商准入**。添加一名有该组织供应商详情权限的审批人，发布流程。
+3. 回供应商列表点 **送审**，核对名称和流程版本。送审人需要详情、`purchasing:supplier:submit` 和 `workflow:instance:add`。未发布流程时确认按钮不可用。
+4. 在 **我的待办** 打开审批单。通过后回到列表查看状态。审批中和已通过的记录锁定，驳回或撤回后可以修改再送审。
+
+![隔离浏览器中的供应商送审确认](/images/guides/supplier-zh.png)
+
+## 4. 在自己的业务中复用
+
+[开发 MCP](./codegen) 的 `inspect_module` 和离线计划共用规格。普通模板生成实体、控制器、模块、菜单、迁移和页面。接入审批还需要实现业务规则。仓库中的供应商已完成这些定制，看到同名冲突请停止覆盖。
+
+```ts
+// server/src/modules/purchasing/service.ts
+export class SupplierService extends DocumentReviewService<SupplierEntity> {
+  protected readonly entity = SupplierEntity
+  protected readonly source = 'purchasing/supplier'
+  protected readonly enabledField = 'enabled'
+  protected readonly fields = [{ field: 'name', title: '供应商名称' }] as const
+  protected isEnabled(row: SupplierEntity) { return row.enabled }
+}
+```
+
+使用支持项目 Skills 的客户端时，可加载 `server/.agents/skills/jim-approval/SKILL.md`，输入「用 $jim-approval 检查供应商送审是否泄露电话，并列出并发回写验收步骤」。
+
+`fields` 决定条件和历史快照能读取哪些值。后端复查详情权限和组织范围，用版本与行锁保护送审及回写。前端复用 `ReviewCrudPage.vue`，由生成的接口客户端提交编号、版本和流程编号。参阅[审批规则](./workflow)和[接口清单](./api#starter)。
+
+在独立测试库运行 `pnpm test:e2e -- test/codegen.e2e-spec.ts test/stage6-smoke.e2e-spec.ts`。测试库会清理数据。检查其他租户读不到记录、并发只生成一份申请、审批快照没有电话、回写后不能再删除。

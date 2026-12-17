@@ -4,6 +4,7 @@ Find the Vue component for a business page registered in `admin/src/platform/nav
 
 | Page | Vue file | Guide |
 | --- | --- | --- |
+| Suppliers | `purchasing/supplier/index.vue` | [Project setup and supplier onboarding](./starter) |
 | Sample orders | `order/test/index.vue` | [CRUD and sample orders](./crud) |
 | Code generator | `dev/codegen.vue` | [Code generation](./codegen) |
 | Module configuration | `system/page-config.vue` | [List and form layouts](./page-settings) |

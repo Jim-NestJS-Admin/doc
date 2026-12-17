@@ -85,6 +85,24 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/order/test/submit` | `orderTestSubmit` | `order:test:submit` |
 | `POST /admin/order/test/update` | `orderTestUpdate` | `order:test:update` |
 
+## Project setup and supplier onboarding {#starter}
+
+[Read the guide](./starter) · 11 operations
+
+| Request | Operation ID | Permission |
+| --- | --- | --- |
+| `POST /admin/purchasing/supplier/add` | `purchasingSupplierAdd` | `purchasing:supplier:add` |
+| `POST /admin/purchasing/supplier/delete` | `purchasingSupplierDelete` | `purchasing:supplier:delete` |
+| `POST /admin/purchasing/supplier/info` | `purchasingSupplierInfo` | `purchasing:supplier:info` |
+| `POST /admin/purchasing/supplier/page` | `purchasingSupplierPage` | `purchasing:supplier:page` |
+| `POST /admin/purchasing/supplier/purge` | `purchasingSupplierPurge` | `purchasing:supplier:purge` |
+| `POST /admin/purchasing/supplier/recycle/page` | `purchasingSupplierRecyclePage` | `purchasing:supplier:recycle` |
+| `POST /admin/purchasing/supplier/restore` | `purchasingSupplierRestore` | `purchasing:supplier:restore` |
+| `POST /admin/purchasing/supplier/review-plan` | `purchasingSupplierReviewPlan` | `purchasing:supplier:submit` |
+| `GET /admin/purchasing/supplier/schema` | `purchasingSupplierSchema` | `purchasing:supplier:page` |
+| `POST /admin/purchasing/supplier/submit` | `purchasingSupplierSubmit` | `purchasing:supplier:submit` |
+| `POST /admin/purchasing/supplier/update` | `purchasingSupplierUpdate` | `purchasing:supplier:update` |
+
 ## Code generation {#codegen}
 
 [Read the guide](./codegen) · 17 operations

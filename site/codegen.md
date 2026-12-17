@@ -50,7 +50,7 @@ console.log(data.length)
 
 1. 读取 `jim://codegen/guide` 和 `jim://codegen/examples/supplier`。只有工具入口的客户端调用 `get_development_guide`。
 2. 支持提示词的客户端选择 `plan_module`，把需求填入 `requirement`。提示词只提供步骤，校验和预览需要客户端实际调用工具。
-3. 使用 `validate_spec` 和 `preview_spec`，核对权限前缀 `purchasing:supplier`、电话脱敏、组织范围和文件冲突。示例默认关闭导出。模块注册、审批绑定和迁移仍须单独核对。
+3. 调用 `inspect_module`，传入规格和 `approval: true`，检查组织范围、敏感字段和送审权限。再使用 `validate_spec` 和 `preview_spec`，核对权限前缀 `purchasing:supplier`、电话脱敏、组织范围和文件冲突。示例默认关闭导出。模块注册、审批绑定和迁移仍须单独核对。
 4. 也可将示例 JSON 保存为 `supplier.json`，在 server 中对照相同的 CLI 结果。检查无需写入业务文件。`run_checks` 只覆盖后端类型、Lint 和生成器测试。
 
 ```bash
@@ -65,3 +65,6 @@ pnpm codegen supplier.json --preview
 先调用 `list_field_types` 查看可用字段类型，再用 `validate_spec` 校验模块规格，`preview_spec` 检查预期文件。预览后若决定写入，`write_spec` 需要该次预览的指纹。它不会执行迁移或提交代码。
 
 想让助手查业务记录，请改用[服务端 MCP](./mcp)。
+
+
+[初始化项目并试用供应商准入](./starter)。示例已接入审批，预览出现冲突时不要用通用模板覆盖这些业务代码。

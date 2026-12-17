@@ -17,6 +17,7 @@ export const groups = [
     ['frontend', '布局、路由与多语言', 'Layout, routes and locales'],
     ['views', '业务页面与源码', 'Page source index'],
     ['crud', 'CRUD 与订单示例', 'CRUD and sample orders', 'admin/order'],
+    ['starter', '初始化与供应商准入', 'Project setup and supplier onboarding', 'admin/purchasing'],
     ['codegen', '代码生成', 'Code generation', 'admin/dev'],
     ['contracts', '同步接口', 'Sync the API']
   ]],

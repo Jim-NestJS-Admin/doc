@@ -56,7 +56,7 @@ Load `server/.agents/skills/jim-crud/SKILL.md` in an editor that supports projec
 
 1. Read `jim://codegen/guide` and `jim://codegen/examples/supplier`. Tool-only clients can call `get_development_guide`.
 2. If prompts are supported, choose `plan_module` and enter the request in `requirement`. The prompt supplies instructions. The client still needs to call the tools.
-3. Call `validate_spec` and `preview_spec`. Check `purchasing:supplier`, phone masking, organization scope and file conflicts. Export defaults to off in this example. Review module registration, workflow binding and migrations separately.
+3. Call `inspect_module` with the spec and `approval: true` to review scope, permissions, fields and approval steps. Then call `validate_spec` and `preview_spec`. Check `purchasing:supplier`, phone masking, organization scope and file conflicts. Export defaults to off in this example. Review module registration, workflow binding and migrations separately.
 4. Save the JSON as `supplier.json` and compare the CLI results from server. These commands do not write application files. The `run_checks` tool only runs backend type checks, lint and generator tests.
 
 ```bash
@@ -65,3 +65,6 @@ pnpm codegen supplier.json --preview
 ```
 
 For querying business records, use [server MCP](./mcp).
+
+
+[Set up a project and try supplier onboarding](./starter). The bundled example contains custom approval code. Do not overwrite it with the generic template.

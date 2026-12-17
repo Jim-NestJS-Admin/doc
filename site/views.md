@@ -4,6 +4,7 @@
 
 | 功能 | Vue 文件 | 操作指南 |
 | --- | --- | --- |
+| 供应商 | `purchasing/supplier/index.vue` | [初始化与供应商准入](./starter) |
 | 订单测试 | `order/test/index.vue` | [CRUD 与订单示例](./crud) |
 | 代码生成 | `dev/codegen.vue` | [代码生成](./codegen) |
 | 模块配置 | `system/page-config.vue` | [调整列表和表单](./page-settings) |
