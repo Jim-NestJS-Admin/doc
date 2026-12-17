@@ -4,6 +4,8 @@
 
 [直接跟着启动](./start) · [已有环境升级](./runtime) · [按任务查教程](./modules)
 
+两个仓库分别维护锁文件。当前前端使用 Vite 7.3.8，后端测试工具使用 Vite 8.3.7，已包含 [Vite 开发服务器安全公告](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) 对应的修复。在两个目录分别运行 `pnpm install --frozen-lockfile` 和 `pnpm audit`，同时检查开发与生产依赖。
+
 ## 先看一次登录经过哪里
 
 1. 打开 `http://127.0.0.1:8851`，浏览器从 `admin` 加载登录页。Vite 把 `/admin` 下的验证码、登录等请求转发到 `server` 的 `3000` 端口。

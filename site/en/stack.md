@@ -4,6 +4,8 @@
 
 [Run locally](./start) · [Upgrade an existing setup](./runtime) · [Find a guide by task](./modules)
 
+Each repository maintains a separate lockfile. The frontend uses Vite 7.3.8 and the backend test tools use Vite 8.3.7. Both include the [Vite development server security fix](https://github.com/advisories/GHSA-p4f5-76q4-ffq7). Run `pnpm install --frozen-lockfile` and `pnpm audit` in each directory to include development and production dependencies.
+
 ## Follow a sign-in request
 
 1. Open `http://127.0.0.1:8851`. The browser loads the sign-in screen from `admin`. Vite forwards requests under `/admin`, including the captcha and sign-in requests, to `server` on port `3000`.
