@@ -110,20 +110,23 @@ Apply migration `WorkflowDeadline1814906215540` to populate deadlines on existin
 }
 ```
 
-## Record a day of leave after approval
+## Record leave after approval {#record-a-day-of-leave-after-approval}
 
-1. Add a required date picker named `leaveDay` to the main form. Use `YYYY-MM-DD`, keep it visible and exclude it from linkage targets.
-2. Bind the form to a workflow. Under **Record leave on approval**, select the date field. Clear the selection to opt out. Require human approval on every path, stop if no approver is available and disable repeated approver skipping.
-3. Publish the workflow and request a day off. After final approval, open the document. If it shows **Leave pending entry**, wait a few seconds and click **Refresh leave status**. Once the worker succeeds, the label changes to **Leave recorded** and the button disappears. Refreshing only reads the status. It cannot create another entry. If it stays pending, check the notification worker and database migrations.
+1. On the main form, add **Start date** (`leaveDay`) and **End date** (`leaveEnd`). Use visible, required date pickers with the `YYYY-MM-DD` format. Keep both fields out of linkage targets. For single-day requests, add only the first field.
+2. Bind the form to a workflow. Under **Record leave on approval · Start date**, select **Start date**. Then select **End date** under **Leave end date (optional)**. Leave the second selector empty for single-day recording. Clearing the first turns off recording. Require human approval on every path, stop if no approver is available and disable repeated approver skipping.
+3. Publish the workflow and request leave from **2028-02-29** through **2028-03-03**. Both dates count. The system records one interval per approved request using the final dates. An earlier end date blocks submission, resubmission and approval.
+4. After final approval, open the document. If it shows **Leave pending entry**, wait a few seconds and click **Refresh leave status**. Once the worker succeeds, the label changes to **Leave recorded** and the button disappears. Refreshing only reads the status. It cannot create another entry. If it stays pending, check the notification worker and database migrations.
 
 **Still pending?** Filter server logs by `tenantId` and `notify.consume.failed`. Check the attendance write and the other events in that tenant’s batch. After fixing the cause, wait for the next retry and refresh the document. You do not need to submit the request again. The batch rolls back together. Other tenants’ inboxes and already queued deliveries can still proceed. For `notify.tenant.failed`, check tenant lookup and channel delivery.
 
-This records one day without changing pay or leave balances. Returns and withdrawals create no entry. Failed writes roll back and retries are deduplicated by tenant and instance. Merge this fragment into the existing `designer` object.
+**Upgrading an existing installation?** Apply `AttendancePeriod1814906215543` before starting the new server and workers. Existing single-day workflows need no changes. Rollback is blocked if a leave record or workflow event contains an end date. Returns and withdrawals create no entry. Retries are deduplicated by tenant and instance. This feature does not calculate workdays, pay or leave balances.
 
+For a date range, merge these properties into the existing `designer` object.
 
 ```json
 {
-  "attendanceDateField": "leaveDay"
+  "attendanceDateField": "leaveDay",
+  "attendanceEndDateField": "leaveEnd"
 }
 ```
 
