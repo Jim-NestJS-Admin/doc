@@ -12,6 +12,7 @@ Choose a goal and follow one branch. Select any step to open its guide. [Jump to
 
 ## Introduction {#directory}
 
+- [Connect your MCP client](./connect)
 - [Project overview](./overview)
 - [Tech stack and prerequisites](./stack)
 - [When to choose Jim](./why)

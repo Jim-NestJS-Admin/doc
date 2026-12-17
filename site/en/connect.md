@@ -1,0 +1,104 @@
+# Connect your MCP client
+
+Build a loan request with approvals, starting with a read-only plan. The first exercise needs **no admin account, database or model API key**.
+
+| Goal | Transport | What you should see |
+| --- | --- | --- |
+| Read project examples and plan a module | Local stdio with `--offline` | `search_guide`, `inspect_module`, `preview_install` |
+| Generate source against a development database | Local stdio without `--offline` | Additional tools including `preview_spec` and `write_spec` |
+| Read business records or request submission | Streamable HTTP at the backend's `/mcp` | `list_resources` and tools available to your grant |
+
+[Skills](https://github.com/Jim-NestJS-Admin/skills) guide the assistant through the development and verification steps. MCP connects the assistant to project tools. The CLI lets a developer review and apply the plan. Start with the offline server alone.
+
+## 1. Connect to your local checkout
+
+Follow [local setup](./start) for Node and pnpm. Place server and admin side by side. From **server**, run the following commands.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+node dist/scripts/jim.js modules member
+```
+
+Look for `cms` followed by `member` in `order`. Add a stdio server to your editor. This example uses the `mcpServers` and `cwd` keys. Replace both absolute paths. If your client cannot set a working directory, launch it from server and verify that its child process inherits that directory.
+
+```json
+{
+  "mcpServers": {
+    "jim-dev": {
+      "command": "node",
+      "args": ["D:/code/jim-nestjs-admin/server/dist/scripts/codegen-mcp.js", "--offline"],
+      "cwd": "D:/code/jim-nestjs-admin/server"
+    }
+  }
+}
+```
+
+Reconnect, expand the tool list and try the following request.
+
+> Use only jim-dev. Call module_dependencies with {"modules":["member"]}. Call read_guide with {"topic":"generator","language":"en"}. Explain the dependency order and next steps. Do not write files.
+
+Expect cms → member and a guide excerpt. Starting the stdio process alone will leave it waiting for the client. It does not open a website.
+
+## 2. Review a module plan
+
+> Read jim://codegen/examples/supply. Adapt it for equipment/loan. Keep purpose and return date on the parent, with equipment name, quantity and unit price on each line. Use organization scope and document approval. Run inspect_module and list files, money fields, permissions and manual steps. Stop before writing.
+
+Save the proposed JSON as `loan.json` in server and run `pnpm jim plan loan.json`. Check both table names, amounts, sensitive fields and reviewers. The `--approval` flag only includes integration advice. Set `reviewFields` to generate approval and `reviewLines` for line items. See [code generation](./codegen).
+
+### From preview to installation
+
+For development mode check `NODE_ENV=development`, `CODEGEN_ENABLED=true` and a loopback database. Remove `--offline`, reconnect and call `validate_spec` and `preview_spec`. Only after explicit approval, pass the same specification and fingerprint to `write_spec`. Keep environment files, secrets, production connections and real transactions out of the conversation.
+
+After generation, call `preview_install` with the specification in `spec`. It returns a digest and paths. Inspect the complete files locally.
+
+```bash
+pnpm jim install loan.json
+# Replace DIGEST with the digest you just reviewed
+pnpm jim install loan.json --apply DIGEST
+pnpm build
+pnpm jim audit loan.json
+```
+
+The registry is in `server/src/installed.json`. The CLI emits `server/src/installed.ts` and `admin/src/platform/installed.ts`. Review migration order, view paths and default English labels. Avoid hand-editing generated files. Add `--requires area/item` to both commands for another installed dependency. To deactivate, preview with `--disable`, then repeat with the same option and the new digest. Active dependents block deactivation. Rebuild and restart both projects. Deactivation preserves tables and data.
+
+**Registration alone does not grant access.** Obtain separate approval to run local migrations, sync menus and grant permissions. [Sync the client](./contracts), check the tenant package, roles, organization scope and published workflow. Test rejection, resubmission and write-back with separate accounts. The audit may still report missing grant evidence.
+
+## 3. Connect to business MCP
+
+Use a test tenant. Under MCP → MCP settings, check tenant access and role permissions. Give the application minimal scopes. Connect to the backend's `/mcp` using Streamable HTTP, authorize in the browser and try the [read-only walkthrough](./mcp).
+
+[![Tenant MCP settings](/images/guides/mcp-en.png)](/images/guides/mcp-en.png)
+
+Once a workflow is published, call `tools/list`. For the order example, the user needs permission to view and submit orders and start workflows. Allow `order:read` and `order:risk`. Use the following `tools/call` params with a real test ID as a string.
+
+```json
+{"name":"workflow.preview_submission","arguments":{"resource":"order.test","id":"12"}}
+```
+
+Check the visible fields, workflow name and versions in `structuredContent.data`. Previewing does not submit a record. External clients choose which fields may be shared with an approved model. Use the `review-submission` prompt or import the adapter below. Here `client` is an authorized MCP client and `summarize` is your function returning `{summary, questions}`. Keep model credentials outside the admin server.
+
+```ts
+import { reviewAssistant } from './dist/scripts/review-assistant.js'
+
+const review = await reviewAssistant(
+  (name, args) => client.callTool({ name, arguments: args }),
+  summarize,
+  { resource: 'order.test', id: '12' },
+  ['qty']
+)
+console.log(review.advice.questions)
+```
+
+**Pause for human review.** Only after approval, call `review.requestConfirmation({ reviewedDigest: review.preview.previewDigest, requestId })` from the client's confirmation handler. Use `crypto.randomUUID()` once and retain the ID for retries. The adapter rechecks the digest and calls `workflow.request_submission`. Give the confirmation link to the designated person to review in the admin UI. Use `receipt.statusCheck()` to track execution. A successful submission still needs a business reviewer.
+
+### Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Empty tool list | Check Node, working directory, dist and client logs. Reconnect after building. |
+| Only query tools available | Confirm the server type, tenant switch, role, scopes and blocked resources. |
+| Changed digest or outdated workflow | Stop retrying and obtain a fresh preview and human decision. |
+| Need to compare two submissions | Pass the two instance IDs in order to `workflow.compare_submissions`. The caller also needs source read access. |
+
+[Trace tools to controllers](./mcp-development) · [Test environment](./testing)
