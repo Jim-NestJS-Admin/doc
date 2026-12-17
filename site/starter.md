@@ -13,7 +13,7 @@ pnpm jim doctor
 pnpm jim plan supplier --approval
 ```
 
-`doctor` 检查 Node 版本、两个仓库的提交和已跟踪文件的改动。它不检查数据库连接。计划中的 `dataScope` 应为 true，`privateFields` 包含 `contactPhone`。查看 `review.submitPermission` 确认单独的送审权限。规划自己的业务时可以把 supplier 换成 [ModuleSpec 文件](./codegen)。
+`doctor` 默认离线检查 Node、关键依赖、Git、环境配置和接口契约。[项目诊断](./codegen#project-doctor)介绍如何在本机核对数据库。计划中的 `dataScope` 应为 true，`privateFields` 包含 `contactPhone`。查看 `review.submitPermission` 确认单独的送审权限。规划自己的业务时可以把 supplier 换成 [ModuleSpec 文件](./codegen)。
 
 ## 2. 选择要启用的模块
 
@@ -133,3 +133,39 @@ node dist/scripts/jim.js plan .agents/skills/jim-approval/references/access.json
 ```
 
 页首显示送审金额，表尾只合计标有 sum 的列。隐藏、脱敏或缺值时不推算该列合计。把窗口缩到 390 像素，逐项检查商品和小计。退回改量重提后，核对旧单金额不变。ReviewTrail 显示节点进度，有权限时展示最近四条记录。
+
+## 7. 生成带明细的物资领用单 {#supply-request}
+
+目标是让申请人只填物资、数量和单价。审批人看到送审当时的明细，申请人改量重提后仍能对比旧稿。
+
+在 server 目录运行下列命令，检查计划里的 `document.lines.resource` 是否为 `line`，`review.generated` 是否为 true。下面的 JSON 是示例文件中 options 的一部分。
+
+```sh
+pnpm build
+pnpm jim plan .agents/skills/jim-approval/references/supply.json
+```
+
+```json
+{
+  "reviewFields": ["subject", "purpose"],
+  "reviewLines": {
+    "fields": ["item", "quantity", "unitPrice"],
+    "quantity": "quantity",
+    "unitPrice": "unitPrice"
+  }
+}
+```
+
+1. 打开 `.agents/skills/jim-approval/references/supply.json`。模板选 masterDetail，开启组织范围和软删除，主表保留必填布尔字段 enabled。使用一张子表，声明 3–20 个不重复、必填且无字段权限限制的明细字段。数量用正整数，单价用非负 money，精度为两位小数。
+2. 用 [MCP 工具](./codegen) 先预览，检查覆盖范围并取得写入授权。领用示例应生成 10 个文件，包含两份迁移和 review.document.json。注册 RequestModule、主表和子表迁移、导航页面。重新导出 OpenAPI 并生成前端客户端。在两个语言包的 `documents.supply.request` 下配置 title、subject、purpose 和 lines 下的 title、item、quantity、unitPrice。
+3. 在获准的测试环境执行迁移、同步菜单。给经办人开通领用单新增、修改、详情、送审和流程发起权限。给两位复核人分配同组织的详情与办理权限。在「流程管理」新建流程，来源选「业务单据 → 物资领用」，按顺序添加部门初审、资产复核并发布。按[诊断清单](./codegen#project-doctor)检查开通结果。
+4. 进入「业务模块 → 物资领用」，新增「办公用品领用」，录入下表。编辑器显示预计合计。保存时后端在同一事务中写入主单、明细并按分计算总额。不要从客户端提交 `reviewTotal` 或 `lineAmount`。
+
+| 物资 | 数量 | 单价（元） | 小计（元） |
+| --- | ---: | ---: | ---: |
+| A4 复印纸 | 5 | 28.50 | 142.50 |
+| 黑色签字笔 | 10 | 3.25 | 32.50 |
+
+5. 点「提交审批」，核对 175.00 元。初审驳回后回原单把 5 改成 4，再提交。两人依次通过后，列表应显示「已通过」和 146.50 元。「审批进度 → 历次送审」中的驳回稿仍是 175.00 元。
+
+模板支持 1–200 行，明细快照上限为 256 KiB。含税折扣、汇率和多子表需要自定义计价。见[审批保护与恢复](./workflow#review-guards)。
