@@ -180,6 +180,8 @@ node dist/scripts/jim.js read approval --lang en
 
 Selecting `member` includes `cms`. Inspect `added` for dependencies and `order` for their order. Follow `installation.steps` to register modules, migrations, client contracts, navigation, translations, menus and workflow. The plan does not execute these steps. Obtain separate permission for migrations and grants.
 
+In a fresh project, run `pnpm openapi:export`, review the backend changes and create a local commit in `server` before running `pnpm gen:api` in `admin`. Running `git init` alone leaves the client without a source revision.
+
 ### First prompt in a new AI session
 
 Start a stdio server in server with `node dist/scripts/codegen-mcp.js --offline`. No database or business token is needed.

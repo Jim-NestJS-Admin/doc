@@ -180,6 +180,8 @@ node dist/scripts/jim.js read approval
 
 `member` 会自动带上 `cms`。看 `added` 了解额外依赖，`order` 给出依赖顺序。计划中的 `installation.steps` 列出模块登记、迁移顺序、客户端、导航、语言包、菜单、审批和验收。它不会自动执行。执行迁移和分配权限前分别核实环境和授权。
 
+新项目执行 `pnpm openapi:export` 后，先核对后端改动并在 `server` 创建本地提交，再在 `admin` 执行 `pnpm gen:api`。只执行 `git init` 时还没有提交号，客户端无法记录契约来源。
+
 ### 给新 AI 会话的第一条指令
 
 在 server 目录配置 stdio 命令 `node dist/scripts/codegen-mcp.js --offline`，不需要数据库或业务令牌。
