@@ -44,6 +44,20 @@ console.log(data.length)
 
 [查看接口与权限码](./api#codegen)
 
+## 从一句需求到供应商预览
+
+完成下方本地 MCP 配置后，在支持项目 Skills 的编辑器加载 `server/.agents/skills/jim-crud/SKILL.md`。试着输入「用 $jim-crud 设计供应商管理，联系电话脱敏，按组织隔离，只给预览」。
+
+1. 读取 `jim://codegen/guide` 和 `jim://codegen/examples/supplier`。只有工具入口的客户端调用 `get_development_guide`。
+2. 支持提示词的客户端选择 `plan_module`，把需求填入 `requirement`。提示词只提供步骤，校验和预览需要客户端实际调用工具。
+3. 使用 `validate_spec` 和 `preview_spec`，核对权限前缀 `purchasing:supplier`、电话脱敏、组织范围和文件冲突。示例默认关闭导出。模块注册、审批绑定和迁移仍须单独核对。
+4. 也可将示例 JSON 保存为 `supplier.json`，在 server 中对照相同的 CLI 结果。检查无需写入业务文件。`run_checks` 只覆盖后端类型、Lint 和生成器测试。
+
+```bash
+pnpm codegen supplier.json --check
+pnpm codegen supplier.json --preview
+```
+
 ## 在编辑器里使用本地 MCP
 
 在 `server` 目录执行 `pnpm build`，将编辑器的 MCP 客户端设为 stdio，工作目录选 `server`，命令为 `node`，参数为 `dist/scripts/codegen-mcp.js`。需要开发环境、`CODEGEN_ENABLED=true` 和本机数据库，配置参考 `src/scripts/codegen-runtime.ts`。

@@ -294,12 +294,13 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Workflows and approvals {#workflow}
 
-[Read the guide](./workflow) · 37 operations
+[Read the guide](./workflow) · 40 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
 | `POST /admin/workflow/definition/add` | `workflowDefinitionAdd` | `workflow:definition:add` |
 | `POST /admin/workflow/definition/available` | `workflowDefinitionAvailable` | `workflow:instance:add` |
+| `POST /admin/workflow/definition/hooks` | `workflowDefinitionHooks` | `workflow:definition:info` |
 | `POST /admin/workflow/definition/info` | `workflowDefinitionInfo` | `workflow:definition:info` |
 | `POST /admin/workflow/definition/inspect` | `workflowDefinitionInspect` | `workflow:definition:info` |
 | `POST /admin/workflow/definition/page` | `workflowDefinitionPage` | `workflow:definition:page` |
@@ -331,7 +332,9 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/workflow/task/delegation` | `workflowTaskDelegation` | `workflow:task:page` |
 | `POST /admin/workflow/task/info` | `workflowTaskInfo` | `workflow:task:info` |
 | `POST /admin/workflow/task/page` | `workflowTaskPage` | `workflow:task:page` |
+| `POST /admin/workflow/task/recall` | `workflowTaskRecall` | `workflow:task:recall` |
 | `POST /admin/workflow/task/reject` | `workflowTaskReject` | `workflow:task:reject` |
+| `POST /admin/workflow/task/rework` | `workflowTaskRework` | `workflow:task:rework` |
 | `POST /admin/workflow/task/save-delegation` | `workflowTaskSaveDelegation` | `workflow:task:transfer` |
 | `GET /admin/workflow/task/schema` | `workflowTaskSchema` | `workflow:task:page` |
 | `POST /admin/workflow/task/transfer` | `workflowTaskTransfer` | `workflow:task:transfer` |

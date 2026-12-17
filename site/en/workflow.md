@@ -110,6 +110,50 @@ Apply migration `WorkflowDeadline1814906215540` to populate deadlines on existin
 }
 ```
 
+## Calculate a leave duration
+
+1. Drag **Duration** into the form designer. Set the key to `period` and make it required. This control includes both dates. To allow corrections, enable **Allow adjustments** and grant edit access to the field.
+2. Choose **Monday to Friday**. Enter Friday 2026-12-18 through Monday 2026-12-21. Change the two calculated days to 1.5 and enter a reason. Resetting or changing the dates discards the adjustment.
+3. Publish and bind this version. Give reviewers read-only access to inspect the result or edit access to change the range and adjustment. Keep the field queryable for routing.
+
+![Adjust a duration and explain the change](/images/guides/workflow-period-en.png)
+
+| Mode | Example | Result |
+| --- | --- | --- |
+| Calendar days | Friday through Monday inclusive | 4 days |
+| Monday to Friday | Same dates, excluding weekends | 2 days |
+| Hours | 23:15 to 01:45 the next day | 2.5 hours |
+
+Adjust days in half-day steps. Hours use the entered wall times with minute precision and round to two decimals. A weekend alone counts as zero weekdays. Time zones, breaks, public holidays and shift calendars are outside this calculation. Conditions use `total`. The server recomputes `automatic` and rejects inconsistent values or a missing reason.
+
+```json
+{"period":{"start":"2026-12-18","end":"2026-12-21","automatic":2,"adjusted":1.5,"total":1.5,"reason":"Half day on Friday"}}
+```
+
+For attendance, select this required, visible field as the start date and avoid linkage targets. Attendance records use the two dates. Adjustments affect the form and subsequent routing only. The separate date picker setup below remains supported.
+
+## Validate a decision and handle its event
+
+Select a manual approval step and open **Advanced settings → Node hooks**. Choose **Require a comment on approval** and **Log approvals and rejections**, then save and publish. Start a new request. A blank approval comment should block the action. Add a comment and try again. Disable automatic approval and skipping repeated approvers.
+
+![Choose a pre-approval check](/images/guides/workflow-hooks-en.png)
+
+Import `WorkflowModule`, inject `WorkflowNodeHooks` into your provider and register a versioned key in `onModuleInit`. Keep old handlers registered while older instances are active. The designer reads available handlers through `workflowDefinitionHooks`.
+
+```ts
+this.hooks.register({
+  key: 'review.note.v1',
+  phase: 'beforeApprove',
+  title: '审批意见至少五字',
+  titleEn: 'Require five characters',
+  run: async ({ comment }) => {
+    if (comment.trim().length < 5) throw crudErrors.badRequest('Explain your decision')
+  }
+})
+```
+
+`beforeApprove` runs before a manual approval advances. `afterDecision` runs after an approval or rejection is saved, before commit. Each task can trigger the handler, including individual reviewers. Throwing rolls back the decision. Use the second argument, `manager`, to save a business outbox record in the same transaction. Deduplicate by task ID, round and hook key. Keep HTTP calls outside the transaction. Transfers, consultation replies, recalls and parallel rework do not trigger these decision hooks. Cross-form subprocesses with node-required parent fields cannot be selected. Mark fields as required on the separate form itself.
+
 ## Record leave after approval {#record-a-day-of-leave-after-approval}
 
 1. On the main form, add **Start date** (`leaveDay`) and **End date** (`leaveEnd`). Use visible, required date pickers with the `YYYY-MM-DD` format. Keep both fields out of linkage targets. For single-day requests, add only the first field.

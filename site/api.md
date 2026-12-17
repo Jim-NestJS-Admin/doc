@@ -294,12 +294,13 @@
 
 ## 流程设计与审批工作台 {#workflow}
 
-[查看操作指南](./workflow) · 37 个接口
+[查看操作指南](./workflow) · 40 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
 | `POST /admin/workflow/definition/add` | `workflowDefinitionAdd` | `workflow:definition:add` |
 | `POST /admin/workflow/definition/available` | `workflowDefinitionAvailable` | `workflow:instance:add` |
+| `POST /admin/workflow/definition/hooks` | `workflowDefinitionHooks` | `workflow:definition:info` |
 | `POST /admin/workflow/definition/info` | `workflowDefinitionInfo` | `workflow:definition:info` |
 | `POST /admin/workflow/definition/inspect` | `workflowDefinitionInspect` | `workflow:definition:info` |
 | `POST /admin/workflow/definition/page` | `workflowDefinitionPage` | `workflow:definition:page` |
@@ -331,7 +332,9 @@
 | `POST /admin/workflow/task/delegation` | `workflowTaskDelegation` | `workflow:task:page` |
 | `POST /admin/workflow/task/info` | `workflowTaskInfo` | `workflow:task:info` |
 | `POST /admin/workflow/task/page` | `workflowTaskPage` | `workflow:task:page` |
+| `POST /admin/workflow/task/recall` | `workflowTaskRecall` | `workflow:task:recall` |
 | `POST /admin/workflow/task/reject` | `workflowTaskReject` | `workflow:task:reject` |
+| `POST /admin/workflow/task/rework` | `workflowTaskRework` | `workflow:task:rework` |
 | `POST /admin/workflow/task/save-delegation` | `workflowTaskSaveDelegation` | `workflow:task:transfer` |
 | `GET /admin/workflow/task/schema` | `workflowTaskSchema` | `workflow:task:page` |
 | `POST /admin/workflow/task/transfer` | `workflowTaskTransfer` | `workflow:task:transfer` |
