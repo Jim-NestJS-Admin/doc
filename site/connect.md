@@ -1,0 +1,104 @@
+# 连接 MCP 开发
+
+想让 AI 帮你做一个带审批的设备借用模块？先用本机代码确定字段、页面和权限。第一次练习只读源码，**不需要后台账号、数据库或模型密钥**。
+
+| 你要做什么 | 在客户端选什么 | 接通后能看到什么 |
+| --- | --- | --- |
+| 看当前项目的示例、规划模块 | 本地 stdio，带 `--offline` | `search_guide`、`inspect_module`、`preview_install` |
+| 对照开发库生成源码 | 本地 stdio，去掉 `--offline` | 额外提供 `preview_spec`、`write_spec` 等 |
+| 查询已有业务数据或发起送审 | Streamable HTTP，后端 `/mcp` | `list_resources` 和本次授权可用的工具 |
+
+[Skills](https://github.com/Jim-NestJS-Admin/skills) 告诉助手应该先做什么、怎样验收。MCP 让助手读取当前项目并调用工具。CLI 让开发者在终端里复核和应用计划。客户端可以只连接第一个服务。
+
+## 1. 连上本机项目
+
+按[本地启动](./start)准备 Node 和 pnpm，把 server 和 admin 放在同一目录下。在 **server** 目录执行以下命令。
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+node dist/scripts/jim.js modules member
+```
+
+看到 `order` 中包含 `cms`、`member`，说明 CLI 能解析依赖。现在在编辑器的 MCP 设置里新增 stdio 服务。以下配置适用于支持 `mcpServers` 和 `cwd` 的客户端。两处绝对路径都要替换。客户端不支持工作目录时，从 server 目录启动客户端并确认子进程继承该目录。
+
+```json
+{
+  "mcpServers": {
+    "jim-dev": {
+      "command": "node",
+      "args": ["D:/code/jim-nestjs-admin/server/dist/scripts/codegen-mcp.js", "--offline"],
+      "cwd": "D:/code/jim-nestjs-admin/server"
+    }
+  }
+}
+```
+
+重连服务，展开工具列表。请助手执行以下请求。
+
+> 只使用 jim-dev。调用 module_dependencies，传入 {"modules":["member"]}。调用 read_guide，传入 {"topic":"generator","language":"zh"}。告诉我依赖顺序和下一步，先不写入文件。
+
+成功时依赖顺序为 cms → member，第二次调用返回指南内容。终端里单独启动 stdio 后没有网页弹出是正常现象，它在等客户端发消息。
+
+## 2. 让助手给出可检查的模块方案
+
+> 读取 jim://codegen/examples/supply，改成设备借用 equipment/loan。主表保留用途和归还日期，明细含设备名、数量、单价。按组织隔离，要求业务单据审批。先走 inspect_module，列出拟生成的文件、金额字段、权限和需要人工确认的步骤，然后停下。
+
+可将助手给出的 JSON 保存为 server 下的 `loan.json`，运行 `pnpm jim plan loan.json`。检查主子表名、金额来源、敏感字段和审批人。只传 `--approval` 只能看到接入建议，模板实际生成审批需要 `reviewFields`，主子表还要配置 `reviewLines`。详见[代码生成](./codegen)。
+
+### 从预览到安装
+
+使用本机开发库时，先核对 `NODE_ENV=development`、`CODEGEN_ENABLED=true` 和回环数据库地址。移除客户端参数中的 `--offline` 后重连。先用 `validate_spec`、`preview_spec` 核对差异，明确许可后才用同一规格与指纹调用 `write_spec`。不要把环境文件、密钥、生产连接或真实单据贴给助手。
+
+生成后调用 `preview_install`，参数为 `{spec: 模块规格对象}`。它只返回摘要和路径。开发者在终端核对完整文件。
+
+```bash
+pnpm jim install loan.json
+# 核对后，替换 DIGEST 为刚才输出的 digest
+pnpm jim install loan.json --apply DIGEST
+pnpm build
+pnpm jim audit loan.json
+```
+
+登记清单在 `server/src/installed.json`。另两份生成文件是 `server/src/installed.ts` 和 `admin/src/platform/installed.ts`。检查迁移顺序、页面路径和默认英文译名。不要直接改生成文件。依赖另一个已登记组件时，两次命令都带 `--requires area/item`。停用时先用 `--disable` 预览，再带相同选项和新摘要确认。存在启用中的依赖方时会拒绝。重建并重启两端生效，停用保留表和数据。
+
+**登记完成不代表可以登录使用。** 单独确认后才能执行本地迁移、菜单同步和授权。按[同步接口](./contracts)更新客户端，检查套餐、角色、组织范围和已发布流程。用不同账号实测驳回重提和结果回写。未提供授权证据时，审计可能仍显示未就绪。
+
+## 3. 连接业务 MCP
+
+现在换到测试租户。管理员打开「MCP → MCP 设置」，核对租户开关和角色准入。为应用授予最小范围。让客户端用 Streamable HTTP 连接实际后端的 `/mcp`，通过浏览器完成 OAuth 授权。先读 [MCP 工具与确认](./mcp) 的只读示例。
+
+[![租户 MCP 设置](/images/guides/mcp-zh.png)](/images/guides/mcp-zh.png)
+
+已配置审批并发布流程后，先调用 `tools/list`。示例订单启用时，给有订单详情、送审和流程发起权限的用户配置 `order:read`、`order:risk`。以下为 `tools/call` 的 params。替换示例编号，别把编号传成数字。
+
+```json
+{"name":"workflow.preview_submission","arguments":{"resource":"order.test","id":"12"}}
+```
+
+查看 `structuredContent.data` 中的单据字段、流程名称和版本。预览不会提交审批。需要模型协助时，由外部客户端决定哪些字段可以交给已获准使用的模型。客户端可以使用 `review-submission` 提示词，或导入下面的适配器。这里的 `client` 是已授权的 MCP 客户端，`summarize` 是你提供的函数，返回 `{summary, questions}`，不需要在后台保存模型密钥。
+
+```ts
+import { reviewAssistant } from './dist/scripts/review-assistant.js'
+
+const review = await reviewAssistant(
+  (name, args) => client.callTool({ name, arguments: args }),
+  summarize,
+  { resource: 'order.test', id: '12' },
+  ['qty']
+)
+console.log(review.advice.questions)
+```
+
+**在这里暂停**。人工核对同意后，在客户端确认按钮的处理函数中调用 `review.requestConfirmation({ reviewedDigest: review.preview.previewDigest, requestId })`。首次请求用 `crypto.randomUUID()`，重试同一请求复用原值。适配器复查预览并请求 `workflow.request_submission`。把链接交给确认人，登录后台核对后自行决定。用 `receipt.statusCheck()` 查询操作结果。送审执行成功后，审批人还需要在工作台办理。
+
+### 常见问题
+
+| 现象 | 先检查 |
+| --- | --- |
+| 工具列表空白 | 尝试终端命令，确认 Node、工作目录、dist 和客户端日志，构建后重连 |
+| 只有查询工具 | 是业务端还是开发端？检查租户开关、角色、应用范围和资源屏蔽 |
+| 摘要变化或流程失效 | 停止重试，重新获取预览并请用户复核 |
+| 需要对照退回前后 | 同一单据按先后顺序将两个实例编号传给 `workflow.compare_submissions`，还需要来源详情权限 |
+
+[从工具追到控制器](./mcp-development) · [排查测试环境](./testing)

@@ -9,6 +9,9 @@ hero:
     alt: Jim NestJS Admin
   actions:
     - theme: brand
+      text: 连接 MCP 开发
+      link: /connect
+    - theme: alt
       text: 了解项目
       link: /overview
     - theme: alt

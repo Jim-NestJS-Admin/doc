@@ -1,6 +1,7 @@
 // 页面标识、中文标题、英文标题、可选的接口资源前缀。导航和契约检查共用。
 export const groups = [
   ['认识项目', 'Introduction', [
+    ['connect', '连接 MCP 开发', 'Connect your MCP client'],
     ['overview', '项目介绍与能力', 'Project overview'],
     ['stack', '技术栈与运行依赖', 'Tech stack and prerequisites'],
     ['why', '选型与五个应用场景', 'When to choose Jim'],

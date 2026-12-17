@@ -12,6 +12,7 @@ import ModuleMap from './.vitepress/theme/ModuleMap.vue'
 
 ## 认识项目 {#directory}
 
+- [连接 MCP 开发](./connect)
 - [项目介绍与能力](./overview)
 - [技术栈与运行依赖](./stack)
 - [选型与五个应用场景](./why)

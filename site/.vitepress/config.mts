@@ -10,9 +10,9 @@ function navigation(en: boolean) {
       {text: en ? 'Guide' : '开发指南', link: path + 'overview'},
       {text: en ? 'Settings' : '系统配置', link: path + 'settings'},
       {text: en ? 'Modules' : '功能地图', link: path + 'modules'},
-      {text: en ? 'MCP guide' : 'MCP 开发', link: path + 'mcp'},
+      {text: en ? 'MCP guide' : 'MCP 开发', link: path + 'connect'},
       {text: en ? 'API reference' : '接口速查', link: path + 'api'},
-      {text: en ? 'Repositories' : '代码仓库', items: ['server','admin','doc'].map(name=>({text:name,link:'https://github.com/Jim-NestJS-Admin/'+name}))}
+      {text: en ? 'Repositories' : '代码仓库', items: ['server','admin','skills','doc'].map(name=>({text:name,link:'https://github.com/Jim-NestJS-Admin/'+name}))}
     ],
     sidebar: [
       ...groups.map(([zh, english, entries]) => ({
