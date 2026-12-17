@@ -171,6 +171,33 @@ Eligibility is checked at start, assignment and transfer. Replace the sample IDs
 }
 ```
 
+## Route a request by member and department
+
+Suppose a project needs approval from its project owner and then the head of the selected department. The requester makes both choices on the main form.
+
+1. Add two required, visible, single-line text fields named `owner` and `department`. Keep them free of conditional rules, generated codes and data references.
+2. On the first approval step, let the requester select the reviewer. Choose **Form member · named users**, bind the owner field and select eligible members. Use **Form member · by role** to restrict candidates by role instead.
+3. On the next step select **Form department · department head**, bind the department field and choose the allowed departments. Check that each department has an active head. Save and publish.
+4. Start a request. The fields become searchable single-choice lists. In this example Alex Chen reviews first. The head of Operations reviews next, even if the requester works in a different department.
+
+[![Pick one member and one department on the main form](/images/guides/workflow-routing-en.png)](/images/guides/workflow-routing-en.png)
+
+Bind each field once. Reviewers cannot edit routing fields, transfer the task, skip it automatically or set a quorum. If a member becomes unavailable or the department has no active head, choose again or contact an administrator. Saved drafts do not silently select replacements.
+
+Here is the second node's `actor`. Replace the IDs with departments in your tenant. Set `allowTransfer: false`, `empty: "stop"` and `skipRepeated: false` on the node. Send `"32"` in `values.department` and omit this node from `selections` when starting the request. The server reads the submitted form and rechecks eligibility.
+
+```json
+{
+  "type": "self_select",
+  "candidateType": "orgs",
+  "field": "department",
+  "ids": [
+    "32",
+    "47"
+  ]
+}
+```
+
 ## Recall your approval or restart parallel review
 
 **Approved a request too soon?** Open **Processed by me**, select the task you approved and check the deadline. Enter a reason and choose **Recall approval** within 10 minutes. Check the request ID and confirm. The next task closes. Open your new pending task, correct any editable fields and approve again. The applicant does not need to resubmit.
@@ -276,7 +303,7 @@ Suppose contract and purchasing requests both need compliance review. Create and
 - The additional steps run on the same request with its access controls, history and transaction. Only final compliance approval completes the request. Resubmission starts at the beginning.
 - Disabled options show the reason next to the name. You cannot select another revision of the same workflow or nest a workflow that already has a subprocess. If you see “Unavailable or inaccessible option”, check whether you can view that revision.
 - Suppose a purchase workflow draft uses Compliance v1 (Alex). Publishing Compliance v2 (Sam) before publishing that draft leaves the draft on v1. To switch to Sam, revise the purchase workflow, select Compliance v2 and publish. New requests use v2. A rejected request originally sent through v1 starts again from the beginning of its original workflow and still uses v1.
-- Use one linear child. Nesting, self-references, different form revisions and direct business documents are excluded. The child cannot include branches, repeated approval skipping, task-form history review, independent attendance recording or resume-on-return.
+- Use one linear child. Nesting, self-references and direct business documents are excluded. The child cannot include branches, repeated approval skipping, task-form history review, independent attendance recording or resume-on-return.
 
 Pass the published version ID inside the parent's `designer`. Send only the parent's own nodes. The server appends the steps from the pinned revision.
 
@@ -286,6 +313,16 @@ Pass the published version ID inside the parent's `designer`. Send only the pare
   "subprocessId": "42"
 }
 ```
+
+### Have a child reviewer complete a different form
+
+For a purchase request with a separate compliance checklist, create a checklist with a required review note. Publish a one-step workflow bound to it. Assign a single named member or the requester and stop if no reviewer is available. Leave delegation, collaboration, form-based routing and additional task forms off for that step.
+
+In the purchase workflow, select the revision marked **Separate form** under **Final subprocess**. Save and publish. The requester fills in only the purchase request. After the parent approvals, the reviewer opens the pending task, completes the checklist and approves.
+
+[![Select a pinned revision with its own form](/images/guides/workflow-checklist-en.png)](/images/guides/workflow-checklist-en.png)
+
+The checklist starts blank and the separate step hides the parent fields. Matching field names never overwrite the original request. Submit the review in `taskValues`. Access to the saved result follows task-form history permissions.
 
 ## Start a leave request through the API
 
