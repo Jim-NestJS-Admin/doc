@@ -312,7 +312,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Workflows and approvals {#workflow}
 
-[Read the guide](./workflow) · 40 operations
+[Read the guide](./workflow) · 41 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
@@ -341,6 +341,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `GET /admin/workflow/instance/schema` | `workflowInstanceSchema` | `workflow:instance:page` |
 | `POST /admin/workflow/instance/start` | `workflowInstanceStart` | `workflow:instance:add` |
 | `POST /admin/workflow/instance/start-application` | `workflowInstanceStartApplication` | `workflow:instance:add` |
+| `POST /admin/workflow/instance/submission-history` | `workflowInstanceSubmissionHistory` | `workflow:instance:info` |
 | `POST /admin/workflow/instance/urge` | `workflowInstanceUrge` | `workflow:instance:urge` |
 | `POST /admin/workflow/instance/withdraw` | `workflowInstanceWithdraw` | `workflow:instance:withdraw` |
 | `POST /admin/workflow/record/info` | `workflowRecordInfo` | `workflow:record:info` |

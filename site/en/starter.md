@@ -95,6 +95,16 @@ The template expects a single table with organization scope, soft deletion and a
 2. Register AccessModule, its migration and the asset/access page. Export OpenAPI, regenerate the client and CRUD schema. Review permissions and apply migrations only to an authorized database.
 3. In workflow management select the equipment request as the business document. Publish a workflow. A submitter needs detail, submit and workflow start permissions. An approver needs access to the record and its fields. Run the [delivery audit](./codegen#module-audit) before testing.
 
+### Find the original request after a rejection
+
+Try a two-step equipment review. Enter “Off-site training” as the reason. Have the reviewer return the request for a location and a return date. Edit that same request, submit it again and complete the review.
+
+1. Find the equipment in **Equipment requests** and open **Track review → Submissions**.
+2. Compare the two most recent submissions. The approved copy should include the location and date. The earlier copy should still say “Off-site training”. Open **All activity** on the earlier copy to check the reviewer's reason. Resubmission starts a separate workflow instance with its own history.
+3. Check the names under **Applicant** and **Organization**. A missing or restricted name gets a placeholder. Switch languages and check the menu, breadcrumb and **Created at** header. User-entered content stays in its original language.
+
+Two users can see different submissions. Check participation in each instance and current document access before investigating missing history. See [localized labels and history queries](./codegen#submission-history) for custom modules.
+
 ## 6. Review purchase order lines
 
 The screenshot shows a separate procurement example in an isolated project. Open **Business → Purchase orders** and select **Track review** for PO-7359498. Check 5 × 28.50 and 12 × 3.25 against the submitted total of CNY 181.50.

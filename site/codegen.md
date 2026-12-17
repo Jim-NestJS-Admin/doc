@@ -89,3 +89,54 @@ node dist/scripts/jim.js audit .agents/skills/jim-approval/references/access.jso
 把迁移类名替换成实际执行的名称，permissions 填测试申请人实际权限，publishedSources 填已发布流程的单据来源。不要传凭据。MCP 的 audit_module 直接接收 spec、approval、grants、evidence 四项的值。先看 missingMenu 和 missingGrants。缺少 grants 时 package 为 null，命令返回非零。缺少 evidence 时 runtime 为 null，ready 只代表静态检查结果。工具不会连接租户库、执行迁移或授权，仍需实际登录核验组织范围、送审和回写。
 
 旧模块可查看 migrations[].metadataProvider。如果已登记的早期迁移先创建了 typeorm_metadata，检查器会识别同模块的这项依赖。保留已执行的迁移编号，并在隔离库验证首次安装和再次运行。
+
+## 双语标题与历史查询 {#submission-history}
+
+以 `asset/access` 为例。在 `admin/locales/zh-CN.yaml` 和 `admin/locales/en.yaml` 里合并以下键。中文标题应与初始化菜单名一致，管理员自定义的名称会保留。
+
+```yaml
+# zh-CN.yaml
+documents:
+  asset:
+    access:
+      title: 设备领用
+      device: 设备名称
+      reason: 领用事由
+      enabled: 启用
+```
+
+```yaml
+# en.yaml
+documents:
+  asset:
+    access:
+      title: Equipment requests
+      device: Equipment name
+      reason: Reason for request
+      enabled: Enabled
+```
+
+启用审批后，CLI 的 `plan`、`audit` 和本地 MCP 的 `inspect_module`、`audit_module` 返回 `document`。按 `localeKeys` 补业务字段，`sharedLabels` 指向公共字段词条（如 `businessDoc.fields.createdAt`）。`displayFields` 中的申请人、组织取可见的 `_display` 名称，隐藏、脱敏或缺失时不要拼接编号。`submissionHistory` 给出客户端方法名。`ready` 不检查翻译和页面效果，仍需在桌面和 390px 窄屏实际切换语言。
+
+复用审批抽屉即可查看历史。自定义界面从已授权流程实例的 `id` 开始，不要传业务主键。需要 `workflow:instance:info` 和当前单据读取权限。每页最多 20 条，下一页保持原 `id` 并把 `next` 作为 `before` 传入。展开时用选中行的实例编号单独读取快照。
+
+```ts
+import { api } from "@/api/client"
+
+async function submissions(id: string, before?: string) {
+  const { data } = await api.workflowInstanceSubmissionHistory({
+    body: { id, before }
+  })
+  return {
+    rows: data.list,
+    next: data.more ? data.list.at(-1)?.id : undefined
+  }
+}
+
+async function openSubmission(id: string) {
+  const { data } = await api.workflowInstanceDocument({ body: { id } })
+  return data.businessSnapshot
+}
+```
+
+服务端按租户、业务来源、同一单据和参与范围筛选。详情会重新检查权限。无权或快照不可用时提示无法查看，不要用最新业务行覆盖旧稿。
