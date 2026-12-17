@@ -312,7 +312,7 @@
 
 ## 流程设计与审批工作台 {#workflow}
 
-[查看操作指南](./workflow) · 40 个接口
+[查看操作指南](./workflow) · 41 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
@@ -341,6 +341,7 @@
 | `GET /admin/workflow/instance/schema` | `workflowInstanceSchema` | `workflow:instance:page` |
 | `POST /admin/workflow/instance/start` | `workflowInstanceStart` | `workflow:instance:add` |
 | `POST /admin/workflow/instance/start-application` | `workflowInstanceStartApplication` | `workflow:instance:add` |
+| `POST /admin/workflow/instance/submission-history` | `workflowInstanceSubmissionHistory` | `workflow:instance:info` |
 | `POST /admin/workflow/instance/urge` | `workflowInstanceUrge` | `workflow:instance:urge` |
 | `POST /admin/workflow/instance/withdraw` | `workflowInstanceWithdraw` | `workflow:instance:withdraw` |
 | `POST /admin/workflow/record/info` | `workflowRecordInfo` | `workflow:record:info` |

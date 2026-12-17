@@ -65,3 +65,71 @@ export class SupplierService extends DocumentReviewService<SupplierEntity> {
 `fields` 决定条件和历史快照能读取哪些值。后端复查详情权限和组织范围，用版本与行锁保护送审及回写。前端复用 `ReviewCrudPage.vue`，由生成的接口客户端提交编号、版本和流程编号。参阅[审批规则](./workflow)和[接口清单](./api#starter)。
 
 在独立测试库运行 `pnpm test:e2e -- test/codegen.e2e-spec.ts test/stage6-smoke.e2e-spec.ts`。测试库会清理数据。检查其他租户读不到记录、并发只生成一份申请、审批快照没有电话、回写后不能再删除。
+
+## 5. 给设备领用单加审批
+
+进入新项目的 server 目录，先用随附的设备领用规格查看文件清单。
+
+```bash
+npm run build
+node dist/scripts/jim.js plan .agents/skills/jim-approval/references/access.json --approval
+```
+
+找到 `review.generated: true`。命令里的 --approval 表示要看审批方案，真正开启生成的是规格中的以下选项。
+
+```json
+{
+  "scopeEnabled": true,
+  "deleteMode": "soft",
+  "exportEnabled": false,
+  "reviewFields": [
+    "device",
+    "reason"
+  ]
+}
+```
+
+单表需要启用组织隔离和软删除，并有一个非空的 enabled 布尔字段。reviewFields 只选 1 到 20 个不重复、非空、可公开的标量字段。这里仅向审批人展示设备名称和领用事由。不要添加受字段权限保护的列。审批状态和实例编号由服务端维护。
+
+1. 按[开发 MCP 指南](./codegen)预览和写入。逐项核对实体、控制器、审批服务、模块、迁移、菜单、页面和 review.document.json，遇到同名冲突先停止。
+2. 注册 AccessModule、迁移和 asset/access 前端页面。导出 OpenAPI，重新生成客户端和 CRUD 描述。核对后再对获准的库执行迁移、补齐菜单和授权。
+3. 在流程管理中选择业务单据「设备领用」，配置审批人并发布。申请人需要单据详情、送审、流程发起权限。审批人需要单据及对应字段的读取权限。用[交付检查](./codegen#module-audit)定位缺项。
+
+### 驳回后怎样查原稿
+
+用两级审批的设备领用单试一次。先填写「外出培训使用」，请复核人驳回并要求补充地点和归还日期。申请人在原单补齐资料，重新提交，审批通过后再回到列表。
+
+1. 在「设备领用」找到同一台设备，点「审批进度 → 历次送审」。
+2. 对比最近两次送审。新记录应显示补充后的地点和日期，旧记录仍显示「外出培训使用」。展开旧记录，点「完整记录」核对驳回意见。重提会产生新流程实例，每次送审单独留档。
+3. 检查「申请人」和「所属组织」显示名称。若无可见名称，界面显示占位符。切换英文后检查菜单、面包屑和「创建时间」，业务内容保留原文。
+
+这里只列出当前用户有权查看的送审。若同事看到的次数更少，先检查他是否参与相应实例，以及是否仍可查看这张单据。接入自定义模块见[双语标题与历史查询](./codegen#submission-history)。
+
+## 6. 核对带明细的采购单
+
+下面是独立采购测试项目。进入「业务模块 → 采购单」，在 PO-7359498 这一行点「审批进度」。核对两行明细，5 × 28.50 加上 12 × 3.25 应为 181.50 元。
+
+![隔离项目中的采购列表和审批进度入口](/images/guides/procurement-zh.png)
+
+同目录的 procurement.json 提供主子表 CRUD 骨架。服务端还需要核对供应商范围，用分计算小计和总额，保存送审版本与当时的明细。下面从 `@/components/Crud/BusinessDocument.vue` 引入单据组件，snapshot 和 rows 只传这次送审且当前用户有权查看的数据。
+
+```vue
+<BusinessDocument
+  title="PO"
+  :record="snapshot"
+  number-field="orderNo"
+  currency="CNY"
+  :amount="{ field: 'totalAmount', label: 'CNY', kind: 'money' }"
+  :fields="[{ field: 'supplierName', label: 'Supplier' }]"
+  line-title="Items"
+  :lines="rows"
+  :columns="[
+    {field:'product', label:'Product'},
+    {field:'quantity', label:'Qty', kind:'number', sum:true},
+    {field:'unitPrice', label:'Price', kind:'money'},
+    {field:'amount', label:'Subtotal', kind:'money', sum:true}
+  ]"
+/>
+```
+
+页首显示送审金额，表尾只合计标有 sum 的列。隐藏、脱敏或缺值时不推算该列合计。把窗口缩到 390 像素，逐项检查商品和小计。退回改量重提后，核对旧单金额不变。ReviewTrail 显示节点进度，有权限时展示最近四条记录。

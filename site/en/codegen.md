@@ -68,3 +68,75 @@ For querying business records, use [server MCP](./mcp).
 
 
 [Set up a project and try supplier onboarding](./starter). The bundled example contains custom approval code. Do not overwrite it with the generic template.
+
+## Check module delivery {#module-audit}
+
+Run from server after building. Pass the path to your spec, a JSON array of package permission codes and optionally a sanitized inventory from the same tenant.
+
+```bash
+node dist/scripts/jim.js audit .agents/skills/jim-approval/references/access.json --approval --grants grants.json --evidence evidence.json
+```
+
+```json
+{
+  "migrations": ["CreateAssetAccess1831346279810"],
+  "components": ["asset/access"],
+  "permissions": ["asset:access:page","asset:access:info","asset:access:submit","workflow:instance:add"],
+  "publishedSources": ["asset/access"]
+}
+```
+
+Replace the migration class with the one actually applied. Use permissions for the tested submitter and publishedSources for active workflow bindings. Never include credentials. MCP audit_module accepts spec, approval, grants and evidence as values. Check missingMenu and missingGrants first. Without grants, package is null and the CLI exits nonzero. Without evidence, runtime is null and ready covers static checks only. This tool does not query tenants, run migrations or grant access. Verify real sign-in, scope, submission and write-back separately.
+
+For a legacy module, check migrations[].metadataProvider. If a registered migration explicitly creates typeorm_metadata first, it can satisfy the dependency for subsequent lines of the same module. Keep applied migration identifiers unchanged. Test a clean install and a second run on a disposable database.
+
+## Localized labels and history queries {#submission-history}
+
+For `asset/access`, merge the following keys into `admin/locales/zh-CN.yaml` and `admin/locales/en.yaml`. Match the Chinese title to the seeded menu name. Administrator overrides are preserved.
+
+```yaml
+# zh-CN.yaml
+documents:
+  asset:
+    access:
+      title: 设备领用
+      device: 设备名称
+      reason: 领用事由
+      enabled: 启用
+```
+
+```yaml
+# en.yaml
+documents:
+  asset:
+    access:
+      title: Equipment requests
+      device: Equipment name
+      reason: Reason for request
+      enabled: Enabled
+```
+
+For approval modules, CLI `plan` and `audit` and local MCP tools `inspect_module` and `audit_module` return a `document` section. Use `localeKeys` for module labels and `sharedLabels` for common fields such as `businessDoc.fields.createdAt`. For applicant and organization fields in `displayFields`, use authorized names from `_display`. Never substitute IDs for hidden, masked or missing names. The `submissionHistory` value names the client method. A successful `ready` check does not verify translations or layout. Switch languages on desktop and at 390px.
+
+Reuse the approval drawer for history. For a custom view, start with the workflow instance `id` the viewer can access. Do not pass a business record ID. The viewer needs `workflow:instance:info` and current document read access. Each page contains up to 20 summaries. Keep the original `id` and pass `next` as `before` for the next page. Load a snapshot only when a row is expanded, using that row’s instance ID.
+
+```ts
+import { api } from "@/api/client"
+
+async function submissions(id: string, before?: string) {
+  const { data } = await api.workflowInstanceSubmissionHistory({
+    body: { id, before }
+  })
+  return {
+    rows: data.list,
+    next: data.more ? data.list.at(-1)?.id : undefined
+  }
+}
+
+async function openSubmission(id: string) {
+  const { data } = await api.workflowInstanceDocument({ body: { id } })
+  return data.businessSnapshot
+}
+```
+
+The server filters by tenant, business source, record and participation. Each detail request checks access again. If a snapshot is unavailable or access is denied, show an unavailable state. Never substitute the current business record for an earlier submission.
