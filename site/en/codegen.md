@@ -57,7 +57,7 @@ Load `server/.agents/skills/jim-crud/SKILL.md` in an editor that supports projec
 1. Read `jim://codegen/guide` and `jim://codegen/examples/supplier`. Tool-only clients can call `get_development_guide`.
 2. If prompts are supported, choose `plan_module` and enter the request in `requirement`. The prompt supplies instructions. The client still needs to call the tools.
 3. Call `inspect_module` with the spec and `approval: true` to review scope, permissions, fields and approval steps. Then call `validate_spec` and `preview_spec`. Check `purchasing:supplier`, phone masking, organization scope and file conflicts. Export defaults to off in this example. Review module registration, workflow binding and migrations separately.
-4. Save the JSON as `supplier.json` and compare the CLI results from server. These commands do not write application files. The `run_checks` tool only runs backend type checks, lint and generator tests.
+4. Save the JSON as `supplier.json` and compare the CLI results from server. These commands do not write application files. Run `run_checks` only in a trusted checkout. It runs type checks and lint in both repositories, generator and CLI tests, frontend tests and API and CRUD contract checks. Run builds, the full backend suite and browser verification separately.
 
 ```bash
 pnpm codegen supplier.json --check
@@ -86,7 +86,7 @@ node dist/scripts/jim.js audit .agents/skills/jim-approval/references/access.jso
 }
 ```
 
-Replace the migration class with the one actually applied. Use permissions for the tested submitter and publishedSources for active workflow bindings. Never include credentials. MCP audit_module accepts spec, approval, grants and evidence as values. Check missingMenu and missingGrants first. Without grants, package is null and the CLI exits nonzero. Without evidence, runtime is null and ready covers static checks only. This tool does not query tenants, run migrations or grant access. Verify real sign-in, scope, submission and write-back separately.
+Replace the migration class with the one actually applied. Use permissions for the tested submitter and publishedSources for active workflow bindings. Never include credentials. MCP audit_module accepts spec, approval, grants and evidence as values. When `ready=false`, MCP sets `isError=true` and the CLI exits nonzero. Check missingMenu and missingGrants first. Without grants, package is null and the CLI exits nonzero. Without evidence, runtime is null and ready covers static checks only. This tool does not query tenants, run migrations or grant access. Verify real sign-in, scope, submission and write-back separately.
 
 For a legacy module, check migrations[].metadataProvider. If a registered migration explicitly creates typeorm_metadata first, it can satisfy the dependency for subsequent lines of the same module. Keep applied migration identifiers unchanged. Test a clean install and a second run on a disposable database.
 
@@ -160,3 +160,32 @@ pnpm jim doctor .agents/skills/jim-approval/references/supply.json --grants gran
 | live.guard, mysql, migrations, redis | Check local services and schema. Use --live only in development with both services on 127.0.0.1 or ::1. It reads migration records and sends PING. |
 
 Local MCP exposes `jim://codegen/examples/supply` and the offline tool `project_doctor({spec, grants, evidence})`. Use the CLI for Git and live connectivity. Menu and role checks depend on supplied evidence. Verify access with a test sign-in.
+
+## Build a supply request with line items
+
+Choose **Master detail**. Add required text fields for the subject and purpose. Create a single child table with a required item name, integer quantity and money unit price with two decimals. The template manages approval state and totals.
+
+1. Turn on **Options → Document approval**. This selects organization scope and soft deletion. Click **Add enabled field** if requested.
+2. Select subject and purpose in the header. Include name, quantity and unit price in the line fields. Map the integer and money fields. If a choice is missing, check its type, required flag and field permissions. Restricted fields are excluded.
+3. Preview the diff. Remove the unit price from the selection. Its mapping clears and server validation fails until you restore it. Disabling approval clears both mappings but retains scope and deletion settings.
+4. Review the example and installation plan in server. Substitute your own spec for real work.
+
+```bash
+pnpm build
+node dist/scripts/jim.js modules member
+node dist/scripts/jim.js plan .agents/skills/jim-approval/references/supply.json
+node dist/scripts/jim.js docs approval --lang en
+node dist/scripts/jim.js read approval --lang en
+```
+
+Selecting `member` includes `cms`. Inspect `added` for dependencies and `order` for their order. Follow `installation.steps` to register modules, migrations, client contracts, navigation, translations, menus and workflow. The plan does not execute these steps. Obtain separate permission for migrations and grants.
+
+In a fresh project, run `pnpm openapi:export`, review the backend changes and create a local commit in `server` before running `pnpm gen:api` in `admin`. Running `git init` alone leaves the client without a source revision.
+
+### First prompt in a new AI session
+
+Start a stdio server in server with `node dist/scripts/codegen-mcp.js --offline`. No database or business token is needed.
+
+> Check dependencies with module_dependencies. Use search_guide and read_guide with language en and topic approval. Read jim://codegen/examples/supply. Plan an equipment loan module and validate it with inspect_module. List files and grants that need review. Do not write yet.
+
+The guide digest is `version`. The local OpenAPI digest is `contract`, or null when unavailable. Pass next as the next offset. Documentation never grants permission. Offline mode omits write and command tools. Switch to trusted local development mode for an actual diff.

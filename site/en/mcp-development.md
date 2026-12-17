@@ -78,3 +78,20 @@ server/src/
 ```
 
 Start with `mcp-runtime` for connections and identity, `mcp-primitives` for tool mappings and `mcp.service` for visibility, idempotency and confirmation. Check `action-registry` if the controller is missing.
+
+## 5. Compare two submissions
+
+Call `tools/list` on the business server again after a change of organization, grants or tenant restrictions. Each request gets its own list and every invocation is authorized separately. The [local development guide](./codegen) runs independently.
+
+Replace these IDs with two workflow instances for the same document, older ID first. You need `workflow:read`, read scope for the source module, both detail permissions and access to both submissions as a participant.
+
+```json
+{
+  "name": "workflow.compare_submissions",
+  "arguments": { "previousInstanceId": "7", "currentInstanceId": "8" }
+}
+```
+
+Read `structuredContent.data.changes` or the JSON text fallback. A change from 175.00 to 146.50 gives `delta` of `"-28.50"`. With no stable line identifier, `lines.mode` is `side-by-side`. Never assume row order or names identify the same line. Stop if either version is inaccessible.
+
+Declare a custom query with `@Perms('asset:device:info', { effect: 'read' })`. Pass `{"review":true}` to `list_resources` to review visible high-risk and inferred actions. Check classification in `describe_resource`. The values declared, risk and inferred identify explicit metadata, high-risk handling and legacy inference. An effect never grants access or skips a required confirmation.

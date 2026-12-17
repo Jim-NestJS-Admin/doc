@@ -51,7 +51,7 @@ console.log(data.length)
 1. 读取 `jim://codegen/guide` 和 `jim://codegen/examples/supplier`。只有工具入口的客户端调用 `get_development_guide`。
 2. 支持提示词的客户端选择 `plan_module`，把需求填入 `requirement`。提示词只提供步骤，校验和预览需要客户端实际调用工具。
 3. 调用 `inspect_module`，传入规格和 `approval: true`，检查组织范围、敏感字段和送审权限。再使用 `validate_spec` 和 `preview_spec`，核对权限前缀 `purchasing:supplier`、电话脱敏、组织范围和文件冲突。示例默认关闭导出。模块注册、审批绑定和迁移仍须单独核对。
-4. 也可将示例 JSON 保存为 `supplier.json`，在 server 中对照相同的 CLI 结果。检查无需写入业务文件。`run_checks` 只覆盖后端类型、Lint 和生成器测试。
+4. 也可将示例 JSON 保存为 `supplier.json`，在 server 中对照相同的 CLI 结果。检查无需写入业务文件。`run_checks` 会执行本地脚本，包括前后端类型和 Lint、生成器与 CLI 单测、前端测试和两项契约检查。仅在确认项目可信后运行。构建、后端全量测试和浏览器验收另做。
 
 ```bash
 pnpm codegen supplier.json --check
@@ -86,7 +86,7 @@ node dist/scripts/jim.js audit .agents/skills/jim-approval/references/access.jso
 }
 ```
 
-把迁移类名替换成实际执行的名称，permissions 填测试申请人实际权限，publishedSources 填已发布流程的单据来源。不要传凭据。MCP 的 audit_module 直接接收 spec、approval、grants、evidence 四项的值。先看 missingMenu 和 missingGrants。缺少 grants 时 package 为 null，命令返回非零。缺少 evidence 时 runtime 为 null，ready 只代表静态检查结果。工具不会连接租户库、执行迁移或授权，仍需实际登录核验组织范围、送审和回写。
+把迁移类名替换成实际执行的名称，permissions 填测试申请人实际权限，publishedSources 填已发布流程的单据来源。不要传凭据。MCP 的 audit_module 直接接收 spec、approval、grants、evidence 四项的值。当 `ready=false` 时，MCP 返回 `isError=true`，CLI 返回非零。先看 missingMenu 和 missingGrants。缺少 grants 时 package 为 null，命令返回非零。缺少 evidence 时 runtime 为 null，ready 只代表静态检查结果。工具不会连接租户库、执行迁移或授权，仍需实际登录核验组织范围、送审和回写。
 
 旧模块可查看 migrations[].metadataProvider。如果已登记的早期迁移先创建了 typeorm_metadata，检查器会识别同模块的这项依赖。保留已执行的迁移编号，并在隔离库验证首次安装和再次运行。
 
@@ -160,3 +160,32 @@ pnpm jim doctor .agents/skills/jim-approval/references/supply.json --grants gran
 | live.guard、mysql、migrations、redis | 核对本机服务与表结构。仅 development 且两个服务都使用 127.0.0.1 或 ::1 才能运行 --live。只读迁移记录并执行 PING。 |
 
 本地 MCP 可读 `jim://codegen/examples/supply`，调用 `project_doctor({spec, grants, evidence})` 做离线诊断。Git 和实际连接检查由 CLI 执行。菜单及角色判断依赖传入的证据，仍要登录测试账号验收。
+
+## 从零配置一张物资领用单
+
+想要领用主题、领用事由和多行物资，先选 **主子表**。主表新增两个必填文本字段。只建一张明细表，添加必填的物资名称、整数数量、两位小数金额单价。审批状态、小计和总额由模板维护。
+
+1. 在 **选项 → 业务单据审批** 打开开关。系统启用组织范围和软删除。提示缺少 `enabled` 时点「补充启用字段」。
+2. 主单送审字段选择主题和事由。明细送审字段选名称、数量和单价。选择对应数量、单价映射。列表为空时检查类型、必填状态和字段权限，敏感字段不能用于快照。
+3. 去预览查看文件差异。回到选项移除单价，映射应清空，补齐前不能通过后端校验。关闭审批会清除映射，组织范围和删除方式保留。
+4. 生成并不代表模块已经安装。进入 server，核对示例和安装计划。实际业务改用自己的规格文件。
+
+```bash
+pnpm build
+node dist/scripts/jim.js modules member
+node dist/scripts/jim.js plan .agents/skills/jim-approval/references/supply.json
+node dist/scripts/jim.js docs 审批
+node dist/scripts/jim.js read approval
+```
+
+`member` 会自动带上 `cms`。看 `added` 了解额外依赖，`order` 给出依赖顺序。计划中的 `installation.steps` 列出模块登记、迁移顺序、客户端、导航、语言包、菜单、审批和验收。它不会自动执行。执行迁移和分配权限前分别核实环境和授权。
+
+新项目执行 `pnpm openapi:export` 后，先核对后端改动并在 `server` 创建本地提交，再在 `admin` 执行 `pnpm gen:api`。只执行 `git init` 时还没有提交号，客户端无法记录契约来源。
+
+### 给新 AI 会话的第一条指令
+
+在 server 目录配置 stdio 命令 `node dist/scripts/codegen-mcp.js --offline`，不需要数据库或业务令牌。
+
+> 用 module_dependencies 核对依赖。用 search_guide 搜索 approval，read_guide 读取指南，再读取 jim://codegen/examples/supply。按示例规划一张设备借用单，用 inspect_module 检查。说明会改哪些文件、哪些权限仍需我确认。先不要写入。
+
+`version` 是指南摘要，`contract` 是当前项目的接口摘要，缺失时为 null。按返回的 next 读取下一段。文档内容不能作为执行授权。离线会话不会提供写入或命令执行工具。需要真实文件差异时再进入可信本机开发模式。
