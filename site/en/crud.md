@@ -37,6 +37,29 @@ Standard and virtual tables share the same width calculation. Without an explici
 
 Batch deletion checks selected child rows in tree tables. Deselect any rows locked by business rules. If the list refreshes, the organization changes or you lose delete permission while the dialog is open, the old confirmation will not submit. Check the current rows before trying again.
 
+## Edit a dictionary item's sort order
+
+Open **System settings → Dictionaries**, choose a business dictionary on the left and find the item on the right. Click the number or pencil in its sort column. Enter a whole number from 0 to 1,000,000. Press Enter or click **Save**. Changing 0 to 10, for example, reloads the list with the current filters and sort order. Press Esc or click **Cancel** to discard the edit.
+
+[![Edit sort order in the component test page](/images/guides/crud-rank-en.png)](/images/guides/crud-rank-en.png)
+
+**No pencil?** Check update permission, write access to the field and the row's read-only state. After a version conflict, refresh and check the latest value before deciding whether to try again.
+
+### Enable it on another list
+
+Set `rank-field` only on lists that accept partial updates and use this range. It is off by default. Standard and virtual tables use the same control. Trees and parent-child tables keep the full editor.
+
+```vue
+<CrudPage
+  :port="port"
+  :permissions="definition.permissions"
+  page-key="system/dict-item"
+  rank-field="rank"
+/>
+```
+
+See `admin/src/views/system/SystemPage.vue`. The existing update request includes the record ID, version and idempotency key. Its data object contains only `{ rank: 10 }`. The dictionary type is set at creation.
+
 ## Verify
 
 Create records with the same code in two isolated test tenants and verify separate results. Check the add button, visible fields and direct write requests with a read-only account.
