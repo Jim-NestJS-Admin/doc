@@ -140,3 +140,23 @@ async function openSubmission(id: string) {
 ```
 
 The server filters by tenant, business source, record and participation. Each detail request checks access again. If a snapshot is unavailable or access is denied, show an unavailable state. Never substitute the current business record for an earlier submission.
+
+## Project diagnostics {#project-doctor}
+
+Run in server. Prepare the two sanitized lists from [module delivery](#module-audit). Use `supply/request` for both component and published source. Never send .env, connection strings, tokens or document contents to MCP.
+
+```sh
+pnpm jim doctor
+pnpm jim doctor .agents/skills/jim-approval/references/supply.json --grants grants.json --evidence evidence.json
+pnpm jim doctor .agents/skills/jim-approval/references/supply.json --grants grants.json --evidence evidence.json --live
+```
+
+| Failed check | Next step |
+| --- | --- |
+| git.clean, dependencies or server.env | Inspect git diff, installed packages and required .env settings. The report omits environment values. |
+| api.contract | Compare server OpenAPI, the admin source snapshot and the generated digest. Run openapi:export, gen:api and gen:api:check. |
+| module.static | Check module and migration registration, menu codes and package grants. Read audit.missingGrants. |
+| module.runtime | Check applied migration names, visible components, applicant permissions and published sources. A spec requires evidence to pass. |
+| live.guard, mysql, migrations, redis | Check local services and schema. Use --live only in development with both services on 127.0.0.1 or ::1. It reads migration records and sends PING. |
+
+Local MCP exposes `jim://codegen/examples/supply` and the offline tool `project_doctor({spec, grants, evidence})`. Use the CLI for Git and live connectivity. Menu and role checks depend on supplied evidence. Verify access with a test sign-in.

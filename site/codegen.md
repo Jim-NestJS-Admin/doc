@@ -140,3 +140,23 @@ async function openSubmission(id: string) {
 ```
 
 服务端按租户、业务来源、同一单据和参与范围筛选。详情会重新检查权限。无权或快照不可用时提示无法查看，不要用最新业务行覆盖旧稿。
+
+## 项目诊断 {#project-doctor}
+
+从 server 目录运行。先按[模块交付检查](#module-audit)准备两份脱敏清单。物资领用的组件和流程来源都是 `supply/request`。不要向 MCP 传入 .env、连接串、令牌或业务单据。
+
+```sh
+pnpm jim doctor
+pnpm jim doctor .agents/skills/jim-approval/references/supply.json --grants grants.json --evidence evidence.json
+pnpm jim doctor .agents/skills/jim-approval/references/supply.json --grants grants.json --evidence evidence.json --live
+```
+
+| 失败项 | 下一步 |
+| --- | --- |
+| git.clean、依赖或 server.env | 查看 git diff，核对依赖安装和 .env 必填项。诊断不会输出配置值。 |
+| api.contract | 核对后端 OpenAPI、前端源快照与生成摘要。重新执行 openapi:export 和 gen:api，再执行 gen:api:check。 |
+| module.static | 核对模块与迁移注册、菜单权限码和套餐。看 audit.missingGrants。 |
+| module.runtime | 核对 evidence 中的迁移类名、实际组件、申请人权限和已发布来源。传入规格但缺少证据时检查失败。 |
+| live.guard、mysql、migrations、redis | 核对本机服务与表结构。仅 development 且两个服务都使用 127.0.0.1 或 ::1 才能运行 --live。只读迁移记录并执行 PING。 |
+
+本地 MCP 可读 `jim://codegen/examples/supply`，调用 `project_doctor({spec, grants, evidence})` 做离线诊断。Git 和实际连接检查由 CLI 执行。菜单及角色判断依赖传入的证据，仍要登录测试账号验收。

@@ -13,7 +13,7 @@ pnpm jim doctor
 pnpm jim plan supplier --approval
 ```
 
-The doctor command checks Node, both revisions and tracked changes. It does not test database connectivity. Look for `dataScope: true`, `contactPhone` in `privateFields` and a separate `review.submitPermission`. Replace supplier with your own [ModuleSpec file](./codegen) to plan another module.
+By default, `doctor` checks Node, key dependencies, Git, environment settings and API contracts offline. See [Project diagnostics](./codegen#project-doctor) for local database checks. Look for `dataScope: true`, `contactPhone` in `privateFields` and a separate `review.submitPermission`. Replace supplier with your own [ModuleSpec file](./codegen) to plan another module.
 
 ## 2. Select modules
 
@@ -133,3 +133,39 @@ Start with procurement.json beside access.json. The master/detail template creat
 ```
 
 The header shows the submitted total. The footer adds only columns marked sum. A masked or missing value suppresses the corresponding total. At 390 px check each line and subtotal, then compare old and new submissions after a return. ReviewTrail shows the steps and up to four recent records when permitted.
+
+## 7. Generate a supply request with line items {#supply-request}
+
+Applicants enter an item, a quantity and a price. Reviewers see the lines as submitted and can compare revisions after a return.
+
+Run these commands in server. Check that `document.lines.resource` is `line` and `review.generated` is true. The JSON below is an excerpt from options in the sample.
+
+```sh
+pnpm build
+pnpm jim plan .agents/skills/jim-approval/references/supply.json
+```
+
+```json
+{
+  "reviewFields": ["subject", "purpose"],
+  "reviewLines": {
+    "fields": ["item", "quantity", "unitPrice"],
+    "quantity": "quantity",
+    "unitPrice": "unitPrice"
+  }
+}
+```
+
+1. Open `.agents/skills/jim-approval/references/supply.json`. Use masterDetail, organization scope, soft deletion and a required boolean enabled field. Use one child table with 3–20 unique, required public fields without field permissions. Choose a positive integer quantity and a nonnegative money field with scale 2.
+2. [Preview with MCP](./codegen), review conflicts and obtain write approval. Expect ten files including two migrations and review.document.json. Register RequestModule, both migrations and the navigation component. Export OpenAPI and regenerate the admin client. In each locale, add title, subject, purpose and the lines keys title, item, quantity and unitPrice under `documents.supply.request`.
+3. Run migrations and sync menus only in an authorized test environment. Grant the applicant create, edit, detail, submit and workflow start permissions. Give both reviewers access to details and review actions within the same organization. In workflow management, create a business document workflow for Supply requests. Add a department reviewer and an asset reviewer in sequence, then publish. Run [project diagnostics](./codegen#project-doctor).
+4. In Business modules → Supply requests, create an office supplies request with the lines below. The editor estimates the total. The server saves the header and rows in one transaction and calculates in cents. Omit `reviewTotal` and `lineAmount` from client writes.
+
+| Item | Quantity | Unit price (CNY) | Subtotal (CNY) |
+| --- | ---: | ---: | ---: |
+| A4 paper | 5 | 28.50 | 142.50 |
+| Black pens | 10 | 3.25 | 32.50 |
+
+5. Submit for 175.00. Have the first reviewer return it. Change 5 to 4 on the original request and submit again. After both reviewers approve, the list should show Approved and 146.50. Track review → Submissions should still show 175.00 on the returned revision.
+
+The template accepts 1–200 rows and a line snapshot of up to 256 KiB. Implement custom pricing for discounts, taxes, exchange rates or multiple child tables. See [review safeguards and recovery](./workflow#review-guards).

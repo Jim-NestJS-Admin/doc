@@ -403,3 +403,11 @@ console.table(data.list.map(({ name, revision, status }) => ({ name, revision, s
 ```
 
 [Requests and permissions](./api#workflow)
+
+## Review safeguards and recovery {#review-guards}
+
+The [supply template](./starter#supply-request) prohibits self-approval by default. On other workflows, select Prevent self-approval in the approval node's validation hooks and publish a new revision. Choose another authorized reviewer. Assignment or transfer to the applicant is blocked.
+
+- After a permission change, check account status, task and document access, organization scope and field visibility. Once access is restored, reload the task and verify its version.
+- After a connection interruption, retry the same payload with the same idempotency key. Only one competing decision can succeed. On HTTP 409, refresh progress and check who acted.
+- A validation or write-back failure rolls back the transaction. Check the bound instance, document version and submitted items. To change the request, return it, edit it and submit again. Avoid manual status changes.
