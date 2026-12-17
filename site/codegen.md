@@ -87,3 +87,5 @@ node dist/scripts/jim.js audit .agents/skills/jim-approval/references/access.jso
 ```
 
 把迁移类名替换成实际执行的名称，permissions 填测试申请人实际权限，publishedSources 填已发布流程的单据来源。不要传凭据。MCP 的 audit_module 直接接收 spec、approval、grants、evidence 四项的值。先看 missingMenu 和 missingGrants。缺少 grants 时 package 为 null，命令返回非零。缺少 evidence 时 runtime 为 null，ready 只代表静态检查结果。工具不会连接租户库、执行迁移或授权，仍需实际登录核验组织范围、送审和回写。
+
+旧模块可查看 migrations[].metadataProvider。如果已登记的早期迁移先创建了 typeorm_metadata，检查器会识别同模块的这项依赖。保留已执行的迁移编号，并在隔离库验证首次安装和再次运行。

@@ -87,3 +87,5 @@ node dist/scripts/jim.js audit .agents/skills/jim-approval/references/access.jso
 ```
 
 Replace the migration class with the one actually applied. Use permissions for the tested submitter and publishedSources for active workflow bindings. Never include credentials. MCP audit_module accepts spec, approval, grants and evidence as values. Check missingMenu and missingGrants first. Without grants, package is null and the CLI exits nonzero. Without evidence, runtime is null and ready covers static checks only. This tool does not query tenants, run migrations or grant access. Verify real sign-in, scope, submission and write-back separately.
+
+For a legacy module, check migrations[].metadataProvider. If a registered migration explicitly creates typeorm_metadata first, it can satisfy the dependency for subsequent lines of the same module. Keep applied migration identifiers unchanged. Test a clean install and a second run on a disposable database.
