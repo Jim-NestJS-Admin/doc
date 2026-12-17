@@ -85,6 +85,24 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/order/test/submit` | `orderTestSubmit` | `order:test:submit` |
 | `POST /admin/order/test/update` | `orderTestUpdate` | `order:test:update` |
 
+## Project setup and supplier onboarding {#starter}
+
+[Read the guide](./starter) · 11 operations
+
+| Request | Operation ID | Permission |
+| --- | --- | --- |
+| `POST /admin/purchasing/supplier/add` | `purchasingSupplierAdd` | `purchasing:supplier:add` |
+| `POST /admin/purchasing/supplier/delete` | `purchasingSupplierDelete` | `purchasing:supplier:delete` |
+| `POST /admin/purchasing/supplier/info` | `purchasingSupplierInfo` | `purchasing:supplier:info` |
+| `POST /admin/purchasing/supplier/page` | `purchasingSupplierPage` | `purchasing:supplier:page` |
+| `POST /admin/purchasing/supplier/purge` | `purchasingSupplierPurge` | `purchasing:supplier:purge` |
+| `POST /admin/purchasing/supplier/recycle/page` | `purchasingSupplierRecyclePage` | `purchasing:supplier:recycle` |
+| `POST /admin/purchasing/supplier/restore` | `purchasingSupplierRestore` | `purchasing:supplier:restore` |
+| `POST /admin/purchasing/supplier/review-plan` | `purchasingSupplierReviewPlan` | `purchasing:supplier:submit` |
+| `GET /admin/purchasing/supplier/schema` | `purchasingSupplierSchema` | `purchasing:supplier:page` |
+| `POST /admin/purchasing/supplier/submit` | `purchasingSupplierSubmit` | `purchasing:supplier:submit` |
+| `POST /admin/purchasing/supplier/update` | `purchasingSupplierUpdate` | `purchasing:supplier:update` |
+
 ## Code generation {#codegen}
 
 [Read the guide](./codegen) · 17 operations
@@ -294,12 +312,13 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Workflows and approvals {#workflow}
 
-[Read the guide](./workflow) · 35 operations
+[Read the guide](./workflow) · 40 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
 | `POST /admin/workflow/definition/add` | `workflowDefinitionAdd` | `workflow:definition:add` |
 | `POST /admin/workflow/definition/available` | `workflowDefinitionAvailable` | `workflow:instance:add` |
+| `POST /admin/workflow/definition/hooks` | `workflowDefinitionHooks` | `workflow:definition:info` |
 | `POST /admin/workflow/definition/info` | `workflowDefinitionInfo` | `workflow:definition:info` |
 | `POST /admin/workflow/definition/inspect` | `workflowDefinitionInspect` | `workflow:definition:info` |
 | `POST /admin/workflow/definition/page` | `workflowDefinitionPage` | `workflow:definition:page` |
@@ -328,9 +347,13 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/workflow/record/page` | `workflowRecordPage` | `workflow:record:page` |
 | `GET /admin/workflow/record/schema` | `workflowRecordSchema` | `workflow:record:page` |
 | `POST /admin/workflow/task/approve` | `workflowTaskApprove` | `workflow:task:approve` |
+| `POST /admin/workflow/task/delegation` | `workflowTaskDelegation` | `workflow:task:page` |
 | `POST /admin/workflow/task/info` | `workflowTaskInfo` | `workflow:task:info` |
 | `POST /admin/workflow/task/page` | `workflowTaskPage` | `workflow:task:page` |
+| `POST /admin/workflow/task/recall` | `workflowTaskRecall` | `workflow:task:recall` |
 | `POST /admin/workflow/task/reject` | `workflowTaskReject` | `workflow:task:reject` |
+| `POST /admin/workflow/task/rework` | `workflowTaskRework` | `workflow:task:rework` |
+| `POST /admin/workflow/task/save-delegation` | `workflowTaskSaveDelegation` | `workflow:task:transfer` |
 | `GET /admin/workflow/task/schema` | `workflowTaskSchema` | `workflow:task:page` |
 | `POST /admin/workflow/task/transfer` | `workflowTaskTransfer` | `workflow:task:transfer` |
 
@@ -548,3 +571,11 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/system/operation-log/info` | `systemOperationLogInfo` | `system:operation-log:info` |
 | `POST /admin/system/operation-log/page` | `systemOperationLogPage` | `system:operation-log:page` |
 | `GET /admin/system/operation-log/schema` | `systemOperationLogSchema` | `system:operation-log:page` |
+
+## Runtime and health checks {#runtime}
+
+[Read the guide](./runtime) · 1 operations
+
+| Request | Operation ID | Permission |
+| --- | --- | --- |
+| `GET /admin/platform/monitor/info` | `platformMonitorInfo` | `platform:monitor:info` |

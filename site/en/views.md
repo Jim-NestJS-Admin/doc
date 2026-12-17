@@ -4,6 +4,7 @@ Find the Vue component for a business page registered in `admin/src/platform/nav
 
 | Page | Vue file | Guide |
 | --- | --- | --- |
+| Suppliers | `purchasing/supplier/index.vue` | [Project setup and supplier onboarding](./starter) |
 | Sample orders | `order/test/index.vue` | [CRUD and sample orders](./crud) |
 | Code generator | `dev/codegen.vue` | [Code generation](./codegen) |
 | Module configuration | `system/page-config.vue` | [List and form layouts](./page-settings) |
@@ -47,6 +48,7 @@ Find the Vue component for a business page registered in `admin/src/platform/nav
 | Scheduled tasks | `task/plan.vue` | [Schedules and queues](./tasks) |
 | Execution history | `task/run.vue` | [Schedules and queues](./tasks) |
 | Queue monitor | `task/queue.vue` | [Schedules and queues](./tasks) |
+| Runtime monitor | `platform/monitor.vue` | [Runtime and health checks](./runtime) |
 | Real-time communication | `platform/realtime.vue` | [WebSocket updates](./realtime) |
 | Login logs | `system/login-log.vue` | [Logs and diagnostics](./audit) |
 | Operation logs | `system/operation-log.vue` | [Logs and diagnostics](./audit) |

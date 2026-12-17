@@ -22,6 +22,24 @@ A platform administrator can open Platform management → Real-time communicatio
 
 `GET /admin/platform/realtime/status` reports connections for this instance. Multiple tabs and multiple servers affect the count. If the service is running but the browser is disconnected, check ticket issuance and WebSocket upgrades at the reverse proxy.
 
+## Troubleshoot a two-node setup
+
+Suppose a browser connects to B but the HTTP test request reaches A. A can correctly report zero connections. A publishes the test signal to Redis. B checks the user, organization, connection and session before delivering the test ID to the selected tab. An `accepted: true` response means a subscriber exists. **Confirm delivery in the target tab.**
+
+1. Check that both nodes share the configuration database, Redis instance, Redis database number and key prefix for this environment. B can redeem a ticket issued by A. The ticket expires after 15 seconds and works once.
+2. The node saving a setting reloads immediately. Other nodes check every 15 seconds. Wait one cycle and check the runtime and subscription status on each node.
+3. If both nodes are running but the push is missing, refresh the target tab to reconnect with a new connection ID. After sign-out, the next delivery or heartbeat checks the session and closes invalid connections.
+
+### Reproduce locally
+
+Follow the [testing guide](./testing) to prepare a separate MySQL test database and a test Redis instance. Run this command from `server`.
+
+```bash
+pnpm test:e2e stage6-smoke -t "T64|实时通信"
+```
+
+Two Nest nodes run in one process with separate ports and Redis connections. The checks cover cross-node tickets, rejection of reused tickets, delivery to one tab, session revocation and subscriber counts after shutdown. The test triggers configuration reloads directly. Verify load balancing, proxy timeouts and actual polling intervals in the target environment.
+
 ## Developer example
 
 Read the current instance’s status and connection count without toggling the switch or sending a message.

@@ -136,6 +136,20 @@ For data collection, send this body to `POST /admin/form/submission/add`. Replac
 
 Check the values under Submissions. For an approval, bind the form in [Workflows](./workflow) and start an application. An existing CMS draft can go straight to document review.
 
+## Archive and restore an unused form
+
+Suppose you created a test visitor request. Nobody has submitted it and no workflow or CMS type uses it.
+
+1. Go to **Forms & workflows → Form definitions**. For a single version, choose **More → Archive form**, check the name and revision, then confirm.
+2. Archive older revisions from **More → Version history** first. This prevents an old version from silently becoming current. Referenced versions must stay available.
+3. Open **Form archive** in the toolbar and find the visitor request. Restore the latest revision first, then any older ones you need. You can now revise the form from the main list.
+
+Call `POST /admin/form/definition/set-archived` with the row's `id` and concurrency token `version`, which can differ from its revision number. To restore, read the new `version` from the archive, set `archived` to `false` and omit `retireCurrent`.
+
+```json
+{"id":"42","version":1,"archived":true,"retireCurrent":true}
+```
+
 ## Developer example
 
 Read saved definitions. The separate leave form below illustrates field validation.

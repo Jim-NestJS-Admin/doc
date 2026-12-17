@@ -16,7 +16,43 @@ Create an SSO application under Applications and authorization → OAuth applica
 
 1. Start authorization in a test client. Verify the application and scopes on the consent page. Complete the callback and check the identity returned to the client.
 2. Keep the admin session open and start sign-in from the client again to verify session reuse. For callback failures, compare the registered redirect URI exactly and check the authorization audit.
-3. Inspect the grant in Profile → My authorizations. Revoke the test grant and check that its previous access and refresh tokens no longer work.
+3. Inspect the grant in Profile → My authorizations. Revoke the test grant and verify that its old access token can no longer read the identity. An identity client requesting only `openid` receives no refresh token.
+
+### When to sign in again
+
+Suppose a portal has finished sign-in and the user also has an admin tab open. Check these cases with a test account.
+
+| What happens in the admin session | What the portal should do |
+| --- | --- |
+| Normal refresh of the admin credentials | The session and its version stay the same. The portal can continue checking identity. |
+| Switching organizations changes the session version | The old access token gets a 401 from `/oauth/userinfo`. End the local session and start sign-in again. Discard any identity check from the previous organization. |
+| An administrator ends this session | The next identity check fails even if the portal cookie has time left. |
+| The session ends between consent and code exchange | `/oauth/token` returns 400 with `invalid_grant`. Start sign-in again with a new authorization request instead of retrying the code. |
+
+Activity in the portal alone does not extend the admin idle timeout. Prompt the user to sign in again when the admin session expires.
+
+## End application sessions after admin sign-out
+
+Sign in to apps A and B through the same admin session. Use another browser session for app C. Sign out of the first admin session. The next `/oauth/userinfo` requests for A and B return 401. C can still read its identity. An organization switch that changes the session version, expiry or forced sign-out also requires a fresh login. Identity grants issued before this upgrade have no session binding and require sign-in again.
+
+Run this check on the application server before allowing a protected request. Pass a trusted HTTPS issuer, the user's server-side access token and the `sub` from the verified ID token. On false, destroy the local session, clear its cookie and require sign-in. On a timeout or service error, block the request and offer a retry.
+
+```ts
+async function checkSession(issuer: URL, accessToken: string, expectedSub: string) {
+  const response = await fetch(new URL('/oauth/userinfo', issuer), {
+    headers: { Authorization: 'Bearer ' + accessToken },
+    redirect: 'error',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(3000)
+  })
+  if (response.status === 401) return false
+  if (!response.ok) throw new Error('UserInfo unavailable')
+  const identity = await response.json()
+  return typeof expectedSub === 'string' && !!expectedSub && identity.sub === expectedSub
+}
+```
+
+The check does not extend the admin idle timeout. It applies only to identity-only SSO clients. A client that checks only at login can keep its own cookie alive. This version does not push logout notifications to applications.
 
 ## Access business data
 

@@ -31,6 +31,7 @@ import ModuleMap from './.vitepress/theme/ModuleMap.vue'
 - [业务页面与源码](./views)
 - [CRUD 与订单示例](./crud)
 - [代码生成](./codegen)
+- [初始化与供应商准入](./starter)
 - [同步接口](./contracts)
 
 ## 账号与组织

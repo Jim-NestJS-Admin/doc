@@ -16,7 +16,43 @@
 
 1. 从测试系统发起授权。检查确认页显示的应用与范围，完成回调，在测试系统核对当前身份。
 2. 保持后台会话，再从测试系统发起登录，检查是否可沿用已有身份。登录回调失败时逐字核对登记地址，在「授权审计」查对应事件。
-3. 在「个人中心 → 我的授权」查看并按需撤销测试授权。用该授权的旧访问令牌和刷新令牌检查失效结果。
+3. 在「个人中心 → 我的授权」查看并按需撤销测试授权。用原访问令牌再次读取身份，确认授权已失效。仅请求 `openid` 的身份应用不会收到刷新令牌。
+
+### 什么时候需要重新登录
+
+假设门户已经完成登录，后台还开着一个管理页面。用测试账号分别检查下面几种情况。
+
+| 后台发生的事 | 门户的处理 |
+| --- | --- |
+| 正常刷新后台登录凭据 | 同一个后台会话和版本仍有效，门户可继续读取身份。 |
+| 切换组织并更新了会话版本 | 旧访问令牌请求 `/oauth/userinfo` 得到 401。结束本地会话，重新发起登录，不能沿用原组织的身份校验结果。 |
+| 管理员让该会话下线 | 即使门户自己的 Cookie 还没过期，下次身份检查也会失败。 |
+| 用户同意授权后、门户用授权码换令牌前，该会话失效 | `/oauth/token` 返回 400 和 `invalid_grant`。不要重试同一个授权码，重新发起登录。 |
+
+仅在门户中操作不会延长后台的空闲时限。后台登录过期时，门户需要引导用户重新登录。
+
+## 后台退出后让接入应用结束会话
+
+用同一个后台会话登录应用 A、B；在另一个浏览器单独登录应用 C。退出第一个浏览器里的后台。A、B 下次请求 `/oauth/userinfo` 会得到 401，C 仍能读取身份。切换组织导致会话版本变更、会话超时或被管理员下线时，也要重新登录。旧版本签发的身份授权没有会话绑定，升级后需要重新登录。
+
+在应用服务端处理受保护请求前调用下面的检查。传入受信任的 HTTPS 签发方地址、该用户在服务端保存的访问令牌，以及验证过的 ID Token 中的 `sub`。返回 false 时销毁应用会话、清除应用 Cookie 并重新登录。探测超时或服务异常时暂停本次访问并提示稍后重试。
+
+```ts
+async function checkSession(issuer: URL, accessToken: string, expectedSub: string) {
+  const response = await fetch(new URL('/oauth/userinfo', issuer), {
+    headers: { Authorization: 'Bearer ' + accessToken },
+    redirect: 'error',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(3000)
+  })
+  if (response.status === 401) return false
+  if (!response.ok) throw new Error('UserInfo unavailable')
+  const identity = await response.json()
+  return typeof expectedSub === 'string' && !!expectedSub && identity.sub === expectedSub
+}
+```
+
+这项检查不会延长后台空闲时间。它只适用于仅身份 SSO 应用。接入应用若只在登录时检查一次，自己的 Cookie 仍能保持登录。此版本没有向各应用主动发送退出通知。
 
 ## 需要操作业务数据时
 

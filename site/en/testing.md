@@ -19,6 +19,33 @@ Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm format:check` and `pnpm bu
 Backend end-to-end tests create and clean test records. Set a dedicated `DB_TEST_NAME` and inspect the guards in `vitest.config.e2e.ts`. Keep both daily development and production databases out of test runs.
 :::
 
+## Verify workflow upgrades and runtime monitoring
+
+Run these commands from `server` after checking the dedicated MySQL test database and Redis test prefix. Run them in sequence because they share a database.
+
+```bash
+pnpm test:e2e stage6-smoke -t "T89|T95"
+pnpm test:e2e tenant-management -t "T98"
+```
+
+| Check | What a passing test confirms |
+| --- | --- |
+| Existing approvals | An undeleted timer supplies a deadline only for a pending, undeleted task in the same tenant. Attendance records, pending attendance events and delegation records prevent rollback of their respective migrations. |
+| Reminders and delegation | A late timer callback cannot send another reminder after completion. A new task stays with the original reviewer if the delegate is disabled, loses access to the original organization or the delegation has yet to start. |
+| Runtime monitoring | Platform accounts see the monitor under platform management. Business tenants have no menu or plan entry and receive HTTP 403 from the endpoint. |
+
+The first command rehearses migrations on uniquely named tables in the test database. Your development database stays unchanged. If the checks pass but the entry is missing, check that the platform menus were synchronized and sign in again with a platform account.
+
+## Check mobile and split tables
+
+Run this command from `admin`. Node must be able to load Playwright with Chromium installed. To use an installed copy of Edge, set `JNA_BROWSER_CHANNEL=msedge`. The test starts a local server on port 18857, renders real CRUD components with synthetic records and blocks access to backend endpoints.
+
+```sh
+node test/crud-layout.browser.mjs
+```
+
+Look for four `PASS` lines, covering standard and virtual tables in Chinese and English. The test checks a 390-pixel viewport, then widens the left pane in a 1040-pixel window until the table uses its compact layout. It also scrolls to the last row, cancels a deletion and simulates permission changes and list refreshes. Run the server tests separately to verify authorization and data isolation.
+
 ## Diagnose a failure
 
 - **401**. Check the session. For CMS delivery, verify the server-side key, site code and locale.

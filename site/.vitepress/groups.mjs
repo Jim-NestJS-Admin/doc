@@ -17,6 +17,7 @@ export const groups = [
     ['frontend', '布局、路由与多语言', 'Layout, routes and locales'],
     ['views', '业务页面与源码', 'Page source index'],
     ['crud', 'CRUD 与订单示例', 'CRUD and sample orders', 'admin/order'],
+    ['starter', '初始化与供应商准入', 'Project setup and supplier onboarding', 'admin/purchasing'],
     ['codegen', '代码生成', 'Code generation', 'admin/dev'],
     ['contracts', '同步接口', 'Sync the API']
   ]],
@@ -47,7 +48,7 @@ export const groups = [
     ['tasks', '定时任务与队列', 'Schedules and queues', 'admin/task'],
     ['realtime', 'WebSocket 实时通信', 'WebSocket updates', 'admin/realtime admin/platform/realtime'],
     ['audit', '日志与故障定位', 'Logs and diagnostics', 'admin/system/login-log admin/system/operation-log'],
-    ['runtime', '环境配置与健康检查', 'Runtime and health checks'],
+    ['runtime', '环境配置与健康检查', 'Runtime and health checks', 'admin/platform/monitor'],
     ['testing', '测试与排错', 'Testing and debugging'],
     ['api', '接口速查', 'API reference']
   ]]

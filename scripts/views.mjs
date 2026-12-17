@@ -4,6 +4,7 @@ import { groups } from '../site/.vitepress/groups.mjs'
 
 // 页面键来自管理端 navigationViews。固定路由不在这份动态菜单索引内。
 const pages = [
+  ['purchasing/supplier', '供应商', 'Suppliers'],
   ['order/test', '订单测试', 'Sample orders'],
   ['dev/codegen', '代码生成', 'Code generator'],
   ['system/page-config', '模块配置', 'Module configuration'],
@@ -47,12 +48,13 @@ const pages = [
   ['task/plan', '定时任务', 'Scheduled tasks'],
   ['task/run', '执行记录', 'Execution history'],
   ['task/queue', '队列监控', 'Queue monitor'],
+  ['platform/monitor', '运行监控', 'Runtime monitor'],
   ['platform/realtime', '实时通信', 'Real-time communication'],
   ['system/login-log', '登录日志', 'Login logs'],
   ['system/operation-log', '操作日志', 'Operation logs']
 ]
 const guides = groups.flatMap(group => group[2]).filter(page => page[3])
-const fileFor = key => key === 'order/test' ? key + '/index.vue' : key + '.vue'
+const fileFor = key => ['order/test','purchasing/supplier'].includes(key) ? key + '/index.vue' : key + '.vue'
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n')
 const sync = process.argv.includes('--sync')
 if (sync || process.argv.includes('--verify')) {

@@ -31,6 +31,7 @@ Choose a goal and follow one branch. Select any step to open its guide. [Jump to
 - [Page source index](./views)
 - [CRUD and sample orders](./crud)
 - [Code generation](./codegen)
+- [Project setup and supplier onboarding](./starter)
 - [Sync the API](./contracts)
 
 ## Identity and access

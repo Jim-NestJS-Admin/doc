@@ -50,4 +50,21 @@ Run `pnpm build` in `server`. Configure your editor's MCP client for stdio with 
 
 Call `list_field_types` to inspect field types, `validate_spec` to check the module specification and `preview_spec` to review proposed files. If you choose to write files, `write_spec` requires the preview fingerprint. It does not run migrations or commit code.
 
+## Preview a supplier module
+
+Load `server/.agents/skills/jim-crud/SKILL.md` in an editor that supports project skills. Ask “Use $jim-crud to plan a supplier module with masked phone numbers and organization scope. Preview only.”
+
+1. Read `jim://codegen/guide` and `jim://codegen/examples/supplier`. Tool-only clients can call `get_development_guide`.
+2. If prompts are supported, choose `plan_module` and enter the request in `requirement`. The prompt supplies instructions. The client still needs to call the tools.
+3. Call `inspect_module` with the spec and `approval: true` to review scope, permissions, fields and approval steps. Then call `validate_spec` and `preview_spec`. Check `purchasing:supplier`, phone masking, organization scope and file conflicts. Export defaults to off in this example. Review module registration, workflow binding and migrations separately.
+4. Save the JSON as `supplier.json` and compare the CLI results from server. These commands do not write application files. The `run_checks` tool only runs backend type checks, lint and generator tests.
+
+```bash
+pnpm codegen supplier.json --check
+pnpm codegen supplier.json --preview
+```
+
 For querying business records, use [server MCP](./mcp).
+
+
+[Set up a project and try supplier onboarding](./starter). The bundled example contains custom approval code. Do not overwrite it with the generic template.
