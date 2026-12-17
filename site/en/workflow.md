@@ -171,6 +171,46 @@ Eligibility is checked at start, assignment and transfer. Replace the sample IDs
 }
 ```
 
+## Recall your approval or restart parallel review
+
+**Approved a request too soon?** Open **Processed by me**, select the task you approved and check the deadline. Enter a reason and choose **Recall approval** within 10 minutes. Check the request ID and confirm. The next task closes. Open your new pending task, correct any editable fields and approve again. The applicant does not need to resubmit.
+
+[![Check the request number and the effect on the next task](/images/guides/workflow-recall-en.png)](/images/guides/workflow-recall-en.png)
+
+Only the reviewer who approved the task can recall it. The next step must still be untouched. The option disappears at the deadline, after a transfer or after the next decision. **Withdraw** ends a request and belongs to the applicant.
+
+**Need another team review?** Suppose a lead reviews a request, Finance and Legal review in parallel, then a director signs off. Open the pending task, explain what needs checking, choose **Restart parallel review** and verify the destination.
+
+| Your current step | What happens after confirmation |
+| --- | --- |
+| Finance or Legal | Open tasks in the group close. The lead reviews first, then both branches get fresh tasks. |
+| Director immediately after the join | Both branches restart directly. The director must wait for both new decisions. |
+
+[![Review the destination before restarting the parallel branches](/images/guides/workflow-rework-en.png)](/images/guides/workflow-rework-en.png)
+
+The history keeps the previous round, attachments and comments. Saved main form changes are retained. Unsaved edits are discarded. Previous decisions do not count toward the new review. Canceled tasks and timers cannot complete it.
+
+### Enable and verify
+
+1. Sync the approval workbench menu and grant **Recall approval** (`workflow:task:recall`) and **Restart parallel review** (`workflow:task:rework`) separately as needed. Reviewers also need access to the request and task details.
+2. Use a main form workflow. Use single named reviewers or the applicant for the linear steps before the group and the step just after it. Use manual approval steps within each branch. Stop if a reviewer is missing and turn off automatic skipping. The path being restored cannot contain copies, conditions, earlier parallel groups, task forms, collaboration or delegation. Business documents and subprocesses are excluded.
+3. Open the specific task. Use `recallUntil` or `reworkTarget` from the document response to decide which action is available. Send the task and instance versions together. On HTTP 409 refresh the detail before making another decision.
+
+```ts
+const body = {
+  id: task.id,
+  version: task.version,
+  instanceVersion: detail.instance.version,
+  comment: reason.trim()
+}
+const options = { headers: { "Idempotency-Key": crypto.randomUUID() } }
+if (action === "recall" && detail.recallUntil) {
+  await api.workflowTaskRecall({ body }, options)
+} else if (action === "rework" && detail.reworkTarget) {
+  await api.workflowTaskRework({ body }, options)
+}
+```
+
 ## Resubmit a comment to the reviewer who returned the request
 
 Suppose a department lead approved your request and Finance wants an explanation. Enable **Return to rejecting reviewer for comments only** and publish a new form workflow version. Assign one named member per step, stop on missing reviewers, disable skipping and omit task forms.

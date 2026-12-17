@@ -175,6 +175,46 @@ async function submitOrder(id: string, version: number, requestKey: string) {
 }
 ```
 
+## 收回自己的同意，或让并行分支重新审批
+
+**刚点了同意，发现需要改内容？** 打开「我已处理」，选中刚才同意的任务，查看收回截止时间。10 分钟内填写原因，点「收回已办」，核对申请编号后确认。下一步的待办会取消。回到「我的待办」，打开新任务，修正可编辑的字段后再同意。申请人无需重新发起。
+
+[![核对申请编号和取消下一步待办的提示](/images/guides/workflow-recall-zh.png)](/images/guides/workflow-recall-zh.png)
+
+只有同意该任务的本人能收回。下一步必须还没人办理，超时、已转交或下游已经处理时入口会消失。「撤回申请」是发起人用来结束申请的操作。
+
+**需要整个团队重新核对？** 例如主管先审批，财务和法务并行复核，最后总监签字。打开本人的待办，填写原因，点「跨并行退回」，核对弹窗里的目标再确认。
+
+| 你在哪一步 | 确认后谁会收到新待办 |
+| --- | --- |
+| 财务或法务正在复核 | 取消组内剩余待办，先退给主管。主管重新同意后，财务和法务都重新办理。 |
+| 刚汇合后的总监签字 | 直接回到并行组。财务和法务都重新办理，通过后再交给总监。 |
+
+[![确认退回目标和整组重审范围](/images/guides/workflow-rework-zh.png)](/images/guides/workflow-rework-zh.png)
+
+历史记录中能查到原轮次、附件和意见。已保存的主单内容保留，本次未提交的修改会丢弃。上一轮的同意不计入新一轮，旧待办和计时器不会推进新一轮。
+
+### 如何启用和排查
+
+1. 同步审批工作台菜单后，按需分别授予「收回已办」（`workflow:task:recall`）和「跨并行退回」（`workflow:task:rework`）。办理人还需要申请和任务详情权限。
+2. 使用主表单流程。并行前的直线步骤和汇合后第一步选一名指定成员或发起人，组内分支只放人工审批。无人时停止，关闭自动跳过。恢复路径不跨抄送、条件、其他并行组、办理表单、协作或委托。业务单据和子流程暂不支持。
+3. 从具体任务打开详情，根据返回的 `recallUntil` 或 `reworkTarget` 判断可用操作。提交时同时带上任务版本和实例版本。遇到 409 先刷新详情，重新核对进度。
+
+```ts
+const body = {
+  id: task.id,
+  version: task.version,
+  instanceVersion: detail.instance.version,
+  comment: reason.trim()
+}
+const options = { headers: { "Idempotency-Key": crypto.randomUUID() } }
+if (action === "recall" && detail.recallUntil) {
+  await api.workflowTaskRecall({ body }, options)
+} else if (action === "rework" && detail.reworkTarget) {
+  await api.workflowTaskRework({ body }, options)
+}
+```
+
 ## 驳回后只补充说明
 
 例如，部门负责人已同意，财务请你补充开票理由。流程管理员可在主表单流程设置中打开「仅补充说明时回到驳回人」，发布新版本。每一步都要指定一位成员，无人时停止，不跳过重复审批，不绑定节点办理表单。
