@@ -78,3 +78,20 @@ server/src/
 ```
 
 从 `mcp-runtime` 查连接和身份，从 `mcp-primitives` 查工具名与动作映射，从 `mcp.service` 查资源可见性、幂等与确认。要查控制器为何没有注册，直接看 `action-registry`。
+
+## 5. 比较两次送审
+
+先用业务 MCP 执行 `tools/list`。切换组织、重新授权或管理员关闭模块后需要重新读取。列表会按当次请求收窄，服务端仍会在每次调用时验证权限。开发 MCP 的 [本地指南与安装计划](./codegen) 独立运行。
+
+用同一张单据的两个流程实例编号替换示例。前一个编号要小于后一个。需要 `workflow:read`、来源模块读取范围、相应详情权限和两次流程的参与资格。
+
+```json
+{
+  "name": "workflow.compare_submissions",
+  "arguments": { "previousInstanceId": "7", "currentInstanceId": "8" }
+}
+```
+
+读 `structuredContent.data.changes` 查看前后值，旧客户端可读文本 JSON。若领用金额从 175.00 改为 146.50，`delta` 为 `"-28.50"`。明细无稳定行键时 `lines.mode` 为 `side-by-side`，逐版展示，不能靠名称或顺序猜测。不能读取任一版本时停止，不重试写入或申请提权。
+
+自定义查询可以用 `@Perms('asset:device:info', { effect: 'read' })` 声明只读。调用 `list_resources` 并传入 `{"review":true}`，可列出当前授权内的高风险和推断动作。用 `describe_resource` 查看 classification。declared 表示显式声明，risk 表示必须按高风险处理，inferred 表示仍使用原先的推断规则。effect 不授予权限。高风险和需要确认的操作仍走服务端策略。
