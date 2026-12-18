@@ -479,3 +479,15 @@ pnpm jim delivery
 | 验证隔离 | 用另一个账号检查菜单、字段和恢复权限，另验[编排监控](./tasks#operations) |
 
 这些操作采用构建期登记。运行中加载任意代码、跨服务分布式事务和自动清除业务表均不在此流程中。
+
+## 安全升级与源码回退
+
+在 server 目录比较当前规格和目标规格。开发 MCP 的 plan_upgrade 对应参数是 `versions: { from: "1.9.0", to: "1.10.0" }`。仅接受三段正式版本号。最小增幅按结构判断，新增可空列至少升次版本，删除字段至少升主版本且仍须人工处理冲突。
+
+```sh
+pnpm jim upgrade before.json after.json --from 1.9.0 --to 1.10.0
+pnpm jim upgrade before.json after.json --preview preview.json --check
+pnpm jim rollback <完整HEAD>
+```
+
+第二步用重新生成的 preview_spec 结果检查文件是否全部 unchanged。回退只支持干净开发分支上最近一次独立模块源码提交。前端加 `--admin`。核对 files 后，在原预览命令末尾追加 `--apply <digest>`，再检查 git diff 并测试。命令保留提交历史，数据库不动。遇到迁移、跨模块提交或 review_schema_first 时，先确认备份和旧代码兼容性，再决定向前修复或人工回退。

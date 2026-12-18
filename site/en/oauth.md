@@ -52,7 +52,7 @@ async function checkSession(issuer: URL, accessToken: string, expectedSub: strin
 }
 ```
 
-The check does not extend the admin idle timeout. It applies only to identity-only SSO clients. A client that checks only at login can keep its own cookie alive. This version does not push logout notifications to applications.
+The check does not extend the admin idle timeout. It applies only to identity-only SSO clients. A client that checks only at login can keep its own cookie alive. For immediate notification, configure the back-channel callback below.
 
 ## Access business data
 
@@ -82,3 +82,15 @@ console.log(data.total)
 3. Both apps should receive 401 at their next identity check and destroy their local sessions. Admin sessions, other tenants and business MCP grants remain active.
 
 Send `POST /admin/oauth/grant/sign-out-apps` with a fresh Idempotency-Key. Apps relying solely on a local cookie or an offline ID token cannot sign out immediately. Follow the server-side identity check above.
+
+## Receive back-channel logout
+
+Replace the example key with the registered client ID in the server environment. Use a public HTTPS endpoint on the same origin as a registered redirect URI, without credentials, query or fragment. Up to 32 identity-only applications are supported.
+
+```dotenv
+OAUTH_LOGOUT_TARGETS='{"client-id":"https://app.example/sso/logout"}'
+```
+
+Accept a form POST with `logout_token`. Follow the [OIDC back-channel logout specification](https://openid.net/specs/openid-connect-backchannel-1_0.html). Verify signature, issuer, audience, time, event and unique identifier. Reject replays. Clear local sessions by issuer and sub, then return 200 or 204.
+
+Test with two applications. Grants are revoked first. Each configured client gets one notification per sign-out. Check `sso.logout.failed` on failure. Keep checking userinfo because delivery is not retried automatically. The revocation count does not measure delivery.

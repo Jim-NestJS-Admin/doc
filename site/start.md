@@ -116,3 +116,25 @@ pnpm dev
 下次开机只需启动容器，在 `server` 运行 `pnpm start:dev`，在 `admin` 运行 `pnpm dev`。
 
 下一步：[试着配一个下拉框](./settings) · [第一次改代码](./first-change)
+
+## 从团队模板创建第二个项目
+
+如果手头已有干净的 server 和 admin 两个仓库，可直接从 server 生成独立副本。两个仓库先提交已审核的修改。目标必须是尚不存在的同级目录。
+
+```sh
+pnpm build
+pnpm jim init ../demo --modules supplier --setup
+pnpm jim init ../demo --modules supplier --setup --apply
+```
+
+第一条 init 预览来源版本和模块。确认后执行第二条，在 demo 下生成两份源码、START.md、server/.env 和 admin/.env.local。密钥随机生成，初始密码只在本地配置中查看。不要上传这些文件或粘贴到对话。副本不会继承 Git 历史或原库凭据。
+
+按 START.md 分别安装依赖。用新 Compose 项目名和空数据卷，先核对 MySQL、Redis、后端和前端的端口，修改端口时同步更新代理和允许的来源。确认是自己的隔离库后再初始化。运行 `pnpm jim readiness` 定位缺失项。详见[开发 MCP](./mcp-development)和[登录](./login)。
+
+## 发布前演练
+
+1. 在隔离环境完成迁移演练和备份恢复。执行两端类型检查、测试、构建和前端 `pnpm smoke:production`。
+2. 在 server 执行 `pnpm jim release-check .env.production`，用未入库的候选配置检查 HTTPS 来源、开发开关、凭据占位符、构建入口和契约摘要。只输出失败项，不连接生产资源。
+3. 启动本机隔离服务，用实际端口替换 `pnpm jim benchmark 3000` 中的 3000。健康检查预热一次，再以 8 并发发出 200 个请求。对比相同环境的失败数、P95 和 P99。另测已登录用户查询和核心单据。关闭测试进程并清理临时凭据。
+
+通过检查后仍需人工决定发布。生产中的密钥管理、负载均衡、真实应用接收退出通知和容量评估要单独验证。

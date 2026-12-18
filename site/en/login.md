@@ -24,7 +24,18 @@ Open the avatar menu and go to your profile. Upload and crop an avatar, edit you
 
 Request a fresh challenge if it expires. If login succeeds but data is missing, verify the tenant and organization and inspect [login logs](./audit). Website users use [member login](./members).
 
-## Connect a one-time code provider
+## Protect your account with a phone
+
+An administrator first applies Authenticator1814906215551, sets `AUTH_TOTP_KEY` and restarts the service. Generate an independent 32-byte random key encoded as 64 hexadecimal characters. Back it up, use the same key across instances and synchronize clocks. Verify recovery with a test account before inviting colleagues.
+
+1. Open **Personal center → Account security → Connect authenticator**. Enter the current password and select **Generate QR code**.
+2. Scan with your authenticator and enter its six digits. The QR code expires in five minutes and belongs to this session. Never share it with support.
+3. All admin sessions end. Wait for a fresh code before signing in with your password. Unenrolled users can leave the field blank. Enrolled users must use password and code even if social login is available.
+4. Before changing phones, select **Disconnect** and verify your password and code on the old phone. If you lose the device, contact your administrator for identity verification. Self-service recovery codes are unavailable.
+
+In admin, call `await api.sessionAuthenticatorStatus({})`. Check `available` for enrollment support and `bound` for the current account. Removing or replacing the key blocks enrolled users. Resolve all existing enrollments before switching to the company provider below.
+
+## Connect a company-wide one-time code provider
 
 The field is hidden by default. This NestJS extension is for teams whose employees have enrolled with a company identity service. Confirm enrollment and account recovery for every admin, including platform administrators. Enabling it affects all admin tenants and leaves member sign-in unchanged.
 

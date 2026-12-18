@@ -198,3 +198,13 @@ Build server and start the development MCP server. Begin with a read-only prompt
 Use `checks[].hint` to address dependencies, environment and contract issues. For a failed `module.manifest`, run `pnpm jim sync`. Inspect `undeclared` modules with `preview_install`. For `degraded` modules, review permissions in `blocked`. Use `preview_module_sync` for the full diff. Follow [module installation](./codegen#module-delivery) for separate registration and local migration steps.
 
 CLI `staticReady` corresponds to MCP `valid`. Legacy warnings and optional dependency degradation can coexist with a static pass. A response with `runtimeVerified: false` lacks runtime evidence. Check grant evidence with `audit_module` and test with actual accounts.
+
+## First request after connecting
+
+Call `inspect_readiness` with `{}` on the development MCP server. The business MCP server does not expose this tool. It reads the development workspace and takes no path, password or token.
+
+- If `ready` is false, address `blockers[0]` first. For api.contract, export and review OpenAPI, synchronize the admin snapshot and digest, then repeat.
+- For core.dependencies, inspect architecture.violations. Keep implementations in modules and inject an interface into core. The largest files are review hints.
+- Once clear, call inspect_module and preview_spec, review individual changes before writing, then use project_doctor with grants and runtime evidence. runtimeVerified stays false until you independently verify the application in a browser.
+
+Run `pnpm jim readiness` locally for the same report. Blockers produce a nonzero CLI exit code.
