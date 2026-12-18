@@ -220,3 +220,9 @@ CLI 的 `staticReady` 对应 MCP 的 `valid`。旧模块提示和可选依赖降
 | invalid | 核对两个项目是否并列、声明格式是否正确、依赖是否缺失或成环。 |
 
 `declared` 是声明数，`enabled` 是装配后的启用数。报告最多列出 20 个受影响模块。命令返回非零时先解决阻断项。即使 ready 为真，runtimeVerified 仍为假，另需执行下方的[模块验收](./modules.md)。
+
+## 让助手复核导入配置
+
+将完整 ModuleSpec 作为 `inspect_import` 的 `spec` 传入。核对候选列 candidates、已启用列 fields 和新增权限 permission。离线执行 `pnpm jim import-plan supplier` 看到的是默认关闭导入的规格样例。实际供应商控制器显式开放 name、enabled。以目标环境模板为准。工作簿和业务行留在后台。开发 MCP 不负责上传或确认导入。
+
+调用 `compare_benchmark` 时传入 baseline 和 current 两个原始基准 JSON 对象。它只比较已有结果，不主动发起请求。详见[测试](./testing.md)。

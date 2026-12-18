@@ -220,3 +220,9 @@ Call the development MCP tool `inspect_readiness` with `{}` or run `pnpm jim rea
 | invalid | Check sibling directories, schema errors, missing dependencies and cycles. |
 
 `declared` counts declarations. `enabled` counts enabled registry entries. The report lists up to 20 affected modules. Resolve blockers on a nonzero exit. Even a ready report leaves runtimeVerified false. Run the [module acceptance checks](./modules.md).
+
+## Ask an assistant to review import settings
+
+Call `inspect_import` with the full ModuleSpec as `spec`. Compare candidates, enabled fields and the create permission. The offline `pnpm jim import-plan supplier` sample defaults to disabled. The actual supplier controller opts into name and enabled. Download the target environment's template to check current access. Keep files and business rows in the admin UI. The development MCP tool cannot submit an import.
+
+Pass the original baseline and current JSON objects to `compare_benchmark` for offline comparison. It makes no network requests. See [testing](./testing.md).

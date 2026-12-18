@@ -98,3 +98,26 @@ In User management, select an organization, search by account and reset. The org
 - `useCrudQuery` checks both filter permission and field visibility for quick filters.
 - `useCrudTable` computes sorting, virtual columns and pinned actions. Check collapsed actions on a narrow screen.
 - `useCrudDetails` merges form and column fields, removes duplicates and checks readCell visibility. Keep server-side field checks in place.
+
+## Import your first two suppliers
+
+Practice in an isolated environment with the supplier module enabled and create permission granted. Ask an administrator to run the import migration and start Redis and the task worker.
+
+1. Open Suppliers and choose **Import → Download template**. Keep the first row and column order. The masked phone number is excluded.
+2. Start on row two with the sample below. Switches accept true/false or 1/0.
+3. Drop the file into the dialog. All rows are validated and the first five are shown. Clear a name to see submission disabled. Download the report. Row identifies the original sheet row, Field identifies the column and Error gives the reason.
+4. Correct the file, select it again, check the count and confirm. Closing the dialog leaves the worker running. Reopen it to see your last 20 jobs for this organization and resource.
+
+| name | enabled |
+| --- | --- |
+| Test Cedar | true |
+| Test Pine | false |
+
+Use one XLSX worksheet with at most 5,000 data rows and 640 KiB. Expanded entries are limited to 8 MiB and normalized rows to 2 MiB. Split larger files, paste formulas as values and remove links and merged cells. Exports respect filters, visible columns and masking. Use the dedicated import template for new records.
+
+| Result | Action |
+| --- | --- |
+| invalid or duplicate | Correct missing values, types or repeated rows and preview again |
+| Completed with failed rows | Successful rows remain. Download the report and retry only corrected failed rows in a new file. A rejected row failed a business rule |
+| Interrupted | Check permissions and service health. Resume from the committed cursor within 24 hours of creation |
+| Same content uploaded again | The same tenant, organization, user, resource and normalized content return the previous job. A changed file does not automatically skip past successes |

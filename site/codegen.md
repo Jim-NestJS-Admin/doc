@@ -497,3 +497,13 @@ pnpm jim rollback <完整HEAD>
 打开 **开发工具 → 代码生成 → 新建模块**。选「从已有表导入」时，第一张为主表。服务端 TableIntrospection 只读取结构，生成配置的保存和文件写入仍在 CodegenService。
 
 进入预览，核对每个文件。比如预计新增 4 个文件、跳过 1 个手工维护的页面，确认框也应显示新增 4、覆盖 0、跳过 1。若预览指纹改变，之前勾选的覆盖项会清空。请重新检查差异。已修改规格时须先刷新预览。前端状态管理在 `src/views/dev/codegen/useSpecDelivery.ts`。
+
+## 让新列表支持 Excel 新增
+
+在单表向导的「选项 → 可导入字段」选列。属性名须唯一，最多 40 个，包含所有无默认值的必填属性。仅支持普通 string、text、boolean、int。排除声明了字段权限的列。不开启时省略 importFields。
+
+```json
+{ "options": { "importFields": ["name", "enabled"] } }
+```
+
+这是要合入完整规格的片段。用 `pnpm jim import-plan ./supplier.json` 核对结果，预览生成的 `@CrudController`。已有项目先执行 `1814906215553-ImportJob` 迁移。仅用于标准单表新增，先检查钩子是否有事务外副作用。参考[实际操作](./crud.md)。

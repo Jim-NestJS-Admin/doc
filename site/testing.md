@@ -61,3 +61,15 @@ node test/crud-layout.browser.mjs
 pnpm typecheck
 pnpm test
 ```
+
+## 把本机性能对比放进发布检查
+
+在 server 构建后执行。第一行采集稳定版，第二行在同机、同配置、同负载下采集候选版本。使用已获准的隔离端口，并为两轮请求留足限流额度。保存原始 JSON，避免把命令行横幅混进去。
+
+```sh
+node dist/scripts/jim.js benchmark 3000 > baseline.json
+node dist/scripts/jim.js benchmark 3000 > current.json
+pnpm jim release-check .env.production --compare baseline.json current.json
+```
+
+每轮预热一次，再以 8 并发请求 200 次 /health。任意请求失败、采样口径不符或文件无效都会阻断对比。候选 P95 超过 `max(基线 × 1.25, 基线 + 5 ms)` 时出现 `benchmark.regression`。例如基线 12 ms，17 ms 通过，18 ms 阻断。单独跑 `pnpm jim benchmark 3000 --baseline baseline.json` 可以直接采集并比较。发布检查还会核对生产配置、前后端产物及 API 契约，不会部署。业务接口需另外测。
