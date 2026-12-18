@@ -95,3 +95,45 @@ Replace these IDs with two workflow instances for the same document, older ID fi
 Read `structuredContent.data.changes` or the JSON text fallback. A change from 175.00 to 146.50 gives `delta` of `"-28.50"`. With no stable line identifier, `lines.mode` is `side-by-side`. Never assume row order or names identify the same line. Stop if either version is inaccessible.
 
 Declare a custom query with `@Perms('asset:device:info', { effect: 'read' })`. Pass `{"review":true}` to `list_resources` to review visible high-risk and inferred actions. Check classification in `describe_resource`. The values declared, risk and inferred identify explicit metadata, high-risk handling and legacy inference. An effect never grants access or skips a required confirmation.
+
+## 6. Check a workflow before publishing {#check-workflow}
+
+Use this object as the argument to the local development MCP tool `check_workflow`. Alternatively save it as `server/flow.json` and run the same check from the server directory. Replace the sample IDs with actual reviewers in the organization before publishing.
+
+```json
+{
+  "designer": {
+    "schemaVersion": 1,
+    "nodes": [
+      {
+        "id": "warehouse",
+        "name": "Warehouse",
+        "type": "approve",
+        "actor": {
+          "type": "users",
+          "ids": [
+            "12",
+            "15"
+          ]
+        },
+        "mode": "any",
+        "claimPool": true,
+        "notification": "inbox",
+        "empty": "stop",
+        "skipRepeated": false,
+        "allowTransfer": false,
+        "rejectTo": "applicant"
+      }
+    ]
+  }
+}
+```
+
+```sh
+pnpm build
+pnpm jim workflow-check flow.json
+```
+
+The result should have `valid` set to true, `warehouse` in both `queues` and `inboxOnly`, and `restart` set to `full`. Try setting `mode` to `all` to see a configuration error. For a form, supply its `fields` metadata and `delegable` ceiling. Set `designer.smartReview` for selective review on a linear workflow with one fixed reviewer per step.
+
+This offline structural check cannot verify membership, data access, channel configuration or live status. It never publishes anything. Keep real documents, tokens and passwords out of the input. After publishing, [test claims and handovers](./workflow.md#continuity) with separate accounts.

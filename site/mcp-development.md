@@ -95,3 +95,45 @@ server/src/
 读 `structuredContent.data.changes` 查看前后值，旧客户端可读文本 JSON。若领用金额从 175.00 改为 146.50，`delta` 为 `"-28.50"`。明细无稳定行键时 `lines.mode` 为 `side-by-side`，逐版展示，不能靠名称或顺序猜测。不能读取任一版本时停止，不重试写入或申请提权。
 
 自定义查询可以用 `@Perms('asset:device:info', { effect: 'read' })` 声明只读。调用 `list_resources` 并传入 `{"review":true}`，可列出当前授权内的高风险和推断动作。用 `describe_resource` 查看 classification。declared 表示显式声明，risk 表示必须按高风险处理，inferred 表示仍使用原先的推断规则。effect 不授予权限。高风险和需要确认的操作仍走服务端策略。
+
+## 6. 先检查审批配置，再发布 {#check-workflow}
+
+把下面的对象作为本地开发 MCP 工具 `check_workflow` 的参数。也可保存为 `server/flow.json`，在后端目录运行同一个检查。示例编号仅为占位，实际发布前要换成本组织有审批权限的成员。
+
+```json
+{
+  "designer": {
+    "schemaVersion": 1,
+    "nodes": [
+      {
+        "id": "warehouse",
+        "name": "Warehouse",
+        "type": "approve",
+        "actor": {
+          "type": "users",
+          "ids": [
+            "12",
+            "15"
+          ]
+        },
+        "mode": "any",
+        "claimPool": true,
+        "notification": "inbox",
+        "empty": "stop",
+        "skipRepeated": false,
+        "allowTransfer": false,
+        "rejectTo": "applicant"
+      }
+    ]
+  }
+}
+```
+
+```sh
+pnpm build
+pnpm jim workflow-check flow.json
+```
+
+成功时 `valid` 为真，`queues` 和 `inboxOnly` 都包含 `warehouse`，`restart` 为 `full`。把 `mode` 改为 `all` 再试，应收到配置错误。涉及表单时一并提供 `fields` 字段元数据和 `delegable` 权限上限。按字段重审设置 `designer.smartReview`，且需使用单人直线节点。
+
+这是离线结构检查。它不查租户成员、数据权限、外部渠道或线上状态，也不会发布。切勿把真实单据、访问令牌或密码放进参数。发布后按[交接和认领步骤](./workflow.md#continuity)做双账号验收。

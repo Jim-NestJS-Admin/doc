@@ -411,3 +411,41 @@ The [supply template](./starter#supply-request) prohibits self-approval by defau
 - After a permission change, check account status, task and document access, organization scope and field visibility. Once access is restored, reload the task and verify its version.
 - After a connection interruption, retry the same payload with the same idempotency key. Only one competing decision can succeed. On HTTP 409, refresh progress and check who acted.
 - A validation or write-back failure rolls back the transaction. Check the bound instance, document version and submitted items. To change the request, return it, edit it and submit again. Avoid manual status changes.
+
+## Handover, claims and selective review {#continuity}
+
+A supply request goes to the department for its purpose, then to the warehouse for collection details. You can transfer open tasks before a manager leaves, let staff claim a shared task, and avoid repeating an unrelated review after a correction.
+
+### Transfer a task before a role change
+
+1. As the organization administrator, open **Forms and workflows → Approval center → Task queues → Handover**. Check the owner, step, task ID and time.
+2. Choose **Transfer**, select an active reviewer with approval permission in this organization, enter a reason and confirm. You cannot assign the applicant. The new reviewer opens **My pending tasks**. The old task is closed and its history remains available.
+3. Check **Exceptions** for inactive accounts, changed roles, lost approval access or empty candidate pools. Assign a replacement there. Use **Load more** to continue scanning when a batch has no matches.
+4. Each transfer affects one open task. It grants no roles or data access. For future requests, change fixed reviewers in the designer and publish a new revision.
+
+### Let a shift team claim a shared task
+
+Select users or roles on an approval step and turn on **Claim from pool**. Review the switch to any-one approval and the removal of automatic skipping, delegation, transfers, collaboration and timeouts. Publish the definition. A new request reaching this step creates a single unassigned task.
+
+Open **Approval center → Task queues** or the queue icon beside **My pending tasks** in **My messages**. Candidates see a summary before claiming. Confirm **Claim** and open the task under **My pending tasks** to review it. Claiming never approves the request. If two people claim simultaneously, only one succeeds. Refresh if another person got there first. Only administrators can access the transfer tabs.
+
+### Should the department review a corrected warehouse note?
+
+Assign one fixed reviewer to each step. Explicitly hide the warehouse note from the department and make it visible to the warehouse. Turn off transfers and other conflicting features, enable **Recheck changed fields** and publish. Use this option for linear main-form workflows.
+
+| Change after return | Where review resumes |
+| --- | --- |
+| Only the warehouse note changed and the designated manager approved | Warehouse |
+| The purpose changed, or a calculated value visible to the department changed | Department |
+| A changed field was not explicitly hidden or another reviewer signed | First step that cannot be reused |
+| Reviewer selections were submitted again | Beginning |
+
+The server compares validated values. It can reuse only consecutive unaffected approvals at the beginning. The rejecting reviewer always reviews again. Parallel branches, subprocesses, task forms, timeouts, hooks and comment-only resume cannot be combined with this policy. Existing workflows keep their default behavior.
+
+### Check notification history
+
+For an approval or copy step, choose **Inbox only** or **Inbox and configured channels**. The latter can also use WeCom when the tenant has configured it and the recipient is linked. Look for unclaimed work in the queue. A personal task notification follows a successful claim. Instance events such as completion keep their existing routing.
+
+Open an alert in **My messages** and select **Delivery history** beside the title. The inbox shows delivery or read status. External entries show attempts, state and the next retry. Channel acceptance does not establish that a human read the message. Failures retry with exponential backoff up to one hour between attempts. Stale or inaccessible notifications are cancelled. If no external entry exists, check the node policy, tenant app and member binding.
+
+Developers can [check the configuration with MCP or the CLI](./mcp-development.md#check-workflow).

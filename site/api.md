@@ -312,7 +312,7 @@
 
 ## 流程设计与审批工作台 {#workflow}
 
-[查看操作指南](./workflow) · 41 个接口
+[查看操作指南](./workflow) · 44 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
@@ -348,9 +348,12 @@
 | `POST /admin/workflow/record/page` | `workflowRecordPage` | `workflow:record:page` |
 | `GET /admin/workflow/record/schema` | `workflowRecordSchema` | `workflow:record:page` |
 | `POST /admin/workflow/task/approve` | `workflowTaskApprove` | `workflow:task:approve` |
+| `POST /admin/workflow/task/claim` | `workflowTaskClaim` | `workflow:task:approve` |
 | `POST /admin/workflow/task/delegation` | `workflowTaskDelegation` | `workflow:task:page` |
+| `POST /admin/workflow/task/handover` | `workflowTaskHandover` | `workflow:task:transfer` |
 | `POST /admin/workflow/task/info` | `workflowTaskInfo` | `workflow:task:info` |
 | `POST /admin/workflow/task/page` | `workflowTaskPage` | `workflow:task:page` |
+| `POST /admin/workflow/task/queue` | `workflowTaskQueue` | `workflow:task:page` |
 | `POST /admin/workflow/task/recall` | `workflowTaskRecall` | `workflow:task:recall` |
 | `POST /admin/workflow/task/reject` | `workflowTaskReject` | `workflow:task:reject` |
 | `POST /admin/workflow/task/rework` | `workflowTaskRework` | `workflow:task:rework` |
@@ -360,10 +363,11 @@
 
 ## 站内信与审批待办 {#inbox}
 
-[查看操作指南](./inbox) · 6 个接口
+[查看操作指南](./inbox) · 7 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
+| `POST /admin/notify/message/deliveries` | `notifyMessageDeliveries` | `notify:message:info` |
 | `POST /admin/notify/message/info` | `notifyMessageInfo` | `notify:message:info` |
 | `POST /admin/notify/message/page` | `notifyMessagePage` | `notify:message:page` |
 | `POST /admin/notify/message/read` | `notifyMessageRead` | `notify:message:info` |
