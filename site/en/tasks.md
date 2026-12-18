@@ -55,3 +55,13 @@ See [parallel transfers](./codegen#parallel-transfer) for integration, recovery 
 Apply migration `1814906215549`. Open **Task Center → Orchestration → History** for your run in the current organization. Read from the bottom up. Look for one outbound commit, an inbound failure, a recovery request and an inbound commit. Verify the final balances. Compensation reverses committed effects. A retry attempts the operation again.
 
 For `POST /admin/task/composition/history` send `{"id":"42"}`. Results are newest first, up to 20 events. For more, pass the last event ID as `before`. The response contains event IDs, timestamps, event kinds, actions and failure categories. Earlier runs have no backfilled events.
+
+## Help an owner recover a run {#operations}
+
+Open **Task center → Composition monitor**. The default view contains your runs in your current organization. **Operations** requires `task:composition:monitor` and respects tenant and role data scope. The visible page refreshes every 30 seconds except while history is open.
+
+1. Choose **Alerts**. The count covers all alerts in scope regardless of the phase filter. It includes pauses, failures, failed compensation, recovery requests and running or compensating jobs without updates for more than five minutes.
+2. Inspect history. Suppose a transfer of three units pauses after stock leaves the source. If balances are 7 and 0, do not resubmit the entire document.
+3. With `task:composition:request` and an available resolver, select **Request recovery**. This adds a `requested` event and leaves the run paused. It flags the run in the monitor without replaying actions or sending external messages.
+4. The owner switches to the original organization, opens **My runs** and confirms recovery with `task:composition:resume`. Refresh a stale version. The server reloads the source, verifies access and input, then continues from the checkpoint.
+5. Expect balances of 7 and 3, only the receipt and closing steps added to history, and one fewer alert. If compensation starts, reconcile the reverse actions. For missing controls, check grants, active leases, terminal states and resolver registration. Never edit run state directly.
