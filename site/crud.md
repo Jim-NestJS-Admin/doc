@@ -29,11 +29,31 @@
 
 ## 窄屏和左右布局
 
-把右侧表格区域拖窄到 640 像素以下。有两项以上默认操作时，点击行内 **操作**，选择查看、编辑或删除。删除仍需确认。只有一项操作时可直接点击。手机布局也使用同一规则。
+普通列表先看「详情」「编辑」，删除放在行尾 **···** 内。审批单据的第二项随状态变成送审、进度或重提。把右侧表格区域拖窄到 640 像素以下，或切换到手机布局，行内最多保留一个常用操作。点击 **···** 查看其余可用操作。没有额外操作时，菜单自动隐藏。
 
 空间允许时，**操作** 菜单固定在表格右侧。滚动到原行离开可视区域时，菜单自动关闭。若面板窄到无法保留 160 像素的数据区和滚动条，可横向滚动到最右侧操作。
 
-普通表格和虚拟表格共用列宽计算。没有手动指定宽度时，根据字段类型、标题和排序图标预留空间。专用业务按钮沿用 `row-actions` 和 `rowActionsWidth`，不会被自动折叠。
+普通表格和虚拟表格共用列宽计算。没有手动指定宽度时，根据字段类型、标题和排序图标预留空间。操作列左对齐，中文宽屏默认 160 像素，英文 224 像素。旧的自定义插槽仍由调用方控制宽度和折叠。
+
+### 给列表增加操作 {#row-actions}
+
+以 `admin/src/views/file/asset.vue` 为例。在已有文件页面里定义下面的回调，把 `:extra-row-actions="fileActions"` 传给 `CrudPage`。可以预览时显示「详情、预览」，编辑等其余操作自动进入菜单。
+
+```ts
+import type { CrudRowActions } from "@/components/Crud"
+
+const fileActions: CrudRowActions = row => [{
+  key: "preview",
+  label: t("fileCenter.preview"),
+  permission: permission("fileAssetDownload"),
+  visible: !!previewType(defaultCell(row, "mime").display),
+  disabled: pending.value === row.id,
+  placement: "primary",
+  onClick: () => open(row, true)
+}]
+```
+
+`extraRowActions` 追加到默认操作，`rowActions` 完全替换。用唯一的 `key` 标识操作。先按权限和 `visible` 过滤，`disabled` 保留位置。优先展示 `primary`，`more` 只进菜单。设置 `danger: true` 会将操作放在菜单底部，自定义处理函数仍需执行确认，服务端仍需校验权限。不要在生成页面复制按钮组。
 
 树表格批量删除会检查所选子节点。若任意一行被业务规则锁定，请先取消勾选该行。确认期间列表刷新、组织切换或删除权限失效，旧确认不会提交。请核对当前列表后重新操作。
 

@@ -29,11 +29,31 @@ Open **业务模块 → 订单测试 → Add**, enter `50` for 单价 and `12` f
 
 ## Narrow and split layouts
 
-Resize the table pane to less than 640 pixels. With two or more default actions, open **Actions** on the row to view, edit or delete. Deletion still requires confirmation. A single action stays directly accessible. Mobile layouts follow the same rule.
+Standard lists show Details and Edit first. Find Delete under **···**. Approval lists use the second position for Submit, Progress or Resubmit. Resize the table pane to less than 640 pixels or switch to a mobile layout. At most one frequent action stays visible. Open **···** to see the remaining actions. The menu disappears when there are none.
 
 When space permits, **Actions** stays pinned on the right. The menu closes when its row scrolls out of view. If the pane cannot fit 160 pixels of data plus the scrollbar, scroll horizontally to the right to reach the menu.
 
-Standard and virtual tables share the same width calculation. Without an explicit width, the field type, title and sort icon determine the minimum. Custom `row-actions` slots retain their `rowActionsWidth` and do not collapse automatically.
+Standard and virtual tables share the same width calculation. Without an explicit width, the field type, title and sort icon determine the minimum. Actions align left. On wide tables the column defaults to 224 pixels in English and 160 in Chinese. Legacy slots still manage their own width and overflow.
+
+### Add a row action {#row-actions}
+
+In the existing file page, `admin/src/views/file/asset.vue`, pass `:extra-row-actions="fileActions"` to `CrudPage`. Eligible files show Details and Preview. Other actions such as Edit move into the menu.
+
+```ts
+import type { CrudRowActions } from "@/components/Crud"
+
+const fileActions: CrudRowActions = row => [{
+  key: "preview",
+  label: t("fileCenter.preview"),
+  permission: permission("fileAssetDownload"),
+  visible: !!previewType(defaultCell(row, "mime").display),
+  disabled: pending.value === row.id,
+  placement: "primary",
+  onClick: () => open(row, true)
+}]
+```
+
+Use `extraRowActions` to extend the defaults or `rowActions` to replace them. Give each action a unique `key`. Permissions and `visible` filter actions first. A disabled action keeps its position. Use `primary` for priority or `more` for menu-only actions. Setting `danger: true` moves the item to the bottom of the menu. Custom handlers must still request confirmation and the backend must enforce access. Generated pages inherit this behavior.
 
 Batch deletion checks selected child rows in tree tables. Deselect any rows locked by business rules. If the list refreshes, the organization changes or you lose delete permission while the dialog is open, the old confirmation will not submit. Check the current rows before trying again.
 
