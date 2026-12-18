@@ -335,3 +335,78 @@ const result = await runner.run(plan, receiptNo, { sku, quantity }, actions)
 - 同库整体回滚用 `atomic`，省略所有 compensate。分步提交用 `saga`，每步必须有补偿。临时错误抛 `RetryStep`。超时会触发 signal，等待动作结束后回滚，阻塞调用需要自身的超时控制。
 - 本例入库最多尝试三次。若返回 `paused`，排障后以相同身份、键、输入和计划重调，第五个参数传 `'resume'` 或 `'cancel'`。永久业务失败按已完成步骤逆序补偿。补偿中断时保留 `compensating`，恢复权限或数据库后沿用原键继续。数据库异常由宿主处理，无自动后台重放。
 - 在隔离库检查结果。入库成功后用同键再次调用，库存只增一次。入库永久失败时采购应已冲销、库存无新增。用同键更换数量应被拒绝。
+
+## 调拨和库存一起上线 {#parallel-transfer}
+
+假设你已经生成了调拨单和库存两个模块。希望库存下线时仍能查调拨单，恢复库存后再允许新增。上线后如果调拨中断，值班同事需要知道哪一步成功了、能否继续。
+
+### 第一步，登记两个模块
+
+保持 server 和 admin 在同一目录。已有调拨单的完整 ModuleSpec 文件 `server/transfer.json` 时，在 server 用下面的 Node.js 片段生成声明。示例假设模块名为 transfer，业务名为 order。写入时拒绝覆盖已有文件。
+
+```js
+// server
+const fs = require('node:fs')
+const spec = JSON.parse(fs.readFileSync('transfer.json', 'utf8'))
+const path = 'src/modules/transfer/order.jim.json'
+fs.writeFileSync(path, JSON.stringify({ state: 'enabled', spec }, null, 2), { flag: 'wx' })
+```
+
+同样给库存模块写入 `src/modules/warehouse/balance.jim.json`，使用库存自己的规格。在调拨模块的 `order.plugin.json` 中按前文声明库存为可选依赖并绑定新增权限。单靠两个声明文件不会生成业务代码或设置权限。
+
+1. 在 server 运行 `pnpm build` 和 `pnpm jim sync`，或调用开发 MCP 的 `preview_module_sync`，参数为 `{}`。查看 `events` 的权限和字典、`files` 的登记文件、`blockedAdded` 新受限权限和 `blockedRemoved` 解除限制的权限。
+2. 核对后用输出的摘要替换 DIGEST，执行 `pnpm jim sync --apply DIGEST`。再运行 `pnpm jim sync --check`，无差异才会返回成功。诊断命令 `pnpm jim doctor` 也会检查 `module.sync`。摘要变了就重新预览。
+3. 本机测试库获得授权后，执行 `pnpm migration:local` 和 `pnpm menus:local`，检查套餐及角色。重新导出 OpenAPI、生成前端客户端，重建并重启两端。登记命令不会替你修改数据库或授权。
+4. 要暂停库存，将它的 `state` 改为 `disabled`，按上面步骤更新。确认调拨单还能查询，新增已受限。需要归档时，再将已停用模块改为 `archived`。归档保留表、菜单编号和既有授权关系。要恢复就改回 `enabled` 并再次同步，核对菜单和字典。删除声明文件不会卸载模块。
+
+### 第二步，预览调拨的执行顺序
+
+另存为 `move-plan.json`，在 server 运行 `pnpm jim compose move-plan.json`，或向开发 MCP 的 `plan_composition` 传入 `{ plan: 文件内容 }`。
+
+```json
+{
+  "name": "WarehouseTransfer",
+  "mode": "saga",
+  "steps": [
+    { "action": "transfer.post", "compensate": "transfer.reverse" },
+    { "action": "warehouse.out", "after": ["transfer.post"], "compensate": "warehouse.restore" },
+    { "action": "warehouse.in", "after": ["transfer.post"], "compensate": "warehouse.remove" },
+    { "action": "transfer.close", "after": ["warehouse.out", "warehouse.in"], "compensate": "transfer.reopen" }
+  ]
+}
+```
+
+读 `waves` 时应看到三批。先登记调拨，再并行更新两个仓库，最后汇合关单。仅在两个分支可以独立提交时这样做。如果业务要求两仓始终同时变化，请使用 `atomic`，去掉所有 `after` 和 `compensate`，在同一事务中顺序执行。
+
+- `saga` 省略 `after` 会依赖上一项，空数组表示独立起点。每批最多四项，整批结束再继续。条件跳过只跳过该动作。未知、重复依赖和循环都会被拒绝。
+- 每个动作通过传入的 manager 在同一事务提交业务变化和检查点。并行批次持有 150 秒租约，换主后旧事务不能再提交。超时需要动作配合终止。请勿在动作中直接调用外部付款或消息服务。
+
+### 第三步，允许原办理人恢复
+
+在业务模块中导入 `src/core/composition/composition.module.ts` 的 `CompositionModule`，启动时注入并登记恢复器。以下为接线示例，`transfers` 和 `transferActions` 需由你的模块提供。按租户、执行人、当前组织和 `runKey`（编排名与原业务键组成的数组经 JSON 序列化后取 SHA-256）定位原始快照，重新检查行权限和业务状态。不可用当前已修改的单据替代送交时的输入。
+
+```ts
+import { CompositionRegistry } from '../../core/composition/monitor.js'
+
+function registerTransfers(registry: CompositionRegistry) {
+  registry.register('WarehouseTransfer', async ({ runKey }) => {
+    const original = await transfers.loadAuthorizedSnapshot(runKey)
+    return {
+      plan: original.plan,
+      key: original.businessKey,
+      input: original.input,
+      actions: transferActions
+    }
+  })
+}
+```
+
+在「任务中心 → 编排监控」选择「已暂停」。先核实编号、已提交步骤和最近失败原因，修复故障后点「恢复」，再次确认。恢复会重验原计划、输入、身份、版本及动作权限。补偿中的任务继续撤销已提交的动作。列表只展示当前组织中本人发起的任务。
+
+| 看到的现象 | 怎么查 |
+| --- | --- |
+| 没有菜单或列表为空 | 确认迁移 1814906215548、菜单及 `task:composition:page`，再核对实际会话的组织。平台登录可能没有当前组织。 |
+| 没有恢复按钮 | 核对 `task:composition:resume`、恢复器、运行状态和有效租约。已完成、已补偿和已失败为终态。 |
+| 恢复被拒绝 | 刷新记录，核对原始快照和最新权限，勿换键重跑。 |
+
+隔离验收从甲仓 10 件、乙仓 0 件开始。调拨 3 件，出库提交而入库临时失败时是 7 和 0。点取消保持不变，恢复成功后为 7 和 3。若入库被业务规则永久拒绝，补偿后应回到 10 和 0。

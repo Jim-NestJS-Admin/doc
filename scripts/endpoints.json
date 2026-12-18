@@ -342,6 +342,8 @@
   ["POST","/admin/system/user/update","systemUserUpdate","system:user:update"],
   ["POST","/admin/system/user/update-profile","systemUserUpdateProfile",""],
   ["POST","/admin/system/user/upload-avatar","systemUserUploadAvatar",""],
+  ["POST","/admin/task/composition/page","taskCompositionPage","task:composition:page"],
+  ["POST","/admin/task/composition/resume","taskCompositionResume","task:composition:resume"],
   ["POST","/admin/task/plan/detail","taskPlanDetail","task:plan:page"],
   ["GET","/admin/task/plan/options","taskPlanOptions","task:plan:page"],
   ["POST","/admin/task/plan/page","taskPlanPage","task:plan:page"],

@@ -536,10 +536,12 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Schedules and queues {#tasks}
 
-[Read the guide](./tasks) · 11 operations
+[Read the guide](./tasks) · 13 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
+| `POST /admin/task/composition/page` | `taskCompositionPage` | `task:composition:page` |
+| `POST /admin/task/composition/resume` | `taskCompositionResume` | `task:composition:resume` |
 | `POST /admin/task/plan/detail` | `taskPlanDetail` | `task:plan:page` |
 | `GET /admin/task/plan/options` | `taskPlanOptions` | `task:plan:page` |
 | `POST /admin/task/plan/page` | `taskPlanPage` | `task:plan:page` |

@@ -47,6 +47,7 @@ const pages = [
   ['system/code-rule', '编码规则', 'Numbering rules'],
   ['task/plan', '定时任务', 'Scheduled tasks'],
   ['task/run', '执行记录', 'Execution history'],
+  ['task/composition', '编排监控', 'Orchestration'],
   ['task/queue', '队列监控', 'Queue monitor'],
   ['platform/monitor', '运行监控', 'Runtime monitor'],
   ['platform/realtime', '实时通信', 'Real-time communication'],
