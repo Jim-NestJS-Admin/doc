@@ -102,3 +102,39 @@ console.log(review.advice.questions)
 | Need to compare two submissions | Pass the two instance IDs in order to `workflow.compare_submissions`. The caller also needs source read access. |
 
 [Trace tools to controllers](./mcp-development) · [Test environment](./testing)
+
+## 4. Query your own data
+
+List tools again on business MCP. For the example order, check the status filter before counting units. Each line contains the parameters for one tools/call.
+
+```json
+{"name":"permission.explain","arguments":{"resource":"order.test","action":"page","field":"state"}}
+{"name":"data.aggregate","arguments":{"resource":"order.test","groupBy":"state","sum":"qty"}}
+{"name":"data.aggregate","arguments":{"resource":"order.test","day":true,"eq":{"state":"1"}}}
+{"name":"workflow.analyze_bottlenecks","arguments":{"days":7}}
+```
+
+- Read `structuredContent.data`. allowed covers the action only. queryable indicates equality filter access. For not_visible, check scopes, role and package before reconnecting. Avoid probing for resources.
+- Standard CRUD aggregates respect list scope and require visible list fields enabled for equality filters. count counts rows. sum is an exact string or null. Use either day (creation date) or groupBy. Above 100 groups, narrow the query with eq. Custom lists can reject aggregates.
+- Approval analysis covers your own tasks. pending and overdue are current counts. handled and avgSeconds cover approvals and rejections completed over the last 1–90 days. The same node ID and name across workflows share a bucket. Check truncated at 50 groups. This report cannot measure department performance.
+
+## 5. Add a submission condition
+
+Save policy.json and run `pnpm jim workflow policy.json` in server. This validates the policy offline.
+
+```json
+{"fields":["qty"],"when":{"field":"qty","equals":3},"pauseOnQuestions":true,"retries":1}
+```
+
+Reuse client and summarize from the trusted host above. Evaluation runs after the model sees the permitted fields.
+
+```js
+import { reviewWorkflow } from './dist/scripts/review-workflow.js'
+const result = await reviewWorkflow(
+  (name, args) => client.callTool({name, arguments: args}),
+  summarize, { resource: 'order.test', id: '12' }, policy
+)
+if (result.state === 'paused') console.log(result.reason)
+```
+
+A mismatch or open questions pause the run without exposing the request function. Only human_review allows a user to request confirmation as above. Admin confirmation remains separate. Retry selected transport failures 0–2 times with the same requestId. Stop on denial, stale data or invalid model output. Keep tokens, links and raw previews out of logs.
