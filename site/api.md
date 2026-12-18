@@ -135,7 +135,7 @@
 
 ## 登录与个人中心 {#login}
 
-[查看操作指南](./login) · 11 个接口
+[查看操作指南](./login) · 15 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
@@ -144,6 +144,10 @@
 | `POST /admin/auth/logout` | `authLogout` | — |
 | `POST /admin/auth/refresh` | `authRefresh` | — |
 | `GET /admin/auth/tenant-hint` | `authTenantHint` | — |
+| `POST /admin/session/authenticator/begin` | `sessionAuthenticatorBegin` | — |
+| `POST /admin/session/authenticator/confirm` | `sessionAuthenticatorConfirm` | — |
+| `POST /admin/session/authenticator/disable` | `sessionAuthenticatorDisable` | — |
+| `GET /admin/session/authenticator/status` | `sessionAuthenticatorStatus` | — |
 | `GET /admin/session/menu` | `sessionMenu` | — |
 | `GET /admin/session/preference` | `sessionPreferenceGet` | — |
 | `POST /admin/session/preference/delete` | `sessionPreferenceDelete` | — |

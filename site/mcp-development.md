@@ -198,3 +198,13 @@ if (current && current.state !== 'completed' && operatorApproved) {
 按 `checks[].hint` 修复依赖、环境或契约。若 `module.manifest` 失败，先运行 `pnpm jim sync`。若有 `undeclared`，用 `preview_install` 核对旧代码。若有 `degraded`，在 `blocked` 中检查受限权限。用 `preview_module_sync` 查看完整差异。登记和本机迁移分别按[模块安装](./codegen#module-delivery)操作。
 
 CLI 的 `staticReady` 对应 MCP 的 `valid`。旧模块提示和可选依赖降级可与静态通过同时出现。`runtimeVerified: false` 表示没有实机验证。拿到授权证据后再用 `audit_module` 和真实账号复验。
+
+## 连上开发 MCP 后的第一个请求
+
+在开发工具列表中找到 `inspect_readiness`，传空对象 `{}`。只连接业务 MCP 的账号看不到它。工具使用本机开发工作目录，不接受路径、口令或令牌。
+
+- 如果 `ready` 为 false，先处理 `blockers[0]`。例如 api.contract 表示后端 OpenAPI、前端快照或摘要不一致。重新导出、复核差异并同步前端，然后再查。
+- 如果提示 core.dependencies，按 architecture.violations 找导入位置。把业务实现留在模块，通过注入接口提供给核心。largest 只是人工审查线索。
+- 通过后运行 inspect_module 和 preview_spec，逐文件确认再写入。runtimeVerified 始终为 false。继续用 project_doctor 检查权限和运行证据，完成浏览器验收。
+
+本机等价命令为 `pnpm jim readiness`。有阻断项时 CLI 返回非零状态，便于放进检查脚本。

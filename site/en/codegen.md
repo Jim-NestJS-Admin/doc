@@ -479,3 +479,15 @@ Use [proposal #2](https://github.com/Jim-NestJS-Admin/server/issues/2) to check 
 | Check isolation | Verify menus, fields and recovery as a second account. Test [operations](./tasks#operations) separately |
 
 Modules are registered at build time. Runtime code injection, distributed transactions across services and automatic business table removal are outside this workflow.
+
+## Upgrade and undo a source change
+
+Compare current and target specs from server. Pass `versions: { from: "1.9.0", to: "1.10.0" }` to plan_upgrade in development MCP. Use three-part release numbers. A nullable addition requires at least a minor bump. Removing a field requires a major bump and explicit conflict review.
+
+```sh
+pnpm jim upgrade before.json after.json --from 1.9.0 --to 1.10.0
+pnpm jim upgrade before.json after.json --preview preview.json --check
+pnpm jim rollback <full-HEAD>
+```
+
+Use a fresh preview_spec result in the second step. All files must be unchanged. The last command previews the latest single-module source commit on a clean feature branch. Add `--admin` for frontend changes. Review files and append `--apply <digest>` to that same command. Inspect git diff and test. History and databases stay intact. For migrations, mixed commits or review_schema_first, verify backups and old code compatibility before choosing a forward fix or a manual rollback.

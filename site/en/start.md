@@ -116,3 +116,25 @@ Open your profile from the avatar menu. Check the account without changing or sa
 On subsequent starts, start the containers, run `pnpm start:dev` in `server` and `pnpm dev` in `admin`.
 
 Next, [configure a dropdown](./settings) or [make your first code change](./first-change).
+
+## Create another project from your team template
+
+Start with clean sibling server and admin repositories. Commit reviewed changes first. From server, choose a sibling directory that does not exist.
+
+```sh
+pnpm build
+pnpm jim init ../demo --modules supplier --setup
+pnpm jim init ../demo --modules supplier --setup --apply
+```
+
+Review source revisions and selected modules in the preview. The second init creates both source trees, START.md, server/.env and admin/.env.local. Read the randomly generated initial password only in your local configuration. Never post credentials to chat or Git. The export excludes Git history and existing database credentials.
+
+Follow START.md to install dependencies separately. Use a unique Compose project and fresh volumes. Check MySQL, Redis, API and UI ports. Keep the proxy and allowed origins consistent. Verify the isolated database before initializing. Run `pnpm jim readiness` to locate missing prerequisites. See [development MCP](./mcp-development) and [sign-in](./login).
+
+## Rehearse a release
+
+1. In isolation, rehearse migration and backup restoration. Run type checks, tests and builds on both sides, then `pnpm smoke:production` in admin.
+2. From server run `pnpm jim release-check .env.production` against an untracked candidate configuration. It checks HTTPS origins, development flags, placeholder credentials, build entry points and API digests without connecting to production or printing secrets.
+3. Start the isolated API. Replace 3000 in `pnpm jim benchmark 3000` with its port. After one warm-up, eight workers issue 200 health checks. Compare failures, P95 and P99 under identical conditions. Also measure authenticated reads and core transactions. Stop test processes and remove temporary credentials.
+
+Release approval remains a human decision. Verify secrets management, load balancing, real client logout delivery and production capacity separately.

@@ -135,7 +135,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Sign-in and profile {#login}
 
-[Read the guide](./login) · 11 operations
+[Read the guide](./login) · 15 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
@@ -144,6 +144,10 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/auth/logout` | `authLogout` | — |
 | `POST /admin/auth/refresh` | `authRefresh` | — |
 | `GET /admin/auth/tenant-hint` | `authTenantHint` | — |
+| `POST /admin/session/authenticator/begin` | `sessionAuthenticatorBegin` | — |
+| `POST /admin/session/authenticator/confirm` | `sessionAuthenticatorConfirm` | — |
+| `POST /admin/session/authenticator/disable` | `sessionAuthenticatorDisable` | — |
+| `GET /admin/session/authenticator/status` | `sessionAuthenticatorStatus` | — |
 | `GET /admin/session/menu` | `sessionMenu` | — |
 | `GET /admin/session/preference` | `sessionPreferenceGet` | — |
 | `POST /admin/session/preference/delete` | `sessionPreferenceDelete` | — |

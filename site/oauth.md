@@ -52,7 +52,7 @@ async function checkSession(issuer: URL, accessToken: string, expectedSub: strin
 }
 ```
 
-这项检查不会延长后台空闲时间。它只适用于仅身份 SSO 应用。接入应用若只在登录时检查一次，自己的 Cookie 仍能保持登录。此版本没有向各应用主动发送退出通知。
+这项检查不会延长后台空闲时间。它只适用于仅身份 SSO 应用。接入应用若只在登录时检查一次，自己的 Cookie 仍能保持登录。需要立即通知接入方时，配置下方的后台退出回调。
 
 ## 需要操作业务数据时
 
@@ -82,3 +82,15 @@ console.log(data.total)
 3. 两个应用再次校验身份都应收到 401，接入应用应销毁本地会话。后台、其他租户和业务 MCP 授权保持有效。
 
 接口为 `POST /admin/oauth/grant/sign-out-apps`，携带新的 Idempotency-Key。仅靠本地 Cookie 或离线 ID Token 的应用不会立即退出。请按上文在服务端校验身份。
+
+## 让应用收到退出通知
+
+在后端环境中把示例键替换为已登记的客户端 ID。地址须与应用的一个登录回调同源，使用公网 HTTPS，不能带查询参数、片段或用户信息。最多配置 32 项，仅身份应用可用。
+
+```dotenv
+OAUTH_LOGOUT_TARGETS='{"client-id":"https://app.example/sso/logout"}'
+```
+
+应用需要接收表单 POST 的 `logout_token`，按 [OIDC 后台退出规范](https://openid.net/specs/openid-connect-backchannel-1_0.html) 验签并核对签发者、受众、有效期、事件和唯一标识，拒绝重放。按签发者和 sub 清理本地会话，成功返回 200 或 204。
+
+用两个应用验证统一退出。服务端先撤销身份授权，再按客户端去重发送。回调失败可查 `sso.logout.failed`。本轮没有自动重试，仍要通过 userinfo 核验身份。撤销条数不能用作通知成功数。
