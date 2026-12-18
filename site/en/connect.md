@@ -138,3 +138,11 @@ if (result.state === 'paused') console.log(result.reason)
 ```
 
 A mismatch or open questions pause the run without exposing the request function. Only human_review allows a user to request confirmation as above. Admin confirmation remains separate. Retry selected transport failures 0–2 times with the same requestId. Stop on denial, stale data or invalid model output. Keep tokens, links and raw previews out of logs.
+
+## Preview module changes in your editor
+
+After connecting the development MCP server, try this request.
+
+> Call discover_modules to inspect purchase and stock dependencies. Use preview_profile to keep only member and file, then explain the impact. Use plan_composition to list rollback steps for a stock receipt. Stop at preview.
+
+Provide the complete keep list for built-ins. Use `preview_install` separately for generated modules. These tools do not migrate, grant access or post receipts. See the [stock receipt walkthrough](./codegen.md#module-composition).

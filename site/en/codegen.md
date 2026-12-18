@@ -206,7 +206,7 @@ pnpm jim upgrade before.json after.json --preview fresh.json --check
 
 ### Disable and unregister
 
-Preview with `pnpm jim install after.json --disable`, review, then append `--apply DIGEST`. Once disabled with no dependents, preview and confirm `--uninstall` separately. Both steps keep source files, migrations and database rows. Rebuild and restart, then review old menus and grants. Registering again supplies default line labels in both languages. Manual translations take priority.
+Preview with `pnpm jim install after.json --disable`, review, then append `--apply DIGEST`. Once disabled with no unarchived required dependents, preview and confirm archival with `--uninstall` separately. Both steps keep source files, migrations and database rows. Rebuild and restart, then review old menus and grants. Registering again supplies default line labels in both languages. Manual translations take priority.
 
 Local tools can subscribe to `jim.module.lifecycle` via Node diagnostics_channel. The same process receives id, event and digest after a successful change. Previews, no-ops and failures do not publish.
 
@@ -281,3 +281,57 @@ After approval, replace DIGEST with the latest preview value in `pnpm jim instal
 | Preview and apply `pnpm jim install stock.json --disable`, rebuild and restart | Stock disappears. Existing purchases remain readable, Add disappears and a direct add request returns 403 |
 | Disable purchases | The menu, effective permissions and dictionary disappear. Data and saved grants remain |
 | Register stock and purchase again | After rebuild and restart, only users with current grants regain the actions |
+
+## Module lifecycle and stock receipts {#module-composition}
+
+### Keep members, CMS and files
+
+In development, open Developer tools → Code generation → Module inventory → Dependencies. Select CMS. The required list includes member because it needs sites. Select stock. If purchasing declares stock as optional, purchasing appears under potentially limited modules. Check the module list for affected permissions. The graph is read-only.
+
+Run the first two lines in the built server. Only run the third after review, replacing DIGEST with the second command’s digest.
+
+```sh
+pnpm jim profile
+pnpm jim profile member,file
+pnpm jim profile member,file --apply DIGEST
+```
+
+**Supply the complete set of optional modules to keep.** Members bring in CMS. This example disables the sample orders and suppliers. Call the development MCP tool `preview_profile` with `{"modules":["member","file"]}`. Omit modules to inspect the current selection. An empty array means CLI `none`. Disabling file endpoints retains internal storage. Check upload screens first. Rebuild, restart and refresh the session to verify menus and endpoints. Tables are preserved.
+
+### Disable, archive and restore a generated module
+
+1. Keep stock.json and the source files. Preview `pnpm jim install stock.json --disable`. After review append `--apply DIGEST` to the same command. Purchasing should remain readable while the gated add action becomes unavailable.
+2. Once no unarchived module requires stock, preview `pnpm jim install stock.json --uninstall`. Review the new digest before applying. A repeated preview should report `unchanged`.
+3. Restore with the original spec using `pnpm jim install stock.json`, previewing before applying. After each change rebuild both projects, migrate in the approved environment, run `pnpm menus:local` and restart. Archival flags matching menus and buttons. IDs, grants and business records remain intact. Review old roles before restoring access.
+
+### Recover a write across two modules
+
+Save this as receive.json in server. Run `pnpm jim compose receive.json` or pass the JSON as `plan` to the development MCP tool `plan_composition`. Both validate the plan and show rollback order. Neither checks inventory or posts a receipt.
+
+```json
+{
+  "name": "receiveStock",
+  "mode": "saga",
+  "steps": [
+    { "action": "purchase.post", "compensate": "purchase.reverse" },
+    { "action": "stock.add", "compensate": "stock.remove", "timeoutMs": 5000, "retries": 2 }
+  ]
+}
+```
+
+Import `CompositionModule` in your module and inject `CompositionRunner`. Import the `LocalAction` type from `src/core/composition/runner.ts` and implement the four handlers below. Verify the actor, organization, record scope and approval state in the trusted host before running in a system context. Register normal-risk permissions in code. Keep plans and actions under server control.
+
+```ts
+const actions = new Map<string, LocalAction>([
+  ['purchase.post', { permission: 'purchase:receipt:add', execute: post }],
+  ['purchase.reverse', { permission: 'purchase:receipt:update', execute: reverse }],
+  ['stock.add', { permission: 'stock:item:add', execute: addStock }],
+  ['stock.remove', { permission: 'stock:item:update', execute: removeStock }]
+])
+const result = await runner.run(plan, receiptNo, { sku, quantity }, actions)
+```
+
+- Handlers receive `{ manager, input, signal, key }`. Use the supplied transaction manager with tenant, row and field checks. Avoid direct notifications, payments or remote writes. A rule like `"when":{"field":"approved","equals":true}` only gates one step. Check prerequisites for the entire receipt in the host.
+- Use `atomic` without compensate for a single database transaction. With `saga`, register compensation for every step. Throw `RetryStep` for transient errors. Timeout signals cancellation and waits for the handler to finish before rollback. Set limits on blocking operations too.
+- Stock gets up to three attempts here. For `paused`, repeat with the same actor, key, inputs and plan, passing `'resume'` or `'cancel'` as the fifth argument. Permanent business failure compensates committed steps in reverse order. Interrupted compensation stays `compensating`. Restore access or database availability and reuse the same key. The host handles database errors and schedules retries.
+- Verify in isolation. Replaying a successful receipt should increment stock just once. Permanent stock failure should reverse the purchase with no stock added. Changing quantity under the same key must fail.

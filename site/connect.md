@@ -138,3 +138,11 @@ if (result.state === 'paused') console.log(result.reason)
 ```
 
 条件不符或模型提出疑问时，不提供申请确认的方法。只有 human_review 才能按上文由用户点按申请确认，后台仍需独立确认。只对指定网络异常重试 0–2 次，复用原 requestId。拒绝授权、版本变化、模型输出异常时停止。不要把确认链接、令牌和原始预览写入日志。
+
+## 在编辑器里预览模块变更
+
+连接开发 MCP 后，可以这样提问：
+
+> 调用 discover_modules 列出采购和库存的依赖。用 preview_profile 预览仅保留 member 和 file 的影响。用 plan_composition 检查采购入库的失败补偿，列出回退顺序，停在预览。
+
+内置模块用完整保留清单，生成模块单独用 `preview_install`。工具不会代为迁移、改变授权或入库。见[采购入库示例](./codegen.md#module-composition)。
