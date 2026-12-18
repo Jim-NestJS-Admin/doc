@@ -547,7 +547,7 @@
 
 ## 定时任务与队列 {#tasks}
 
-[查看操作指南](./tasks) · 17 个接口
+[查看操作指南](./tasks) · 24 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
@@ -557,6 +557,13 @@
 | `POST /admin/task/composition/page` | `taskCompositionPage` | `task:composition:page` |
 | `POST /admin/task/composition/request-recovery` | `taskCompositionRequest` | `task:composition:request` |
 | `POST /admin/task/composition/resume` | `taskCompositionResume` | `task:composition:resume` |
+| `POST /admin/task/import/download` | `crudImportDownload` | — |
+| `POST /admin/task/import/history` | `crudImportHistory` | — |
+| `POST /admin/task/import/preview` | `crudImportPreview` | — |
+| `POST /admin/task/import/retry` | `crudImportRetry` | — |
+| `POST /admin/task/import/status` | `crudImportStatus` | — |
+| `POST /admin/task/import/submit` | `crudImportSubmit` | — |
+| `POST /admin/task/import/template` | `crudImportTemplate` | — |
 | `POST /admin/task/plan/detail` | `taskPlanDetail` | `task:plan:page` |
 | `GET /admin/task/plan/options` | `taskPlanOptions` | `task:plan:page` |
 | `POST /admin/task/plan/page` | `taskPlanPage` | `task:plan:page` |

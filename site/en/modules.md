@@ -82,3 +82,7 @@ Generate a module such as `studio/widget` in an isolated copy. Leave app.module.
 | Restore | Menu IDs remain stable. Recheck account access. |
 
 The module supplies its dictionaries. Archiving retains source files, business data and grant relationships. Preview reordered steps in the composition editor. The host validates mandatory order. Missing required dependencies and cycles block assembly.
+
+## Verify deactivation
+
+In an isolated project, record menu and button IDs, routes, permissions and dictionaries. Preview and apply disable, archive, repeated archive and restore. Rebuild, sync test menus and restart each time. Disabled routes return 404. Menus, permissions and module dictionaries disappear. Archiving preserves records. The second archive should produce no registry changes. Check original IDs and business data after restoration. Built-in examples use a separate profile. Selecting member includes CMS. Internal storage remains available when the file center UI is disabled.

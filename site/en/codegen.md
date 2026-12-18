@@ -497,3 +497,13 @@ Use a fresh preview_spec result in the second step. All files must be unchanged.
 Go to **Developer tools → Code generation → New module**. When importing tables, select the parent first. TableIntrospection reads schema metadata. CodegenService owns persistence and file writes.
 
 Review each preview file. For example, four new files and one manually maintained page should show four creates, zero overwrites and one skip. A changed preview fingerprint clears overwrite selections. Review the diff again. Refresh stale previews after editing a spec. See `src/views/dev/codegen/useSpecDelivery.ts` for the client state.
+
+## Enable spreadsheet creation
+
+Use the import field selector in the single-table wizard options. Pick up to 40 distinct regular string, text, boolean or int properties. Include required fields without defaults and exclude fields with field permissions. Omit importFields to keep importing off.
+
+```json
+{ "options": { "importFields": ["name", "enabled"] } }
+```
+
+Merge this fragment into the full spec. Run `pnpm jim import-plan ./supplier.json` and preview the generated `@CrudController`. Existing deployments need migration `1814906215553-ImportJob`. Use the standard single-table create path and review hooks for effects outside the transaction. See [import steps](./crud.md).

@@ -61,3 +61,15 @@ Run in `admin` to check types and execute frontend tests. Then use the full chec
 pnpm typecheck
 pnpm test
 ```
+
+## Include a local regression check before release
+
+Build server first. Capture the stable build with the first command, then the candidate on the same machine with the same configuration and load. Use an authorized isolated port and allow for rate limits. Save raw JSON without package manager banners.
+
+```sh
+node dist/scripts/jim.js benchmark 3000 > baseline.json
+node dist/scripts/jim.js benchmark 3000 > current.json
+pnpm jim release-check .env.production --compare baseline.json current.json
+```
+
+Each run warms up once, then sends 200 requests to /health at concurrency 8. Failed requests, incompatible loads or invalid files block comparison. A candidate P95 above `max(baseline × 1.25, baseline + 5 ms)` triggers `benchmark.regression`. With a 12 ms baseline, 17 ms passes and 18 ms fails. Use `pnpm jim benchmark 3000 --baseline baseline.json` for a live comparison. The release check also validates production settings, both builds and the API contract. It does not deploy. Measure business endpoints separately.
