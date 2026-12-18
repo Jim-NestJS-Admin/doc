@@ -223,3 +223,61 @@ pnpm jim install purchase.json --adopt --optional stock/item
 第一条安装命令用于新模块，最后一条仅用于已经手工登记的生成模块。开发 MCP 的 `preview_install` 接收 `optional: ["stock/item"]` 和 `adopt: true`。查看 `optionalDependencies`。如果 available 为 false，业务代码应省略库存功能，可用 Nest 的可选 provider 注入，避免静态引用缺失模块。强依赖仍用 `--requires`，依赖环会报错。
 
 接管仅支持独立静态导入和独立登记行。检查 app.module.ts、bootstrap-local.ts、navigation.ts 删除的行及三个登记文件的差异。条件导入、别名和额外引用应先人工核对。确认后原命令追加 `--apply DIGEST`，重新构建并检查路由。不会执行数据库迁移、删表或改变角色。
+
+## 从模块清单检查依赖 {#plugin-list}
+
+假设采购单必须校验库存才能新增，但库存模块停用时，同事仍要查历史采购单。下面演示如何只暂停「新增」。如果库存仅用来显示提示，就不声明 `gates`。
+
+### 1. 找到采购模块
+
+开发环境开启 `CODEGEN_ENABLED` 后，以有 `dev:codegen:list` 权限的账号打开「开发工具 → 代码生成 → 模块清单」。搜索模块名、权限码或字典，展开一行查看菜单路径和依赖。清单只读，生产环境不装配该接口。
+
+- **待登记** 表示已发现菜单和源码。**独立注册** 表示运行中已经有相应控制器，请核对是否需要接管。
+- **待同步** 表示登记、声明或运行状态不一致。重新预览并核对构建版本。**文件不完整** 时检查入口与必选依赖。
+- **部分可用** 表示缺少可选依赖，展开后可以看到暂停的操作。**已停用** 保留原始记录。
+
+### 2. 为采购声明库存依赖
+
+本例用生成器创建 `lab/stock` 与 `lab/purchase`，采购权限前缀为 `lab:purchase`。在生成的 `purchase.menu.json` 旁添加 `server/src/modules/lab/purchase.plugin.json`。不要修改生成的登记文件。
+
+```json
+{
+  "version": 1,
+  "optional": ["lab/stock"],
+  "gates": [
+    { "permission": "lab:purchase:add", "needs": "lab/stock" }
+  ],
+  "dictionaries": [
+    {
+      "code": "sys.plugin.lab.purchase.status",
+      "name": "采购状态",
+      "items": [{ "value": "draft", "label": "草稿" }]
+    }
+  ]
+}
+```
+
+- `requires` 中的模块必须先登记并启用。存在循环或直接停用被依赖模块时，预览会报错。
+- `optional` 只引用受安装清单管理的模块。对应模块缺失或停用时，`gates` 仅暂停当前模块已声明的按钮权限。不能绑定页面、其他模块或未声明的依赖。服务层使用可选注入，避免静态导入不存在的代码。
+- `sys.plugin.<模块>.<业务>.<名称>` 使用组件键的两段。只读共享选项随构建装配，出现在生成器字典目录和 CRUD 字典读取中。字段的 `dictCode` 填该编码即可。不要放租户私有数据。停用后不再提供这些选项，无须清空字典表。
+
+### 3. 预览、登记与验证
+
+在 server 目录运行。这里的 `purchase.json` 是生成时使用的 ModuleSpec。
+
+```bash
+pnpm build
+pnpm jim discover
+pnpm jim install purchase.json
+```
+
+也可以让开发 MCP 先调用 `discover_modules`，再调用 `preview_install`。检查 `optionalDependencies`、`blockedPermissions` 和文件变更。离线发现无法确认服务是否已加载手工登记的控制器。
+
+确认差异后，执行 `pnpm jim install purchase.json --apply DIGEST`，把 DIGEST 换成最新预览值。首次接入或接口变更时，先在 server 执行 `pnpm openapi:export`，再到相邻的 admin 目录执行 `pnpm gen:api`。缺了这步，菜单可能已出现，但列表找不到对应接口。重建前后端，在获准的本机库单独执行迁移、`pnpm menus:local`，检查套餐及角色授权，重启服务并刷新会话。登记命令本身不改库、不授权。
+
+| 检查场景 | 可核对的结果 |
+| --- | --- |
+| 库存和采购已启用 | 有授权的用户可以查看采购单并新增 |
+| 预览并应用 `pnpm jim install stock.json --disable` 后重建重启 | 库存菜单消失。采购仍可查，新增按钮消失，新增请求返回 403 |
+| 停用采购 | 菜单、有效权限和模块字典退出，历史数据及人工授权保留 |
+| 依次重新登记库存、采购 | 重新构建并启动后，只有仍有授权的用户恢复相应操作 |

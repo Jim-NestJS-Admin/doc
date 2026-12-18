@@ -64,6 +64,7 @@
   ["POST","/admin/dev/codegen/import-spec","devCodegenImportSpec","dev:codegen:save"],
   ["POST","/admin/dev/codegen/info","devCodegenInfo","dev:codegen:list"],
   ["POST","/admin/dev/codegen/list","devCodegenList","dev:codegen:list"],
+  ["POST","/admin/dev/codegen/plugins","devCodegenPlugins","dev:codegen:list"],
   ["POST","/admin/dev/codegen/preview","devCodegenPreview","dev:codegen:save"],
   ["POST","/admin/dev/codegen/preview-spec","devCodegenPreviewSpec","dev:codegen:save"],
   ["POST","/admin/dev/codegen/save","devCodegenSave","dev:codegen:save"],

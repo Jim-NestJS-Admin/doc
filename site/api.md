@@ -105,7 +105,7 @@
 
 ## 代码生成 {#codegen}
 
-[查看操作指南](./codegen) · 17 个接口
+[查看操作指南](./codegen) · 18 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
@@ -116,6 +116,7 @@
 | `POST /admin/dev/codegen/import-spec` | `devCodegenImportSpec` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/info` | `devCodegenInfo` | `dev:codegen:list` |
 | `POST /admin/dev/codegen/list` | `devCodegenList` | `dev:codegen:list` |
+| `POST /admin/dev/codegen/plugins` | `devCodegenPlugins` | `dev:codegen:list` |
 | `POST /admin/dev/codegen/preview` | `devCodegenPreview` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/preview-spec` | `devCodegenPreviewSpec` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/save` | `devCodegenSave` | `dev:codegen:save` |
