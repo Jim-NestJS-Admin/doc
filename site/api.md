@@ -536,10 +536,12 @@
 
 ## 定时任务与队列 {#tasks}
 
-[查看操作指南](./tasks) · 11 个接口
+[查看操作指南](./tasks) · 13 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
+| `POST /admin/task/composition/page` | `taskCompositionPage` | `task:composition:page` |
+| `POST /admin/task/composition/resume` | `taskCompositionResume` | `task:composition:resume` |
 | `POST /admin/task/plan/detail` | `taskPlanDetail` | `task:plan:page` |
 | `GET /admin/task/plan/options` | `taskPlanOptions` | `task:plan:page` |
 | `POST /admin/task/plan/page` | `taskPlanPage` | `task:plan:page` |

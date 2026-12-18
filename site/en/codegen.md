@@ -335,3 +335,78 @@ const result = await runner.run(plan, receiptNo, { sku, quantity }, actions)
 - Use `atomic` without compensate for a single database transaction. With `saga`, register compensation for every step. Throw `RetryStep` for transient errors. Timeout signals cancellation and waits for the handler to finish before rollback. Set limits on blocking operations too.
 - Stock gets up to three attempts here. For `paused`, repeat with the same actor, key, inputs and plan, passing `'resume'` or `'cancel'` as the fifth argument. Permanent business failure compensates committed steps in reverse order. Interrupted compensation stays `compensating`. Restore access or database availability and reuse the same key. The host handles database errors and schedules retries.
 - Verify in isolation. Replaying a successful receipt should increment stock just once. Permanent stock failure should reverse the purchase with no stock added. Changing quantity under the same key must fail.
+
+## Ship transfers and inventory together {#parallel-transfer}
+
+Suppose you generated transfers and stock balances. Users must still read transfers when inventory is offline, but creating transfers requires inventory. If execution stops, operators need to know which updates committed and whether they can continue.
+
+### 1. Register both modules
+
+Keep server and admin side by side. With a complete ModuleSpec in `server/transfer.json`, run this Node.js snippet from server. It assumes module transfer and business name order. It refuses to overwrite an existing declaration.
+
+```js
+// server
+const fs = require('node:fs')
+const spec = JSON.parse(fs.readFileSync('transfer.json', 'utf8'))
+const path = 'src/modules/transfer/order.jim.json'
+fs.writeFileSync(path, JSON.stringify({ state: 'enabled', spec }, null, 2), { flag: 'wx' })
+```
+
+Repeat for `src/modules/warehouse/balance.jim.json` with the inventory spec. In `order.plugin.json`, declare inventory as optional and bind the create permission as described above. Declarations alone cannot generate the business code or grant access.
+
+1. Run `pnpm build`, then `pnpm jim sync` in server. The development MCP equivalent is `preview_module_sync` with `{}`. Inspect permissions and dictionaries in `events`, registry paths in `files`, newly restricted permissions in `blockedAdded` and lifted restrictions in `blockedRemoved`.
+2. After review, substitute the digest in `pnpm jim sync --apply DIGEST`. Run `pnpm jim sync --check` to fail on outstanding differences. The `module.sync` check is also part of `pnpm jim doctor`. Preview again if the digest changes.
+3. With approval for the local test database, run `pnpm migration:local` and `pnpm menus:local`. Verify package and role grants. Export OpenAPI, regenerate the admin client, rebuild and restart both applications. Registration leaves the database and grants untouched.
+4. Set inventory to `disabled` and repeat the steps above. Check that reading transfers still works while creating them is blocked. To archive, change the disabled module to `archived`. Tables, menu IDs and existing grants remain intact. Restore with `enabled`, sync again and verify menus and dictionaries. Removing a declaration leaves the registration intact.
+
+### 2. Preview a transfer
+
+Save the following as `move-plan.json`. Run `pnpm jim compose move-plan.json` from server or pass its contents as the `plan` argument to the development MCP tool `plan_composition`.
+
+```json
+{
+  "name": "WarehouseTransfer",
+  "mode": "saga",
+  "steps": [
+    { "action": "transfer.post", "compensate": "transfer.reverse" },
+    { "action": "warehouse.out", "after": ["transfer.post"], "compensate": "warehouse.restore" },
+    { "action": "warehouse.in", "after": ["transfer.post"], "compensate": "warehouse.remove" },
+    { "action": "transfer.close", "after": ["warehouse.out", "warehouse.in"], "compensate": "transfer.reopen" }
+  ]
+}
+```
+
+Expect three batches in `waves`. Post the transfer, update both warehouses in parallel, then close the transfer after both branches finish. Use this only if each warehouse update can commit independently. If both balances must always change together, use `atomic`, omit all `after` and `compensate` properties and run sequentially in one transaction.
+
+- In `saga`, omitting `after` depends on the previous step. An empty array declares a root. Each batch waits for at most four concurrent actions. A skipped condition skips only that action. Unknown, duplicate and circular dependencies are rejected.
+- Use the provided manager so the action and its checkpoint commit together. Parallel batches have a 150-second lease. A previous owner cannot commit after takeover. Actions must cooperate with timeout cancellation. Keep external payments and messaging out of these transactions.
+
+### 3. Enable recovery for the original operator
+
+Import `CompositionModule` from `src/core/composition/composition.module.ts`. Inject the registry and register a resolver at startup. This wiring example assumes your module provides `transfers` and `transferActions`. Find the original snapshot by tenant, actor, current organization and `runKey` (SHA-256 of the JSON array containing plan name and original business key). Recheck row access and business state. Do not substitute a modified record for the original input.
+
+```ts
+import { CompositionRegistry } from '../../core/composition/monitor.js'
+
+function registerTransfers(registry: CompositionRegistry) {
+  registry.register('WarehouseTransfer', async ({ runKey }) => {
+    const original = await transfers.loadAuthorizedSnapshot(runKey)
+    return {
+      plan: original.plan,
+      key: original.businessKey,
+      input: original.input,
+      actions: transferActions
+    }
+  })
+}
+```
+
+Open **Task Center → Orchestration**, filter by **Paused**, check the run ID, committed steps and last failure. Fix the cause, click **Resume** and confirm. Recovery verifies the original plan, input, identity, version and current permissions. Compensating runs continue reversing committed steps. You see only your own runs in the current organization.
+
+| Symptom | Check |
+| --- | --- |
+| Missing menu or empty list | Verify migration 1814906215548, menu registration and `task:composition:page`. Platform sessions can have no current organization. |
+| No resume button | Verify `task:composition:resume`, resolver registration, run state and active lease. Completed, compensated and failed are terminal. |
+| Recovery rejected | Refresh the row and check snapshot and permissions. Avoid replaying under another key. |
+
+Start an isolated test with 10 units in A and 0 in B. Move 3. If the outbound step commits and the inbound step pauses, balances should be 7 and 0. Cancelling confirmation keeps them unchanged. Successful recovery yields 7 and 3. Permanent rejection of the inbound step should compensate back to 10 and 0.

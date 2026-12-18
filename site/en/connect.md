@@ -146,3 +146,7 @@ After connecting the development MCP server, try this request.
 > Call discover_modules to inspect purchase and stock dependencies. Use preview_profile to keep only member and file, then explain the impact. Use plan_composition to list rollback steps for a stock receipt. Stop at preview.
 
 Provide the complete keep list for built-ins. Use `preview_install` separately for generated modules. These tools do not migrate, grant access or post receipts. See the [stock receipt walkthrough](./codegen.md#module-composition).
+
+### Connect multiple modules
+
+Ask your development MCP client to “Call preview_module_sync and list registry, dictionary and permission changes. Use plan_composition to inspect parallel transfer steps and compensation order. Preview only.” Review the output, then follow the [transfer and inventory walkthrough](./codegen#parallel-transfer) to apply it with the CLI. Operators confirm recovery in the admin UI.

@@ -41,3 +41,11 @@ console.table(data.items)
 ```
 
 [Requests and permissions](./api#tasks)
+
+## Recover a paused transfer
+
+1. Open **Task center → Orchestration** and select **Paused**. Find your run by ID. The list is scoped to your current organization.
+2. Review **Committed steps** and **Last failure**. If stock already left the source warehouse, investigate the destination failure before taking action. Avoid creating a second transfer.
+3. Once the cause is resolved, click **Resume**, confirm and refresh. **Compensated** means earlier writes have been reversed. If the button is missing, check permissions and the module's recovery handler.
+
+See [parallel transfers](./codegen#parallel-transfer) for integration, recovery drills and balance checks.

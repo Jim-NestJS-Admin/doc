@@ -146,3 +146,7 @@ if (result.state === 'paused') console.log(result.reason)
 > 调用 discover_modules 列出采购和库存的依赖。用 preview_profile 预览仅保留 member 和 file 的影响。用 plan_composition 检查采购入库的失败补偿，列出回退顺序，停在预览。
 
 内置模块用完整保留清单，生成模块单独用 `preview_install`。工具不会代为迁移、改变授权或入库。见[采购入库示例](./codegen.md#module-composition)。
+
+### 一次接入多个模块
+
+向开发 MCP 发送「调用 preview_module_sync，列出登记、字典和权限变化。再用 plan_composition 检查调拨任务的并行步骤和补偿顺序。仅预览。」核对输出后按[调拨与库存操作指南](./codegen#parallel-transfer)用 CLI 应用。开发 MCP 不代替后台确认恢复。
