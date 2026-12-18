@@ -206,7 +206,7 @@ pnpm jim upgrade before.json after.json --preview fresh.json --check
 
 ### 停用和移除
 
-先用 `pnpm jim install after.json --disable` 预览，核对后追加 `--apply DIGEST`。没有依赖方且已停用时才能用 `--uninstall` 另行预览、确认移除登记。两步都保留源码、迁移文件和库中数据。重建重启，单独核对旧菜单与授权。重新登记时生成中英文默认明细标签，手工翻译优先。
+先用 `pnpm jim install after.json --disable` 预览，核对后追加 `--apply DIGEST`。无未归档的必选依赖方且已停用时才能用 `--uninstall` 另行预览、确认归档登记。两步都保留源码、迁移文件和库中数据。重建重启，单独核对旧菜单与授权。重新登记时生成中英文默认明细标签，手工翻译优先。
 
 本机工具可用 Node 的 diagnostics_channel 订阅 `jim.module.lifecycle`。成功写入后同一进程收到 id、event 和 digest。预览、无变化和失败不会发布。
 
@@ -281,3 +281,57 @@ pnpm jim install purchase.json
 | 预览并应用 `pnpm jim install stock.json --disable` 后重建重启 | 库存菜单消失。采购仍可查，新增按钮消失，新增请求返回 403 |
 | 停用采购 | 菜单、有效权限和模块字典退出，历史数据及人工授权保留 |
 | 依次重新登记库存、采购 | 重新构建并启动后，只有仍有授权的用户恢复相应操作 |
+
+## 拆装模块与采购入库 {#module-composition}
+
+### 保留会员、内容和文件
+
+在开发环境打开「开发工具 → 代码生成 → 模块清单 → 依赖关系」。选中内容管理，看到「需先停用 member」就说明会员仍依赖站点。选中库存物料时，若采购将库存声明为可选依赖，采购显示在「可能部分受限」。切回模块列表检查具体权限。此处只读。
+
+在已构建的 server 运行前两行。第三行仅在确认后执行，DIGEST 用第二行返回的摘要替换。
+
+```sh
+pnpm jim profile
+pnpm jim profile member,file
+pnpm jim profile member,file --apply DIGEST
+```
+
+**第二行列出全部要保留的可选模块**。会员自动带入 CMS，示例订单和供应商会停用。开发 MCP 的 `preview_profile` 接受 `{"modules":["member","file"]}`。省略 modules 只查看当前选择，空数组相当于 CLI 的 `none`。关闭文件入口仍保留内部存储服务，先检查上传页面。应用后重建并重启，刷新会话核验菜单和接口。更改不会删除表。
+
+### 暂停、归档和恢复生成的库存模块
+
+1. 保留 stock.json 和源码。先预览 `pnpm jim install stock.json --disable`。确认后在原命令追加 `--apply DIGEST`。检查采购仍可查询，依赖库存的新增按钮不可用。
+2. 没有未归档的必选依赖方时，再预览 `pnpm jim install stock.json --uninstall`。核对新摘要后单独应用。重复预览应为 `unchanged`。
+3. 恢复时用原规格 `pnpm jim install stock.json` 再次预览和应用。每次应用后重建两端，在获准的环境执行迁移并运行 `pnpm menus:local`，重启服务。归档只标记匹配的菜单和按钮，保留原 ID、授权关系和单据。恢复前复核旧角色是否应继续访问。
+
+### 两个模块一起写入时如何恢复
+
+在 server 将下例保存为 receive.json，执行 `pnpm jim compose receive.json`，也可以将文件内容放入开发 MCP 的 `plan_composition` 参数 `plan`。两者都只校验配置和显示回退顺序，不检查实际库存，也不会写单。
+
+```json
+{
+  "name": "receiveStock",
+  "mode": "saga",
+  "steps": [
+    { "action": "purchase.post", "compensate": "purchase.reverse" },
+    { "action": "stock.add", "compensate": "stock.remove", "timeoutMs": 5000, "retries": 2 }
+  ]
+}
+```
+
+在业务模块导入 `CompositionModule`，注入 `CompositionRunner`。下例的 `LocalAction` 来自 `src/core/composition/runner.ts`，四个函数由项目实现。宿主先核验当前办理人、组织、单据范围和审批状态，在可信 system 上下文里执行。只使用代码登记的普通风险权限，不能把动作或计划交给外部请求指定。
+
+```ts
+const actions = new Map<string, LocalAction>([
+  ['purchase.post', { permission: 'purchase:receipt:add', execute: post }],
+  ['purchase.reverse', { permission: 'purchase:receipt:update', execute: reverse }],
+  ['stock.add', { permission: 'stock:item:add', execute: addStock }],
+  ['stock.remove', { permission: 'stock:item:update', execute: removeStock }]
+])
+const result = await runner.run(plan, receiptNo, { sku, quantity }, actions)
+```
+
+- 领域函数接收 `{ manager, input, signal, key }`。用传入的事务管理器访问当前租户的数据，遵守字段与行权限。禁止直接发消息、付款或写远程服务。步骤可用 `"when":{"field":"approved","equals":true}`，条件只跳过该步骤，整单前置校验放在宿主。
+- 同库整体回滚用 `atomic`，省略所有 compensate。分步提交用 `saga`，每步必须有补偿。临时错误抛 `RetryStep`。超时会触发 signal，等待动作结束后回滚，阻塞调用需要自身的超时控制。
+- 本例入库最多尝试三次。若返回 `paused`，排障后以相同身份、键、输入和计划重调，第五个参数传 `'resume'` 或 `'cancel'`。永久业务失败按已完成步骤逆序补偿。补偿中断时保留 `compensating`，恢复权限或数据库后沿用原键继续。数据库异常由宿主处理，无自动后台重放。
+- 在隔离库检查结果。入库成功后用同键再次调用，库存只增一次。入库永久失败时采购应已冲销、库存无新增。用同键更换数量应被拒绝。
