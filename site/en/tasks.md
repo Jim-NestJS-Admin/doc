@@ -49,3 +49,9 @@ console.table(data.items)
 3. Once the cause is resolved, click **Resume**, confirm and refresh. **Compensated** means earlier writes have been reversed. If the button is missing, check permissions and the module's recovery handler.
 
 See [parallel transfers](./codegen#parallel-transfer) for integration, recovery drills and balance checks.
+
+## Did recovery deduct inventory twice?
+
+Apply migration `1814906215549`. Open **Task Center → Orchestration → History** for your run in the current organization. Read from the bottom up. Look for one outbound commit, an inbound failure, a recovery request and an inbound commit. Verify the final balances. Compensation reverses committed effects. A retry attempts the operation again.
+
+For `POST /admin/task/composition/history` send `{"id":"42"}`. Results are newest first, up to 20 events. For more, pass the last event ID as `before`. The response contains event IDs, timestamps, event kinds, actions and failure categories. Earlier runs have no backfilled events.

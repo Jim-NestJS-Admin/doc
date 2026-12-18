@@ -180,3 +180,7 @@ if (current && current.state !== 'completed' && operatorApproved) {
 每次成功推进后，Redis 将版本和带密钥的摘要保留 24 小时。不会存业务原文和令牌。恢复时重新发起只读 get，跳过已确认的暂停点。数据变化、字段隐藏、撤权或并发版本冲突会阻止继续。检查点失效后须重新确认新任务。审批送审仍走原有人工确认流程。
 
 **撤权练习**　在测试租户使用普通账号完成 PKCE 授权，核对隐藏字段不出现在 get 返回中。暂停后到「个人中心 → 我的授权」单独撤销对应业务授权。原令牌再次请求应返回 401，不能继续读取供应商。
+
+### 停用前让助手检查权限
+
+向开发 MCP 的 `preview_module_sync` 传 `{"target":{"source":"warehouse/balance","state":"disabled"}}`，请助手分别列出直接变更、依赖方、新增受限权限。预览不会保存或授权。再用 `plan_composition` 的 `policy` 核对模块的必经动作。参见[领用单示例](./codegen#module-state)。

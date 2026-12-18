@@ -342,17 +342,7 @@ Suppose you generated transfers and stock balances. Users must still read transf
 
 ### 1. Register both modules
 
-Keep server and admin side by side. With a complete ModuleSpec in `server/transfer.json`, run this Node.js snippet from server. It assumes module transfer and business name order. It refuses to overwrite an existing declaration.
-
-```js
-// server
-const fs = require('node:fs')
-const spec = JSON.parse(fs.readFileSync('transfer.json', 'utf8'))
-const path = 'src/modules/transfer/order.jim.json'
-fs.writeFileSync(path, JSON.stringify({ state: 'enabled', spec }, null, 2), { flag: 'wx' })
-```
-
-Repeat for `src/modules/warehouse/balance.jim.json` with the inventory spec. In `order.plugin.json`, declare inventory as optional and bind the create permission as described above. Declarations alone cannot generate the business code or grant access.
+Keep server and admin side by side. The generator now includes `src/modules/transfer/order.jim.json` and `src/modules/warehouse/balance.jim.json` in the respective previews. Look for the full spec under `spec` and the desired state under `state`. Regeneration preserves a disabled or archived target. For older modules, review the original spec and add a missing declaration with `{ "state": "enabled", "spec": … }` only if the module is enabled. Use `order.plugin.json` to gate creation on inventory availability.
 
 1. Run `pnpm build`, then `pnpm jim sync` in server. The development MCP equivalent is `preview_module_sync` with `{}`. Inspect permissions and dictionaries in `events`, registry paths in `files`, newly restricted permissions in `blockedAdded` and lifted restrictions in `blockedRemoved`.
 2. After review, substitute the digest in `pnpm jim sync --apply DIGEST`. Run `pnpm jim sync --check` to fail on outstanding differences. The `module.sync` check is also part of `pnpm jim doctor`. Preview again if the digest changes.
@@ -410,3 +400,42 @@ Open **Task Center → Orchestration**, filter by **Paused**, check the run ID, 
 | Recovery rejected | Refresh the row and check snapshot and permissions. Avoid replaying under another key. |
 
 Start an isolated test with 10 units in A and 0 in B. Move 3. If the outbound step commits and the inbound step pauses, balances should be 7 and 0. Cancelling confirmation keeps them unchanged. Successful recovery yields 7 and 3. Permanent rejection of the inbound step should compensate back to 10 and 0.
+
+## Can people still read requests when inventory is disabled? {#module-state}
+
+Assume `request.plugin.json` declares inventory as optional and gates only the create action. In **Developer tools → Code generation → Module list**, expand inventory, choose Disable and preview the impact. Expect two affected modules and only `issue:request:add` newly restricted. Check the gates if reads are restricted too.
+
+1. Saving the declaration requires write access and confirmation. It changes only the desired state in source. For a new enabled declaration preview the full batch directly. Legacy modules without declarations have no state control.
+2. Alternatively, preview with `pnpm jim sync --module warehouse/balance --state disabled`. After review append `--apply DIGEST` to that command. Skip this step if you saved in the UI.
+3. Run `pnpm jim sync` separately. Inspect `changedModules`, downstream `dependents` and permission differences. After approval use the new batch digest and follow the [build and rollout steps](#parallel-transfer). Verify that existing requests remain visible and creation is denied. Register a disabled state before archiving.
+4. Preview again if the digest expires. Check the dependency graph and CLI diagnostic for required dependencies. Resolve those first.
+
+## Configure steps within one module {#module-policy}
+
+Save this as `plan.json`. Only urgent requests add a note. Validation always precedes submission.
+
+```json
+{
+  "name": "issueApproval",
+  "module": "issue",
+  "mode": "atomic",
+  "steps": [
+    { "action": "issue.check" },
+    { "action": "issue.note", "when": { "field": "urgent", "equals": true }, "retries": 1 },
+    { "action": "issue.submit" }
+  ]
+}
+```
+
+Save `{"scope":"issue","required":["issue.check","issue.submit"]}` as `policy.json`. Run `pnpm jim compose plan.json --policy policy.json` in server or send the same `plan` and `policy` objects to the development MCP tool `plan_composition`. Only `issue.note` should appear under `conditional`. Try adding a condition to the check. Preview should fail.
+
+Enforce the same fixed policy at execution and recovery. This snippet assumes a file in server/src, loaded configuration, an injected runner, server-registered actions and a key derived from the request.
+
+```ts
+import { modulePlan } from './core/composition/plan.js'
+
+const plan = modulePlan('issue', ['issue.check', 'issue.submit'], config)
+await runner.run(plan, key, { urgent: true }, actions)
+```
+
+Only an explicit `RetryStep` or timeout triggers configured retries, up to three. Atomic mode rolls back the entire attempt. See [the transfer example](#parallel-transfer) for cross-module scheduling. Keep host validation in place.

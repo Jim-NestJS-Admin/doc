@@ -105,7 +105,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Code generation {#codegen}
 
-[Read the guide](./codegen) · 18 operations
+[Read the guide](./codegen) · 20 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
@@ -116,6 +116,8 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/dev/codegen/import-spec` | `devCodegenImportSpec` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/info` | `devCodegenInfo` | `dev:codegen:list` |
 | `POST /admin/dev/codegen/list` | `devCodegenList` | `dev:codegen:list` |
+| `POST /admin/dev/codegen/module-impact` | `devCodegenImpact` | `dev:codegen:list` |
+| `POST /admin/dev/codegen/module-state` | `devCodegenState` | `dev:codegen:write` |
 | `POST /admin/dev/codegen/plugins` | `devCodegenPlugins` | `dev:codegen:list` |
 | `POST /admin/dev/codegen/preview` | `devCodegenPreview` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/preview-spec` | `devCodegenPreviewSpec` | `dev:codegen:save` |
@@ -536,10 +538,11 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Schedules and queues {#tasks}
 
-[Read the guide](./tasks) · 13 operations
+[Read the guide](./tasks) · 14 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
+| `POST /admin/task/composition/history` | `taskCompositionHistory` | `task:composition:page` |
 | `POST /admin/task/composition/page` | `taskCompositionPage` | `task:composition:page` |
 | `POST /admin/task/composition/resume` | `taskCompositionResume` | `task:composition:resume` |
 | `POST /admin/task/plan/detail` | `taskPlanDetail` | `task:plan:page` |
