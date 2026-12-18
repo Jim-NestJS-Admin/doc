@@ -73,3 +73,27 @@ pnpm jim release-check .env.production --compare baseline.json current.json
 ```
 
 每轮预热一次，再以 8 并发请求 200 次 /health。任意请求失败、采样口径不符或文件无效都会阻断对比。候选 P95 超过 `max(基线 × 1.25, 基线 + 5 ms)` 时出现 `benchmark.regression`。例如基线 12 ms，17 ms 通过，18 ms 阻断。单独跑 `pnpm jim benchmark 3000 --baseline baseline.json` 可以直接采集并比较。发布检查还会核对生产配置、前后端产物及 API 契约，不会部署。业务接口需另外测。
+
+## 检查业务性能与升级风险 {#business-probe}
+
+健康检查快，审批也一定快吗？在后端目录单独采集登录、单条与整页 CRUD、审批和 MCP 指标。测试会写入数据，先确认连接指向全新的本机隔离测试库和缓存，关闭外部通知，按测试章节完成环境初始化。
+
+```powershell
+$env:JIM_BUSINESS_BENCH = '1'
+try {
+  corepack pnpm test:e2e test/stage6-smoke.e2e-spec.ts -t T198
+} finally {
+  Remove-Item Env:JIM_BUSINESS_BENCH
+}
+```
+
+取输出中 `JIM_BUSINESS ` 后面的 JSON 对象。基线版本保存为 `baseline.json`，候选版本保存为 `current.json`。两次保持机器、测试数据与各组请求次数一致。执行 `pnpm jim compare-business current.json baseline.json`，只分享汇总对象。
+
+- 各组 P95 同时超过基线的 125% 和基线加 5 ms 时失败。最大查询次数增加超过 2 次，或耗时至少 100 ms 的慢查询条数增加，也会失败。
+- 如果整页比单条最多多查 3 次，即使耗时没变也会失败。先排查循环内的关联查询，再做并发压测。小样本只能用来发现回归。
+
+### 升级前先看冲突
+
+先在前后端各自获取目标分支。在后端执行 `pnpm jim upgrade-check origin/main origin/main`。第一个参数是后端目标引用，省略第二个参数只查后端。工具调用 Git 的 `merge-tree --write-tree`，可能生成 Git 对象，工作区和分支保持不变。
+
+若 `valid` 为假，检查未提交改动、实际合并冲突、历史迁移修改或删除、时间戳重复。双方改过同一文件只提示重叠。通过后仍需备份、在隔离库演练迁移并验收页面，工具不会安装依赖或应用升级。

@@ -103,7 +103,7 @@ In User management, select an organization, search by account and reset. The org
 
 Practice in an isolated environment with the supplier module enabled and create permission granted. Ask an administrator to run the import migration and start Redis and the task worker.
 
-1. Open Suppliers and choose **Import → Download template**. Keep the first row and column order. The masked phone number is excluded.
+1. Open Suppliers and choose **Import → Download template**. Reorder columns as needed. Use the property keys or unique server labels. The masked phone number is excluded.
 2. Start on row two with the sample below. Switches accept true/false or 1/0.
 3. Drop the file into the dialog. All rows are validated and the first five are shown. Clear a name to see submission disabled. Download the report. Row identifies the original sheet row, Field identifies the column and Error gives the reason.
 4. Correct the file, select it again, check the count and confirm. Closing the dialog leaves the worker running. Reopen it to see your last 20 jobs for this organization and resource.
@@ -113,7 +113,7 @@ Practice in an isolated environment with the supplier module enabled and create 
 | Test Cedar | true |
 | Test Pine | false |
 
-Use one XLSX worksheet with at most 5,000 data rows and 640 KiB. Expanded entries are limited to 8 MiB and normalized rows to 2 MiB. Split larger files, paste formulas as values and remove links and merged cells. Exports respect filters, visible columns and masking. Use the dedicated import template for new records.
+Use one XLSX worksheet with at most 10,000 data rows, 2 MiB and 120,000 cells including headers. Expanded entries are limited to 20 MiB and normalized rows to 6 MiB. Split larger files, paste formulas as values and remove links and merged cells. Exports respect filters, visible columns and masking. Use the dedicated import template for new records.
 
 | Result | Action |
 | --- | --- |
@@ -121,3 +121,19 @@ Use one XLSX worksheet with at most 5,000 data rows and 640 KiB. Expanded entrie
 | Completed with failed rows | Successful rows remain. Download the report and retry only corrected failed rows in a new file. A rejected row failed a business rule |
 | Interrupted | Check permissions and service health. Resume from the committed cursor within 24 hours of creation |
 | Same content uploaded again | The same tenant, organization, user, resource and normalized content return the previous job. A changed file does not automatically skip past successes |
+
+## Import three rows as two inspection reports {#inspection}
+
+Generate the [inspection module](./codegen.md#inspection-spec), install it, apply its migrations and grant access to test roles. Open Import on the inspection list and download the template. Try these rows in an isolated database. Format the group ID as text. Each row describes one check.
+
+| _group | inspectionNo | inspector | lines.item | lines.result |
+| --- | --- | --- | --- | --- |
+| A | T202-001 | 测试甲 | 安全开关 | 正常 |
+| B | T202-002 | 测试乙 | 温控器 | 已复核 |
+| A | T202-001 | 测试甲 | 绝缘层 | 正常 |
+
+1. Upload the XLSX and preview it. Both A rows belong to the same report even when separated. Column order can change. Exact field keys take precedence over unique display labels. If the two A rows name different inspectors, correct the workbook and upload it again.
+2. Confirm the import. Refresh the list after the job finishes. Expect two drafts with two lines and one line respectively. A group ID is local to the file and accepts up to 128 characters. Each write rechecks access and commits the parent, lines and cursor together. Earlier successful reports survive a later failure.
+3. Open the first draft, check its number and inspector, then submit it for review. Have another authorized reviewer approve it. Import never submits automatically. Short fields share a row when space permits, long text spans the row and narrow screens stack fields. The second draft remains editable.
+
+**Limits**　One child table. This review example accepts 1–200 lines per report. An XLSX can be up to 2 MiB, 20 MiB expanded and 6 MiB normalized, with 10,000 data rows, 40 columns and 120,000 cells including headers. Split larger files between complete reports. List exports respect field access and do not automatically include child fields.

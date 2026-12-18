@@ -73,3 +73,27 @@ pnpm jim release-check .env.production --compare baseline.json current.json
 ```
 
 Each run warms up once, then sends 200 requests to /health at concurrency 8. Failed requests, incompatible loads or invalid files block comparison. A candidate P95 above `max(baseline × 1.25, baseline + 5 ms)` triggers `benchmark.regression`. With a 12 ms baseline, 17 ms passes and 18 ms fails. Use `pnpm jim benchmark 3000 --baseline baseline.json` for a live comparison. The release check also validates production settings, both builds and the API contract. It does not deploy. Measure business endpoints separately.
+
+## Check business performance and upgrade risks {#business-probe}
+
+A fast health check says little about approval latency. Run the following command from the backend to sample login, single-row and full-page CRUD, workflow and MCP requests. This test writes data. Prepare a fresh local test database and isolated cache, disable outbound notifications and verify the test configuration first.
+
+```powershell
+$env:JIM_BUSINESS_BENCH = '1'
+try {
+  corepack pnpm test:e2e test/stage6-smoke.e2e-spec.ts -t T198
+} finally {
+  Remove-Item Env:JIM_BUSINESS_BENCH
+}
+```
+
+Copy only the JSON object after `JIM_BUSINESS `. Save the reference run as `baseline.json` and the candidate run as `current.json`. Keep the machine, fixtures and request counts per group identical. Run `pnpm jim compare-business current.json baseline.json`. Share only the aggregates.
+
+- A group fails if its P95 exceeds both 125% of the baseline and the baseline plus 5 ms. It also fails if its maximum query count rises by more than two or the number of queries taking at least 100 ms increases.
+- Three extra queries for a page compared with a single row will fail even at the same latency. Look for related data loaded in loops. Run a separate load test before making capacity claims.
+
+### Preview an upgrade
+
+Fetch each target branch in its own repository. From the backend, run `pnpm jim upgrade-check origin/main origin/main`. The first ref targets the backend. Omit the second to skip the admin check. Git's `merge-tree --write-tree` can create Git objects while leaving branches and working files untouched.
+
+If `valid` is false, check uncommitted edits, merge conflicts, modified or removed migration history and duplicate timestamps. Overlapping paths alone are advisory. After a pass, back up data, rehearse migrations in isolation and verify the UI. The command neither installs dependencies nor applies the upgrade.

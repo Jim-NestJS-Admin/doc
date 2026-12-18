@@ -226,3 +226,16 @@ Call the development MCP tool `inspect_readiness` with `{}` or run `pnpm jim rea
 Call `inspect_import` with the full ModuleSpec as `spec`. Compare candidates, enabled fields and the create permission. The offline `pnpm jim import-plan supplier` sample defaults to disabled. The actual supplier controller opts into name and enabled. Download the target environment's template to check current access. Keep files and business rows in the admin UI. The development MCP tool cannot submit an import.
 
 Pass the original baseline and current JSON objects to `compare_benchmark` for offline comparison. It makes no network requests. See [testing](./testing.md).
+
+## Which modules need testing after a shared CRUD change?
+
+Call `inspect_impact` on the development MCP server. Supply up to 20 repository-relative paths under `server/src` or `admin/src`.
+
+```json
+{"files":["server/src/core/crud/base.service.ts"]}
+```
+
+1. Check the total, missing paths and up to 50 affected files. The CLI equivalent is `pnpm jim impact server/src/core/crud/base.service.ts` from the backend. Static edges include type imports. Confirm actual calls before treating a cycle as a runtime issue.
+2. Use `audit_module` to check registration, grants and acceptance evidence. For imports, send the spec to `inspect_import` and keep the workbook local.
+3. Once authorized to execute project scripts, call `run_checks` or run `pnpm jim verify` from the backend. Both projects run type checks, lint and unit tests. The admin also checks API and CRUD contracts. Skips count as incomplete. After all eight pass, test access across accounts, imports and review submission.
+4. Pass the two [business test](./testing.md#business-probe) JSON objects to `compare_business` as `current` and `baseline`. Omit scripts, logs, tokens and raw business records.

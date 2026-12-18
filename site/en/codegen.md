@@ -506,4 +506,25 @@ Use the import field selector in the single-table wizard options. Pick up to 40 
 { "options": { "importFields": ["name", "enabled"] } }
 ```
 
-Merge this fragment into the full spec. Run `pnpm jim import-plan ./supplier.json` and preview the generated `@CrudController`. Existing deployments need migration `1814906215553-ImportJob`. Use the standard single-table create path and review hooks for effects outside the transaction. See [import steps](./crud.md).
+Merge this fragment into the full spec. Run `pnpm jim import-plan ./supplier.json` and preview the generated `@CrudController`. Existing deployments need migration `1814906215553-ImportJob`. Use the standard CRUD create path and review hooks for effects outside the transaction. See [import steps](./crud.md).
+
+## Generate a non-priced inspection report {#inspection-spec}
+
+Copy [inspection.json](https://github.com/Jim-NestJS-Admin/skills/blob/main/skills/jim-crud/references/inspection.json) from the Skills repository. The excerpt below shows only the template and options. The parent has a unique inspection number, an inspector and an `enabled` boolean defaulting to true. The server supplies the child foreign key `inspectionId`.
+
+```json
+{
+  "template": "masterDetail",
+  "options": {
+    "scopeEnabled": true,
+    "deleteMode": "soft",
+    "exportEnabled": false,
+    "reviewFields": ["inspectionNo", "inspector"],
+    "reviewLines": { "fields": ["item", "result"] },
+    "importFields": ["inspectionNo", "inspector"],
+    "importDetails": ["item", "result"]
+  }
+}
+```
+
+Choose import columns and review fields independently in the wizard. For inspections, select only the item and result on each line. The snapshot omits monetary totals. Select quantity and unit price together for priced documents such as purchase orders. Save the spec and preview it in the backend with `pnpm jim plan inspection.json --approval`. Check the business source, menu, permissions and migrations before installing the module. [Verify import and approval with three rows](./crud.md#inspection).
