@@ -158,6 +158,7 @@
   ["POST","/admin/oauth/grant/revoke","oauthGrantRevoke","oauth:grant:revoke"],
   ["POST","/admin/oauth/grant/revoke-mine","oauthMyGrantRevoke",""],
   ["GET","/admin/oauth/grant/schema","oauthGrantSchema","oauth:grant:page"],
+  ["POST","/admin/oauth/grant/sign-out-apps","oauthSignOutApps",""],
   ["GET","/admin/oauth/interaction","oauthInteractionDetails",""],
   ["POST","/admin/oauth/interaction/complete","oauthInteractionComplete",""],
   ["POST","/admin/oauth/service-account/create","oauthServiceAccountCreate","oauth:service-account:add"],

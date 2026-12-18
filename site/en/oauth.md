@@ -74,3 +74,11 @@ console.log(data.total)
 ```
 
 [Requests and permissions](./api#oauth)
+
+## Sign out of every SSO application
+
+1. Use the same tenant account on two devices to sign into identity apps A and B. Both calls to `/oauth/userinfo` should return 200.
+2. Open your personal authorizations page and select **Sign out of all SSO apps**. Cancel once to check both apps remain active. Repeat and confirm. The message counts revoked grants, which may include several for one app.
+3. Both apps should receive 401 at their next identity check and destroy their local sessions. Admin sessions, other tenants and business MCP grants remain active.
+
+Send `POST /admin/oauth/grant/sign-out-apps` with a fresh Idempotency-Key. Apps relying solely on a local cookie or an offline ID token cannot sign out immediately. Follow the server-side identity check above.

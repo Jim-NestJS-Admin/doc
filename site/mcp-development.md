@@ -137,3 +137,46 @@ pnpm jim workflow-check flow.json
 成功时 `valid` 为真，`queues` 和 `inboxOnly` 都包含 `warehouse`，`restart` 为 `full`。把 `mode` 改为 `all` 再试，应收到配置错误。涉及表单时一并提供 `fields` 字段元数据和 `delegable` 权限上限。按字段重审设置 `designer.smartReview`，且需使用单人直线节点。
 
 这是离线结构检查。它不查租户成员、数据权限、外部渠道或线上状态，也不会发布。切勿把真实单据、访问令牌或密码放进参数。发布后按[交接和认领步骤](./workflow.md#continuity)做双账号验收。
+
+## 从工单读取供应商 {#pipeline}
+
+假设工单 42 已关联供应商。先确认两种资源对当前普通租户可见，用 `describe_resource` 核对字段。以下是示例资源名，请换成实际登记值。把内容保存为 plan.json。
+
+```json
+{
+  "steps": [
+    { "name": "ticket", "resource": "work.ticket", "id": "42",
+      "fields": ["supplierId", "active"], "pause": true },
+    { "name": "vendor", "resource": "supply.vendor",
+      "id": { "from": "ticket", "field": "supplierId" },
+      "when": { "from": "ticket", "field": "active", "equals": true },
+      "fields": ["name"] }
+  ]
+}
+```
+
+在 server 执行 `pnpm build` 和 `pnpm jim pipeline plan.json`，或将 JSON 放入开发 MCP 工具 `plan_pipeline` 的 plan 参数。它检查最多 16 步的字段投影和先后顺序，不读取业务库。第二步仅在 active 为真时按供应商编号取名。禁止前向引用、脚本和写入动作。
+
+在可信 Node 宿主里使用底座 RedisService、从独立密钥配置读取的至少 32 字节 Buffer 和已授权的业务客户端。identity 的 tenantId、userId、orgId、clientId 来自服务端已验证身份，与客户端一致。不要让模型指定这些值。
+
+```ts
+import { McpPipeline } from './dist/scripts/mcp-pipeline.js'
+
+const runner = new McpPipeline(redisService, hostKey)
+const runId = crypto.randomUUID()
+const get = (name, args) => client.callTool({ name, arguments: args })
+const first = await runner.run(identity, runId, plan, get)
+```
+
+第一次运行在工单后暂停。宿主保留 runId 和原计划。收到人工继续指示后，或服务重启并核对任务后，运行以下代码。
+
+```ts
+const current = await runner.status(identity, runId)
+if (current && current.state !== 'completed' && operatorApproved) {
+  const result = await runner.run(identity, runId, plan, get, current.version)
+}
+```
+
+每次成功推进后，Redis 将版本和带密钥的摘要保留 24 小时。不会存业务原文和令牌。恢复时重新发起只读 get，跳过已确认的暂停点。数据变化、字段隐藏、撤权或并发版本冲突会阻止继续。检查点失效后须重新确认新任务。审批送审仍走原有人工确认流程。
+
+**撤权练习**　在测试租户使用普通账号完成 PKCE 授权，核对隐藏字段不出现在 get 返回中。暂停后到「个人中心 → 我的授权」单独撤销对应业务授权。原令牌再次请求应返回 401，不能继续读取供应商。

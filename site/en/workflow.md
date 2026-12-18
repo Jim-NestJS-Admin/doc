@@ -449,3 +449,7 @@ For an approval or copy step, choose **Inbox only** or **Inbox and configured ch
 Open an alert in **My messages** and select **Delivery history** beside the title. The inbox shows delivery or read status. External entries show attempts, state and the next retry. Channel acceptance does not establish that a human read the message. Failures retry with exponential backoff up to one hour between attempts. Stale or inaccessible notifications are cancelled. If no external entry exists, check the node policy, tenant app and member binding.
 
 Developers can [check the configuration with MCP or the CLI](./mcp-development.md#check-workflow).
+
+## Recover tasks after a department transfer
+
+Start a test request in the original organization. After the reviewer moves, have its administrator open the exception queue, verify the transfer flag, enter a reason and select another eligible reviewer in the original organization. The new department must not see the task. Reusing the previous task version must fail. Have the new reviewer act from their inbox and verify the history and delivery records. Check WeCom delivery separately with a designated test app and recipient.

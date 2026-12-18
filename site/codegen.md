@@ -209,3 +209,17 @@ pnpm jim upgrade before.json after.json --preview fresh.json --check
 先用 `pnpm jim install after.json --disable` 预览，核对后追加 `--apply DIGEST`。没有依赖方且已停用时才能用 `--uninstall` 另行预览、确认移除登记。两步都保留源码、迁移文件和库中数据。重建重启，单独核对旧菜单与授权。重新登记时生成中英文默认明细标签，手工翻译优先。
 
 本机工具可用 Node 的 diagnostics_channel 订阅 `jim.module.lifecycle`。成功写入后同一进程收到 id、event 和 digest。预览、无变化和失败不会发布。
+
+## 可选依赖与旧模块接管 {#adopt}
+
+例如采购模块可以显示库存。有库存模块时先登记库存，缺少库存也能开采购单。先在 server 运行下列预览。
+
+```bash
+pnpm build
+pnpm jim install purchase.json --optional stock/item
+pnpm jim install purchase.json --adopt --optional stock/item
+```
+
+第一条安装命令用于新模块，最后一条仅用于已经手工登记的生成模块。开发 MCP 的 `preview_install` 接收 `optional: ["stock/item"]` 和 `adopt: true`。查看 `optionalDependencies`。如果 available 为 false，业务代码应省略库存功能，可用 Nest 的可选 provider 注入，避免静态引用缺失模块。强依赖仍用 `--requires`，依赖环会报错。
+
+接管仅支持独立静态导入和独立登记行。检查 app.module.ts、bootstrap-local.ts、navigation.ts 删除的行及三个登记文件的差异。条件导入、别名和额外引用应先人工核对。确认后原命令追加 `--apply DIGEST`，重新构建并检查路由。不会执行数据库迁移、删表或改变角色。

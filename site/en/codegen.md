@@ -209,3 +209,17 @@ pnpm jim upgrade before.json after.json --preview fresh.json --check
 Preview with `pnpm jim install after.json --disable`, review, then append `--apply DIGEST`. Once disabled with no dependents, preview and confirm `--uninstall` separately. Both steps keep source files, migrations and database rows. Rebuild and restart, then review old menus and grants. Registering again supplies default line labels in both languages. Manual translations take priority.
 
 Local tools can subscribe to `jim.module.lifecycle` via Node diagnostics_channel. The same process receives id, event and digest after a successful change. Previews, no-ops and failures do not publish.
+
+## Optional dependencies and existing modules {#adopt}
+
+A purchasing module can show stock when inventory is available. Preview the registration from server.
+
+```bash
+pnpm build
+pnpm jim install purchase.json --optional stock/item
+pnpm jim install purchase.json --adopt --optional stock/item
+```
+
+Use the first install command for a new module. Use the last one only to adopt a generated module already registered by hand. The development MCP tool `preview_install` accepts `optional: ["stock/item"]` and `adopt: true`. Check `optionalDependencies`. When available is false, omit the stock feature. Use optional Nest providers and avoid static imports of missing modules. Required dependencies still use `--requires`. Cycles fail validation.
+
+Adoption handles standalone static imports and registration lines. Inspect the removals in app.module.ts, bootstrap-local.ts and navigation.ts alongside the three registry files. Review aliases, conditional imports and additional references manually. After approval append `--apply DIGEST` to the same command, rebuild and check navigation. No database migration, data removal or role update runs.

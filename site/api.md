@@ -458,7 +458,7 @@
 
 ## OAuth、SSO 与授权 {#oauth}
 
-[查看操作指南](./oauth) · 21 个接口
+[查看操作指南](./oauth) · 22 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
@@ -480,6 +480,7 @@
 | `POST /admin/oauth/grant/revoke` | `oauthGrantRevoke` | `oauth:grant:revoke` |
 | `POST /admin/oauth/grant/revoke-mine` | `oauthMyGrantRevoke` | — |
 | `GET /admin/oauth/grant/schema` | `oauthGrantSchema` | `oauth:grant:page` |
+| `POST /admin/oauth/grant/sign-out-apps` | `oauthSignOutApps` | — |
 | `GET /admin/oauth/interaction` | `oauthInteractionDetails` | — |
 | `POST /admin/oauth/interaction/complete` | `oauthInteractionComplete` | — |
 | `POST /admin/oauth/service-account/create` | `oauthServiceAccountCreate` | `oauth:service-account:add` |
