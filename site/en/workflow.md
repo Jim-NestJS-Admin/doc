@@ -453,3 +453,7 @@ Developers can [check the configuration with MCP or the CLI](./mcp-development.m
 ## Recover tasks after a department transfer
 
 Start a test request in the original organization. After the reviewer moves, have its administrator open the exception queue, verify the transfer flag, enter a reason and select another eligible reviewer in the original organization. The new department must not see the task. Reusing the previous task version must fail. Have the new reviewer act from their inbox and verify the history and delivery records. Check WeCom delivery separately with a designated test app and recipient.
+
+## Diagnose approval reads
+
+Open an application you can access in the approval workspace. Check its submission history and attachments. WorkflowDocumentReader verifies participation, field access and attachment ownership in a read transaction. If a download fails, verify the current organization and the associated record. WorkflowRuntimeService controls actions, returns, lock order and business updates. Keep attachment checks on the document path.

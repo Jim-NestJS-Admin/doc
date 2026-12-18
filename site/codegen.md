@@ -491,3 +491,9 @@ pnpm jim rollback <完整HEAD>
 ```
 
 第二步用重新生成的 preview_spec 结果检查文件是否全部 unchanged。回退只支持干净开发分支上最近一次独立模块源码提交。前端加 `--admin`。核对 files 后，在原预览命令末尾追加 `--apply <digest>`，再检查 git diff 并测试。命令保留提交历史，数据库不动。遇到迁移、跨模块提交或 review_schema_first 时，先确认备份和旧代码兼容性，再决定向前修复或人工回退。
+
+## 写入前最后一次检查
+
+打开 **开发工具 → 代码生成 → 新建模块**。选「从已有表导入」时，第一张为主表。服务端 TableIntrospection 只读取结构，生成配置的保存和文件写入仍在 CodegenService。
+
+进入预览，核对每个文件。比如预计新增 4 个文件、跳过 1 个手工维护的页面，确认框也应显示新增 4、覆盖 0、跳过 1。若预览指纹改变，之前勾选的覆盖项会清空。请重新检查差异。已修改规格时须先刷新预览。前端状态管理在 `src/views/dev/codegen/useSpecDelivery.ts`。

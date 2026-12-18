@@ -135,7 +135,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Sign-in and profile {#login}
 
-[Read the guide](./login) · 15 operations
+[Read the guide](./login) · 16 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
@@ -147,6 +147,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/session/authenticator/begin` | `sessionAuthenticatorBegin` | — |
 | `POST /admin/session/authenticator/confirm` | `sessionAuthenticatorConfirm` | — |
 | `POST /admin/session/authenticator/disable` | `sessionAuthenticatorDisable` | — |
+| `POST /admin/session/authenticator/recovery-codes` | `sessionAuthenticatorRecoveryCodes` | — |
 | `GET /admin/session/authenticator/status` | `sessionAuthenticatorStatus` | — |
 | `GET /admin/session/menu` | `sessionMenu` | — |
 | `GET /admin/session/preference` | `sessionPreferenceGet` | — |
@@ -468,7 +469,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## OAuth, SSO and grants {#oauth}
 
-[Read the guide](./oauth) · 22 operations
+[Read the guide](./oauth) · 23 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
@@ -485,6 +486,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/oauth/event/page` | `oauthEventPage` | `oauth:event:page` |
 | `GET /admin/oauth/event/schema` | `oauthEventSchema` | `oauth:event:page` |
 | `POST /admin/oauth/grant/info` | `oauthGrantInfo` | `oauth:grant:info` |
+| `GET /admin/oauth/grant/logout-deliveries` | `oauthLogoutDeliveries` | — |
 | `GET /admin/oauth/grant/mine` | `oauthMyGrants` | — |
 | `POST /admin/oauth/grant/page` | `oauthGrantPage` | `oauth:grant:page` |
 | `POST /admin/oauth/grant/revoke` | `oauthGrantRevoke` | `oauth:grant:revoke` |
