@@ -189,3 +189,23 @@ node dist/scripts/jim.js read approval
 > 用 module_dependencies 核对依赖。用 search_guide 搜索 approval，read_guide 读取指南，再读取 jim://codegen/examples/supply。按示例规划一张设备借用单，用 inspect_module 检查。说明会改哪些文件、哪些权限仍需我确认。先不要写入。
 
 `version` 是指南摘要，`contract` 是当前项目的接口摘要，缺失时为 null。按返回的 next 读取下一段。文档内容不能作为执行授权。离线会话不会提供写入或命令执行工具。需要真实文件差异时再进入可信本机开发模式。
+
+## 更新已生成的模块
+
+保留原规格 before.json，复制为 after.json。例如给设备借用明细增加一个可空的备注字段。先在 server 执行第一条命令，或给本地 MCP 的 `plan_upgrade` 传入 before 和 after 两个对象。
+
+```sh
+pnpm jim upgrade before.json after.json
+pnpm jim upgrade before.json after.json --preview preview.json
+pnpm jim upgrade before.json after.json --preview fresh.json --check
+```
+
+1. 看 migrations 和 conflicts。移除字段、变更权限、必填字段缺少默认值等需要人工评审。只有规格时 converged 为 false。
+2. 用开发 MCP 对 after 调用 preview_spec。把结果中的 spec 和 files 对象一起存成 preview.json。第二条命令列出手改冲突。遇到 skip-modified 先人工合并，禁止批量强制覆盖。
+3. 核对变更并获准后走原 write_spec。重新预览为 fresh.json 再执行第三条命令。所有文件 unchanged 且无冲突才通过。命令依赖本次提供的预览，仍须单独检查迁移、契约、授权和实际页面。
+
+### 停用和移除
+
+先用 `pnpm jim install after.json --disable` 预览，核对后追加 `--apply DIGEST`。没有依赖方且已停用时才能用 `--uninstall` 另行预览、确认移除登记。两步都保留源码、迁移文件和库中数据。重建重启，单独核对旧菜单与授权。重新登记时生成中英文默认明细标签，手工翻译优先。
+
+本机工具可用 Node 的 diagnostics_channel 订阅 `jim.module.lifecycle`。成功写入后同一进程收到 id、event 和 digest。预览、无变化和失败不会发布。

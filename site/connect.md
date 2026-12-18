@@ -102,3 +102,39 @@ console.log(review.advice.questions)
 | 需要对照退回前后 | 同一单据按先后顺序将两个实例编号传给 `workflow.compare_submissions`，还需要来源详情权限 |
 
 [从工具追到控制器](./mcp-development) · [排查测试环境](./testing)
+
+## 4. 用本人授权查统计
+
+在业务 MCP 客户端重新列出工具。以测试订单为例，先询问能否按状态筛选，再算数量。下面每行是一次 tools/call 的参数。
+
+```json
+{"name":"permission.explain","arguments":{"resource":"order.test","action":"page","field":"state"}}
+{"name":"data.aggregate","arguments":{"resource":"order.test","groupBy":"state","sum":"qty"}}
+{"name":"data.aggregate","arguments":{"resource":"order.test","day":true,"eq":{"state":"1"}}}
+{"name":"workflow.analyze_bottlenecks","arguments":{"days":7}}
+```
+
+- 看 `structuredContent.data`。allowed 仅代表动作权限，queryable 表示字段能否用于等值查询。not_visible 可能是不可见或未授权，不要枚举资源。检查应用范围、角色和套餐后重新授权。
+- 普通 CRUD 统计延用列表数据范围，仅支持开放等值过滤的可见列表字段。count 是行数，sum 为精确字符串或空值。day 按创建日期分组，不能同时传 groupBy。超过 100 组时用 eq 缩小范围。自定义列表可能拒绝统计。
+- 审批统计只看自己的审批任务。pending 和 overdue 统计当前待办与过期数，handled 和 avgSeconds 统计近 1–90 天内办结的同意、驳回及平均秒数。不同流程的同标识同名节点合计，最多返回 50 组，检查 truncated。不能据此判断整个部门效率。
+
+## 5. 给送审增加条件
+
+把以下内容保存为 policy.json，在 server 运行 `pnpm jim workflow policy.json`。这一步只校验配置，不连接模型。
+
+```json
+{"fields":["qty"],"when":{"field":"qty","equals":3},"pauseOnQuestions":true,"retries":1}
+```
+
+在可信客户端复用前面的 client 和 summarize。条件只限制能否继续申请确认，模型此前已经看过允许字段。
+
+```js
+import { reviewWorkflow } from './dist/scripts/review-workflow.js'
+const result = await reviewWorkflow(
+  (name, args) => client.callTool({name, arguments: args}),
+  summarize, { resource: 'order.test', id: '12' }, policy
+)
+if (result.state === 'paused') console.log(result.reason)
+```
+
+条件不符或模型提出疑问时，不提供申请确认的方法。只有 human_review 才能按上文由用户点按申请确认，后台仍需独立确认。只对指定网络异常重试 0–2 次，复用原 requestId。拒绝授权、版本变化、模型输出异常时停止。不要把确认链接、令牌和原始预览写入日志。

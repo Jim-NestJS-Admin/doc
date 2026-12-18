@@ -189,3 +189,23 @@ Start a stdio server in server with `node dist/scripts/codegen-mcp.js --offline`
 > Check dependencies with module_dependencies. Use search_guide and read_guide with language en and topic approval. Read jim://codegen/examples/supply. Plan an equipment loan module and validate it with inspect_module. List files and grants that need review. Do not write yet.
 
 The guide digest is `version`. The local OpenAPI digest is `contract`, or null when unavailable. Pass next as the next offset. Documentation never grants permission. Offline mode omits write and command tools. Switch to trusted local development mode for an actual diff.
+
+## Upgrade a generated module
+
+Keep before.json and copy it to after.json. Try adding an optional note to an equipment line. In server, run the first command or send both objects as before and after to local MCP tool `plan_upgrade`.
+
+```sh
+pnpm jim upgrade before.json after.json
+pnpm jim upgrade before.json after.json --preview preview.json
+pnpm jim upgrade before.json after.json --preview fresh.json --check
+```
+
+1. Inspect migrations and conflicts. Review removals, permission changes and required fields without defaults. A spec alone leaves converged false.
+2. Call preview_spec on after. Save the result containing spec and files as preview.json. Run the second command. Resolve skip-modified files manually and avoid blanket overrides.
+3. Review and authorize changes before using write_spec. Preview again into fresh.json and run the last command. All files must be unchanged with no conflicts. This checks the supplied preview. Verify migrations, contracts, grants and the actual page separately.
+
+### Disable and unregister
+
+Preview with `pnpm jim install after.json --disable`, review, then append `--apply DIGEST`. Once disabled with no dependents, preview and confirm `--uninstall` separately. Both steps keep source files, migrations and database rows. Rebuild and restart, then review old menus and grants. Registering again supplies default line labels in both languages. Manual translations take priority.
+
+Local tools can subscribe to `jim.module.lifecycle` via Node diagnostics_channel. The same process receives id, event and digest after a successful change. Previews, no-ops and failures do not publish.
