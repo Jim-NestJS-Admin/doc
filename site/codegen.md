@@ -342,17 +342,7 @@ const result = await runner.run(plan, receiptNo, { sku, quantity }, actions)
 
 ### 第一步，登记两个模块
 
-保持 server 和 admin 在同一目录。已有调拨单的完整 ModuleSpec 文件 `server/transfer.json` 时，在 server 用下面的 Node.js 片段生成声明。示例假设模块名为 transfer，业务名为 order。写入时拒绝覆盖已有文件。
-
-```js
-// server
-const fs = require('node:fs')
-const spec = JSON.parse(fs.readFileSync('transfer.json', 'utf8'))
-const path = 'src/modules/transfer/order.jim.json'
-fs.writeFileSync(path, JSON.stringify({ state: 'enabled', spec }, null, 2), { flag: 'wx' })
-```
-
-同样给库存模块写入 `src/modules/warehouse/balance.jim.json`，使用库存自己的规格。在调拨模块的 `order.plugin.json` 中按前文声明库存为可选依赖并绑定新增权限。单靠两个声明文件不会生成业务代码或设置权限。
+保持 server 和 admin 同级。分别预览调拨、库存模块，生成器会一并给出 `src/modules/transfer/order.jim.json` 和 `src/modules/warehouse/balance.jim.json`。核对 `spec` 是完整规格、`state` 是目标状态。再次生成保留停用或归档状态。只有缺少声明的旧模块才需手动补上这两个字段，状态须与登记相符。调拨模块在 `order.plugin.json` 声明库存为可选依赖并约束新增权限。
 
 1. 在 server 运行 `pnpm build` 和 `pnpm jim sync`，或调用开发 MCP 的 `preview_module_sync`，参数为 `{}`。查看 `events` 的权限和字典、`files` 的登记文件、`blockedAdded` 新受限权限和 `blockedRemoved` 解除限制的权限。
 2. 核对后用输出的摘要替换 DIGEST，执行 `pnpm jim sync --apply DIGEST`。再运行 `pnpm jim sync --check`，无差异才会返回成功。诊断命令 `pnpm jim doctor` 也会检查 `module.sync`。摘要变了就重新预览。
@@ -410,3 +400,42 @@ function registerTransfers(registry: CompositionRegistry) {
 | 恢复被拒绝 | 刷新记录，核对原始快照和最新权限，勿换键重跑。 |
 
 隔离验收从甲仓 10 件、乙仓 0 件开始。调拨 3 件，出库提交而入库临时失败时是 7 和 0。点取消保持不变，恢复成功后为 7 和 3。若入库被业务规则永久拒绝，补偿后应回到 10 和 0。
+
+## 库存暂停时，领用单还能查吗？ {#module-state}
+
+假设领用模块的 `request.plugin.json` 将库存设为可选依赖，只有新增权限依赖库存。打开 **开发工具 → 代码生成 → 模块清单**，展开库存台账，选「停用」，点击「预览影响」。预期涉及两个模块，新增受限权限只有 `issue:request:add`。如果查询也受限，先核对权限门控。
+
+1. 「保存声明」只改源码里的目标状态，需要写入权限和二次确认。新模块默认声明为启用，尚未登记时直接预览整批。没有声明的旧模块不会出现该按钮。
+2. 命令行也能做同一操作。运行 `pnpm jim sync --module warehouse/balance --state disabled`，核对后对原命令追加 `--apply DIGEST`。如果已在界面保存，可跳过这步。
+3. 再运行 `pnpm jim sync`。检查 `changedModules`（直接变更）、`dependents`（可能受影响的依赖方）和权限差异。批准后用本次新摘要登记，按[登记步骤](#parallel-transfer)完成重建、迁移、菜单和重启。到领用列表确认仍能看旧单，且新增接口拒绝请求。归档需要先完成停用登记。
+4. 如果摘要失效，重新预览。若存在必选依赖，先检查依赖图和终端诊断，调整依赖方后再试。
+
+## 同一模块内如何安排步骤？ {#module-policy}
+
+把下面的配置保存为 `plan.json`。普通单据跳过备注，紧急单据才执行它。校验与提交始终按顺序执行。
+
+```json
+{
+  "name": "issueApproval",
+  "module": "issue",
+  "mode": "atomic",
+  "steps": [
+    { "action": "issue.check" },
+    { "action": "issue.note", "when": { "field": "urgent", "equals": true }, "retries": 1 },
+    { "action": "issue.submit" }
+  ]
+}
+```
+
+将 `{"scope":"issue","required":["issue.check","issue.submit"]}` 保存为 `policy.json`，在 server 运行 `pnpm jim compose plan.json --policy policy.json`。开发 MCP 的 `plan_composition` 接收同样的 `plan` 和 `policy` 对象。输出 `conditional` 应只有 `issue.note`。尝试给校验加条件，预览应失败。
+
+宿主服务在运行和恢复时都要固定策略。以下片段放在 server/src 下，`config` 为读取的配置，`runner` 由 Nest 注入，`actions` 是服务端登记的动作表，`key` 由业务单号派生。
+
+```ts
+import { modulePlan } from './core/composition/plan.js'
+
+const plan = modulePlan('issue', ['issue.check', 'issue.submit'], config)
+await runner.run(plan, key, { urgent: true }, actions)
+```
+
+只有显式抛出 `RetryStep` 或超时才按配置重试，最多三次。同库事务失败会回滚整个尝试。跨模块编排使用[调拨示例](#parallel-transfer)，不可用它绕过单模块的宿主校验。

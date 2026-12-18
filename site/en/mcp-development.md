@@ -180,3 +180,7 @@ if (current && current.state !== 'completed' && operatorApproved) {
 Redis keeps the version and keyed digests for 24 hours after each successful update. No bearer tokens or row contents are stored. Recovery replays read-only get calls and skips acknowledged pauses. Changed values, restricted fields, revoked access and concurrent version changes prevent continuation. Start a newly approved run if the checkpoint expires. Submission still requires the normal human confirmation flow.
 
 **Revocation exercise** Complete PKCE as a regular test tenant user. Check that hidden fields are absent from get. Pause the run and revoke that business grant under the personal authorizations page. The old token should return 401 and the supplier step must stop.
+
+### Check permissions before disabling a module
+
+Pass `{"target":{"source":"warehouse/balance","state":"disabled"}}` to the development MCP tool `preview_module_sync`. Ask for direct changes, dependents and newly restricted permissions separately. Preview never saves or grants access. Check mandatory steps using the `policy` option of `plan_composition`. See the [inventory example](./codegen#module-state).
