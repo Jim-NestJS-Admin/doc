@@ -506,4 +506,25 @@ pnpm jim rollback <完整HEAD>
 { "options": { "importFields": ["name", "enabled"] } }
 ```
 
-这是要合入完整规格的片段。用 `pnpm jim import-plan ./supplier.json` 核对结果，预览生成的 `@CrudController`。已有项目先执行 `1814906215553-ImportJob` 迁移。仅用于标准单表新增，先检查钩子是否有事务外副作用。参考[实际操作](./crud.md)。
+这是要合入完整规格的片段。用 `pnpm jim import-plan ./supplier.json` 核对结果，预览生成的 `@CrudController`。已有项目先执行 `1814906215553-ImportJob` 迁移。仅用于标准 CRUD 新增，先检查钩子是否有事务外副作用。参考[实际操作](./crud.md)。
+
+## 生成不计价的设备巡检单 {#inspection-spec}
+
+从 Skills 仓库复制 [inspection.json](https://github.com/Jim-NestJS-Admin/skills/blob/main/skills/jim-crud/references/inspection.json)。下方只摘录模板和选项。主表包含唯一巡检编号、巡检人和默认启用的布尔字段 `enabled`，子表通过 `inspectionId` 关联。外键交给服务端填写。
+
+```json
+{
+  "template": "masterDetail",
+  "options": {
+    "scopeEnabled": true,
+    "deleteMode": "soft",
+    "exportEnabled": false,
+    "reviewFields": ["inspectionNo", "inspector"],
+    "reviewLines": { "fields": ["item", "result"] },
+    "importFields": ["inspectionNo", "inspector"],
+    "importDetails": ["item", "result"]
+  }
+}
+```
+
+在生成向导中分别选导入列和送审字段。巡检结果没有价格，明细只选项目与结果，快照不会出现金额合计。采购类单据需要计价时再成对选择数量和单价。保存规格后在后端执行 `pnpm jim plan inspection.json --approval` 预览，核对业务源、菜单、权限和迁移，再按模块安装流程接入。[用三行数据验证导入和审批](./crud.md#inspection)。

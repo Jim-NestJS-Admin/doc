@@ -29,11 +29,31 @@ Open **业务模块 → 订单测试 → Add**, enter `50` for 单价 and `12` f
 
 ## Narrow and split layouts
 
-Resize the table pane to less than 640 pixels. With two or more default actions, open **Actions** on the row to view, edit or delete. Deletion still requires confirmation. A single action stays directly accessible. Mobile layouts follow the same rule.
+Standard lists show Details and Edit first. Find Delete under **···**. Approval lists use the second position for Submit, Progress or Resubmit. Resize the table pane to less than 640 pixels or switch to a mobile layout. At most one frequent action stays visible. Open **···** to see the remaining actions. The menu disappears when there are none.
 
 When space permits, **Actions** stays pinned on the right. The menu closes when its row scrolls out of view. If the pane cannot fit 160 pixels of data plus the scrollbar, scroll horizontally to the right to reach the menu.
 
-Standard and virtual tables share the same width calculation. Without an explicit width, the field type, title and sort icon determine the minimum. Custom `row-actions` slots retain their `rowActionsWidth` and do not collapse automatically.
+Standard and virtual tables share the same width calculation. Without an explicit width, the field type, title and sort icon determine the minimum. Actions align left. On wide tables the column defaults to 224 pixels in English and 160 in Chinese. Legacy slots still manage their own width and overflow.
+
+### Add a row action {#row-actions}
+
+In the existing file page, `admin/src/views/file/asset.vue`, pass `:extra-row-actions="fileActions"` to `CrudPage`. Eligible files show Details and Preview. Other actions such as Edit move into the menu.
+
+```ts
+import type { CrudRowActions } from "@/components/Crud"
+
+const fileActions: CrudRowActions = row => [{
+  key: "preview",
+  label: t("fileCenter.preview"),
+  permission: permission("fileAssetDownload"),
+  visible: !!previewType(defaultCell(row, "mime").display),
+  disabled: pending.value === row.id,
+  placement: "primary",
+  onClick: () => open(row, true)
+}]
+```
+
+Use `extraRowActions` to extend the defaults or `rowActions` to replace them. Give each action a unique `key`. Permissions and `visible` filter actions first. A disabled action keeps its position. Use `primary` for priority or `more` for menu-only actions. Setting `danger: true` moves the item to the bottom of the menu. Custom handlers must still request confirmation and the backend must enforce access. Generated pages inherit this behavior.
 
 Batch deletion checks selected child rows in tree tables. Deselect any rows locked by business rules. If the list refreshes, the organization changes or you lose delete permission while the dialog is open, the old confirmation will not submit. Check the current rows before trying again.
 
@@ -103,7 +123,7 @@ In User management, select an organization, search by account and reset. The org
 
 Practice in an isolated environment with the supplier module enabled and create permission granted. Ask an administrator to run the import migration and start Redis and the task worker.
 
-1. Open Suppliers and choose **Import → Download template**. Keep the first row and column order. The masked phone number is excluded.
+1. Open Suppliers and choose **Import → Download template**. Reorder columns as needed. Use the property keys or unique server labels. The masked phone number is excluded.
 2. Start on row two with the sample below. Switches accept true/false or 1/0.
 3. Drop the file into the dialog. All rows are validated and the first five are shown. Clear a name to see submission disabled. Download the report. Row identifies the original sheet row, Field identifies the column and Error gives the reason.
 4. Correct the file, select it again, check the count and confirm. Closing the dialog leaves the worker running. Reopen it to see your last 20 jobs for this organization and resource.
@@ -113,7 +133,7 @@ Practice in an isolated environment with the supplier module enabled and create 
 | Test Cedar | true |
 | Test Pine | false |
 
-Use one XLSX worksheet with at most 5,000 data rows and 640 KiB. Expanded entries are limited to 8 MiB and normalized rows to 2 MiB. Split larger files, paste formulas as values and remove links and merged cells. Exports respect filters, visible columns and masking. Use the dedicated import template for new records.
+Use one XLSX worksheet with at most 10,000 data rows, 2 MiB and 120,000 cells including headers. Expanded entries are limited to 20 MiB and normalized rows to 6 MiB. Split larger files, paste formulas as values and remove links and merged cells. Exports respect filters, visible columns and masking. Use the dedicated import template for new records.
 
 | Result | Action |
 | --- | --- |
@@ -121,3 +141,19 @@ Use one XLSX worksheet with at most 5,000 data rows and 640 KiB. Expanded entrie
 | Completed with failed rows | Successful rows remain. Download the report and retry only corrected failed rows in a new file. A rejected row failed a business rule |
 | Interrupted | Check permissions and service health. Resume from the committed cursor within 24 hours of creation |
 | Same content uploaded again | The same tenant, organization, user, resource and normalized content return the previous job. A changed file does not automatically skip past successes |
+
+## Import three rows as two inspection reports {#inspection}
+
+Generate the [inspection module](./codegen.md#inspection-spec), install it, apply its migrations and grant access to test roles. Open Import on the inspection list and download the template. Try these rows in an isolated database. Format the group ID as text. Each row describes one check.
+
+| _group | inspectionNo | inspector | lines.item | lines.result |
+| --- | --- | --- | --- | --- |
+| A | T202-001 | 测试甲 | 安全开关 | 正常 |
+| B | T202-002 | 测试乙 | 温控器 | 已复核 |
+| A | T202-001 | 测试甲 | 绝缘层 | 正常 |
+
+1. Upload the XLSX and preview it. Both A rows belong to the same report even when separated. Column order can change. Exact field keys take precedence over unique display labels. If the two A rows name different inspectors, correct the workbook and upload it again.
+2. Confirm the import. Refresh the list after the job finishes. Expect two drafts with two lines and one line respectively. A group ID is local to the file and accepts up to 128 characters. Each write rechecks access and commits the parent, lines and cursor together. Earlier successful reports survive a later failure.
+3. Open the first draft, check its number and inspector, then submit it for review. Have another authorized reviewer approve it. Import never submits automatically. Short fields share a row when space permits, long text spans the row and narrow screens stack fields. The second draft remains editable.
+
+**Limits**　One child table. This review example accepts 1–200 lines per report. An XLSX can be up to 2 MiB, 20 MiB expanded and 6 MiB normalized, with 10,000 data rows, 40 columns and 120,000 cells including headers. Split larger files between complete reports. List exports respect field access and do not automatically include child fields.

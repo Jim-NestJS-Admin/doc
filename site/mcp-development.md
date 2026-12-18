@@ -226,3 +226,16 @@ CLI 的 `staticReady` 对应 MCP 的 `valid`。旧模块提示和可选依赖降
 将完整 ModuleSpec 作为 `inspect_import` 的 `spec` 传入。核对候选列 candidates、已启用列 fields 和新增权限 permission。离线执行 `pnpm jim import-plan supplier` 看到的是默认关闭导入的规格样例。实际供应商控制器显式开放 name、enabled。以目标环境模板为准。工作簿和业务行留在后台。开发 MCP 不负责上传或确认导入。
 
 调用 `compare_benchmark` 时传入 baseline 和 current 两个原始基准 JSON 对象。它只比较已有结果，不主动发起请求。详见[测试](./testing.md)。
+
+## 改了公共 CRUD，怎么确定要测哪些模块？
+
+在开发 MCP 调用 `inspect_impact`，参数只传仓库相对路径。一次最多传 20 个 `server/src` 或 `admin/src` 下的路径。
+
+```json
+{"files":["server/src/core/crud/base.service.ts"]}
+```
+
+1. 查看影响总数、缺失路径与受影响文件（最多展示 50 个）。也可以在后端执行 `pnpm jim impact server/src/core/crud/base.service.ts`。静态依赖包含类型引用，遇到环需检查实际调用关系。
+2. 用 `audit_module` 核对模块、授权和验收证据。有导入能力时，用 `inspect_import` 检查规格，工作簿留在本机。
+3. 得到执行项目脚本的许可后调用 `run_checks`，或在后端执行 `pnpm jim verify`。两端各跑类型、Lint 和单测，前端另查 API 与 CRUD 契约。八项都通过后，再实测跨账号访问、导入和送审。跳过项目不能算通过。
+4. 调用 `compare_business` 时，`current` 和 `baseline` 传入[业务测试](./testing.md#business-probe)产生的两个 JSON 对象。不要传脚本、日志、令牌或业务原文。
