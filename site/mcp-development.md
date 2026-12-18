@@ -184,3 +184,17 @@ if (current && current.state !== 'completed' && operatorApproved) {
 ### 停用前让助手检查权限
 
 向开发 MCP 的 `preview_module_sync` 传 `{"target":{"source":"warehouse/balance","state":"disabled"}}`，请助手分别列出直接变更、依赖方、新增受限权限。预览不会保存或授权。再用 `plan_composition` 的 `policy` 核对模块的必经动作。参见[领用单示例](./codegen#module-state)。
+
+## 先让 MCP 诊断接入问题
+
+在 server 构建并启动开发 MCP 后，先让助手只读检查项目。
+
+> 调用 diagnose_delivery，列出失败的检查、可能受影响的模块和下一步。先不要写文件、迁移或修改授权。
+
+```json
+{"name":"diagnose_delivery","arguments":{}}
+```
+
+按 `checks[].hint` 修复依赖、环境或契约。若 `module.manifest` 失败，先运行 `pnpm jim sync`。若有 `undeclared`，用 `preview_install` 核对旧代码。若有 `degraded`，在 `blocked` 中检查受限权限。用 `preview_module_sync` 查看完整差异。登记和本机迁移分别按[模块安装](./codegen#module-delivery)操作。
+
+CLI 的 `staticReady` 对应 MCP 的 `valid`。旧模块提示和可选依赖降级可与静态通过同时出现。`runtimeVerified: false` 表示没有实机验证。拿到授权证据后再用 `audit_module` 和真实账号复验。

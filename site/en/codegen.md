@@ -439,3 +439,43 @@ await runner.run(plan, key, { urgent: true }, actions)
 ```
 
 Only an explicit `RetryStep` or timeout triggers configured retries, up to three. Atomic mode rolls back the entire attempt. See [the transfer example](#parallel-transfer) for cross-module scheduling. Keep host validation in place.
+
+## From generated module to working menu {#module-delivery}
+
+Suppose you generated `issue/request` with an optional dependency on `warehouse/balance`. Keep server and admin in sibling folders, install dependencies in both and enable the generator only in development.
+
+1. Open **Developer tools → Code generation → Install modules**. Check Node, dependencies, the server environment file, registry and API contract. An empty `.env` fails file validation even when the process receives environment variables. Never paste secrets into chat.
+2. Review changed files, affected modules and blocked permissions. With inventory disabled, verify that requests remain readable while `issue:request:add` is blocked. Run `pnpm jim sync` in server to investigate conflicts. Review manual registrations for `undeclared` modules before deciding on adoption.
+3. Once approved, select **Register changes** or use the commands below in server. Skip the CLI write if you registered through the UI. Repeat the preview if its digest expires.
+
+```sh
+pnpm build
+pnpm jim delivery
+pnpm jim delivery --apply <preview-digest>
+pnpm jim delivery
+```
+
+4. **Check the local database separately**. With explicit approval, run `pnpm jim delivery --local <new-digest>` in server using the post-registration digest. It rechecks registration, compiles, applies all pending migrations and syncs menus. Only a loopback development database named `jim_admin_local` is allowed. This replaces `pnpm menus:local`. Neither the browser nor MCP runs migrations.
+5. Run `pnpm openapi:export` in server, then `pnpm gen:api` and `pnpm gen:crud-schema` in admin. Restart, check package and role grants and data scope, sign in again and test menus and endpoints. Run `pnpm jim delivery --check` for static verification.
+
+### Verify business order in the step designer
+
+Open **Step designer**. Keep atomic mode and module `issue`. Drag or use the arrows to put `issue.check` before `issue.post`. Require both in this order. **Validate and preview** should show two batches. Reverse the actions and verify that validation fails.
+
+- Add conditions only to optional actions. Type a JSON value such as `"approved"` for a string or `true` for a boolean.
+- For multiple modules, clear the module, choose Saga and assign a compensation to each step. Steps follow their predecessor by default. Explicit empty dependencies make a parallel root. Select all predecessors for a join.
+- Export `plan.json` and, when applicable, `policy.json`. Importing a plan replaces the draft. Select the required steps again. Pin the policy on the server and enforce it at execution and recovery. The browser only previews plans.
+
+### Modular architecture acceptance
+
+Use [proposal #2](https://github.com/Jim-NestJS-Admin/server/issues/2) to check these outcomes.
+
+| Action | Evidence |
+| --- | --- |
+| Add a compliant module | Automatic registration without manually editing app.module.ts or core |
+| Disable, archive and enable | Rebuild and restart. Routes, menus and grants follow state. Menu IDs survive and repeated installs add no records |
+| Change dependencies | Optional dependencies gate only dependent actions. Missing required dependencies and cycles block registration |
+| Reorder actions | Required order holds and compensation reverses committed actions |
+| Check isolation | Verify menus, fields and recovery as a second account. Test [operations](./tasks#operations) separately |
+
+Modules are registered at build time. Runtime code injection, distributed transactions across services and automatic business table removal are outside this workflow.

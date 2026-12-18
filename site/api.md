@@ -105,11 +105,12 @@
 
 ## 代码生成 {#codegen}
 
-[查看操作指南](./codegen) · 20 个接口
+[查看操作指南](./codegen) · 23 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
 | `POST /admin/dev/codegen/delete` | `devCodegenDelete` | `dev:codegen:delete` |
+| `POST /admin/dev/codegen/delivery` | `devCodegenDelivery` | `dev:codegen:list` |
 | `POST /admin/dev/codegen/download` | `devCodegenDownload` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/field-types` | `devCodegenFieldTypes` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/import` | `devCodegenImport` | `dev:codegen:save` |
@@ -118,9 +119,11 @@
 | `POST /admin/dev/codegen/list` | `devCodegenList` | `dev:codegen:list` |
 | `POST /admin/dev/codegen/module-impact` | `devCodegenImpact` | `dev:codegen:list` |
 | `POST /admin/dev/codegen/module-state` | `devCodegenState` | `dev:codegen:write` |
+| `POST /admin/dev/codegen/plan` | `devCodegenPlan` | `dev:codegen:list` |
 | `POST /admin/dev/codegen/plugins` | `devCodegenPlugins` | `dev:codegen:list` |
 | `POST /admin/dev/codegen/preview` | `devCodegenPreview` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/preview-spec` | `devCodegenPreviewSpec` | `dev:codegen:save` |
+| `POST /admin/dev/codegen/register` | `devCodegenRegister` | `dev:codegen:write` |
 | `POST /admin/dev/codegen/save` | `devCodegenSave` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/save-spec` | `devCodegenSaveSpec` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/schema-spec` | `devCodegenSchemaSpec` | `dev:codegen:save` |
@@ -538,12 +541,15 @@
 
 ## 定时任务与队列 {#tasks}
 
-[查看操作指南](./tasks) · 14 个接口
+[查看操作指南](./tasks) · 17 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
 | `POST /admin/task/composition/history` | `taskCompositionHistory` | `task:composition:page` |
+| `POST /admin/task/composition/operations` | `taskCompositionOperations` | `task:composition:monitor` |
+| `POST /admin/task/composition/operations-history` | `taskCompositionOperationsHistory` | `task:composition:monitor` |
 | `POST /admin/task/composition/page` | `taskCompositionPage` | `task:composition:page` |
+| `POST /admin/task/composition/request-recovery` | `taskCompositionRequest` | `task:composition:request` |
 | `POST /admin/task/composition/resume` | `taskCompositionResume` | `task:composition:resume` |
 | `POST /admin/task/plan/detail` | `taskPlanDetail` | `task:plan:page` |
 | `GET /admin/task/plan/options` | `taskPlanOptions` | `task:plan:page` |

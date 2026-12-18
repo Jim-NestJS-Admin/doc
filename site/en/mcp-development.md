@@ -184,3 +184,17 @@ Redis keeps the version and keyed digests for 24 hours after each successful upd
 ### Check permissions before disabling a module
 
 Pass `{"target":{"source":"warehouse/balance","state":"disabled"}}` to the development MCP tool `preview_module_sync`. Ask for direct changes, dependents and newly restricted permissions separately. Preview never saves or grants access. Check mandatory steps using the `policy` option of `plan_composition`. See the [inventory example](./codegen#module-state).
+
+## Ask MCP to diagnose integration first
+
+Build server and start the development MCP server. Begin with a read-only prompt.
+
+> Call diagnose_delivery. List failed checks, affected modules and next steps. Do not write files, migrate or change grants.
+
+```json
+{"name":"diagnose_delivery","arguments":{}}
+```
+
+Use `checks[].hint` to address dependencies, environment and contract issues. For a failed `module.manifest`, run `pnpm jim sync`. Inspect `undeclared` modules with `preview_install`. For `degraded` modules, review permissions in `blocked`. Use `preview_module_sync` for the full diff. Follow [module installation](./codegen#module-delivery) for separate registration and local migration steps.
+
+CLI `staticReady` corresponds to MCP `valid`. Legacy warnings and optional dependency degradation can coexist with a static pass. A response with `runtimeVerified: false` lacks runtime evidence. Check grant evidence with `audit_module` and test with actual accounts.
