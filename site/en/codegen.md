@@ -223,3 +223,61 @@ pnpm jim install purchase.json --adopt --optional stock/item
 Use the first install command for a new module. Use the last one only to adopt a generated module already registered by hand. The development MCP tool `preview_install` accepts `optional: ["stock/item"]` and `adopt: true`. Check `optionalDependencies`. When available is false, omit the stock feature. Use optional Nest providers and avoid static imports of missing modules. Required dependencies still use `--requires`. Cycles fail validation.
 
 Adoption handles standalone static imports and registration lines. Inspect the removals in app.module.ts, bootstrap-local.ts and navigation.ts alongside the three registry files. Review aliases, conditional imports and additional references manually. After approval append `--apply DIGEST` to the same command, rebuild and check navigation. No database migration, data removal or role update runs.
+
+## Check dependencies in Business modules {#plugin-list}
+
+Suppose creating a purchase requires a stock check. People still need to read past purchases when inventory is offline. This example suspends only the add action. If stock is only a hint, omit `gates`.
+
+### 1. Find your module
+
+Enable `CODEGEN_ENABLED` in development. With `dev:codegen:list`, open the code generator under developer tools and choose **Business modules**. Search by name, permission or dictionary. Expand a row for its path and dependencies. This read-only endpoint is absent in production.
+
+- **Unregistered** means source and a menu were found. **Registered separately** means the running app already exposes the permission. Check whether adoption is appropriate.
+- **Out of sync** means the declaration, registry or running service differs. Preview and rebuild. For **Incomplete**, check the entry point and required modules.
+- **Limited** lists missing optional modules and affected actions. **Disabled** retains stored data.
+
+### 2. Declare the stock dependency
+
+Generate `lab/stock` and `lab/purchase` with the purchase permission prefix `lab:purchase`. Add `server/src/modules/lab/purchase.plugin.json` beside the generated `purchase.menu.json`. Leave the generated registry files untouched.
+
+```json
+{
+  "version": 1,
+  "optional": ["lab/stock"],
+  "gates": [
+    { "permission": "lab:purchase:add", "needs": "lab/stock" }
+  ],
+  "dictionaries": [
+    {
+      "code": "sys.plugin.lab.purchase.status",
+      "name": "Purchase status",
+      "items": [{ "value": "draft", "label": "Draft" }]
+    }
+  ]
+}
+```
+
+- Register and enable every module in `requires` first. Preview rejects cycles and disabling a required provider while dependants are enabled.
+- Use managed module IDs in `optional`. When a provider is absent or disabled, `gates` suspends only declared button permissions of this module. Page permissions, foreign actions and undeclared dependencies are invalid. Use optional injection in services and avoid static imports of missing code.
+- Use the component key to form `sys.plugin.<area>.<business>.<name>`. These read-only shared options appear in the generator catalog and CRUD dictionary lookups. Set the field's `dictCode` to the same code. Never put tenant data there. Disabling the module withdraws the options without deleting database records.
+
+### 3. Preview, register and verify
+
+Run these commands in server. Use the original ModuleSpec as `purchase.json`.
+
+```bash
+pnpm build
+pnpm jim discover
+pnpm jim install purchase.json
+```
+
+For development MCP, call `discover_modules` and then `preview_install`. Review `optionalDependencies`, `blockedPermissions` and file changes. Offline discovery cannot verify a manually registered controller in the running app.
+
+After approval, replace DIGEST with the latest preview value in `pnpm jim install purchase.json --apply DIGEST`. On first installation or after API changes, run `pnpm openapi:export` in server, then `pnpm gen:api` in the adjacent admin checkout. Otherwise the menu may appear while the list has no matching client method. Rebuild both projects. Run migrations and `pnpm menus:local` separately against the approved local database. Review plan and role grants, restart and refresh the session. Registration itself never changes databases or grants access.
+
+| Scenario | Expected result |
+| --- | --- |
+| Stock and purchase enabled | Authorized users can view and create purchases |
+| Preview and apply `pnpm jim install stock.json --disable`, rebuild and restart | Stock disappears. Existing purchases remain readable, Add disappears and a direct add request returns 403 |
+| Disable purchases | The menu, effective permissions and dictionary disappear. Data and saved grants remain |
+| Register stock and purchase again | After rebuild and restart, only users with current grants regain the actions |
