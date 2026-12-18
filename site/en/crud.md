@@ -90,3 +90,11 @@ Replace `DEMO` with part of a sample order number. Combine quick search with adv
 These patterns require the corresponding resource declarations. The sample order above demonstrates a single table.
 
 Next, [expose a resource to MCP](./mcp-development) and compare the fields visible to the same role in the admin and the assistant.
+
+## Diagnose list and detail differences
+
+In User management, select an organization, search by account and reset. The organization scope should remain. Open details with a restricted account and verify hidden fields stay hidden.
+
+- `useCrudQuery` checks both filter permission and field visibility for quick filters.
+- `useCrudTable` computes sorting, virtual columns and pinned actions. Check collapsed actions on a narrow screen.
+- `useCrudDetails` merges form and column fields, removes duplicates and checks readCell visibility. Keep server-side field checks in place.

@@ -93,4 +93,15 @@ OAUTH_LOGOUT_TARGETS='{"client-id":"https://app.example/sso/logout"}'
 
 应用需要接收表单 POST 的 `logout_token`，按 [OIDC 后台退出规范](https://openid.net/specs/openid-connect-backchannel-1_0.html) 验签并核对签发者、受众、有效期、事件和唯一标识，拒绝重放。按签发者和 sub 清理本地会话，成功返回 200 或 204。
 
-用两个应用验证统一退出。服务端先撤销身份授权，再按客户端去重发送。回调失败可查 `sso.logout.failed`。本轮没有自动重试，仍要通过 userinfo 核验身份。撤销条数不能用作通知成功数。
+### 退出后，如何知道应用收到了通知
+
+执行迁移 `1814906215552` 后，在 **个人中心 → 我的授权** 退出 SSO 应用，再点 **退出投递记录**。可刷新查看本人最近 50 条通知、尝试次数和下次重试时间。没有配置退出地址的应用不会出现投递记录，仍须通过 userinfo 核验会话。
+
+- 撤销授权和登记通知在同一事务中完成。每个目标应用只登记一次，事务提交后首次发送。撤销数量不能用作送达数量。
+- 回调失败时查 `sso.logout.failed`。后台每 15 秒扫描，依次延迟 30 秒、2 分钟、8 分钟，首发加重试最多 4 次。一次认领租约为 60 秒。接收方须能重复处理退出。
+- 已有新身份授权时停止旧通知。地址发生变化时停止投递，检查应用配置。投递失败不会恢复旧授权。
+
+```ts
+const { data } = await api.oauthLogoutDeliveries({})
+const failed = data.list.filter(item => item.state === "failed")
+```

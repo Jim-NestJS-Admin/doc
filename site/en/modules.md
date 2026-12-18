@@ -69,3 +69,16 @@ Choose a goal and follow one branch. Select any step to open its guide. [Jump to
 - [Runtime and health checks](./runtime)
 - [Testing and debugging](./testing)
 - [API reference](./api)
+
+## Verify a new module
+
+Generate a module such as `studio/widget` in an isolated copy. Leave app.module.ts and core untouched. Review every preview and digest before applying an authorized change. Rebuild, synchronize migrations and menus, restart and check the result.
+
+| Action | Expected result |
+| --- | --- |
+| Enable | An authorized account sees the menu, can list records and can use the module dictionary. |
+| Disable | The page and actions disappear, module permissions are unavailable and the route returns 404. |
+| Archive twice | No further changes on the second run. Owned menus and buttons are archived and module dictionaries stay unloaded. |
+| Restore | Menu IDs remain stable. Recheck account access. |
+
+The module supplies its dictionaries. Archiving retains source files, business data and grant relationships. Preview reordered steps in the composition editor. The host validates mandatory order. Missing required dependencies and cycles block assembly.

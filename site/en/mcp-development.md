@@ -208,3 +208,15 @@ Call `inspect_readiness` with `{}` on the development MCP server. The business M
 - Once clear, call inspect_module and preview_spec, review individual changes before writing, then use project_doctor with grants and runtime evidence. runtimeVerified stays false until you independently verify the application in a browser.
 
 Run `pnpm jim readiness` locally for the same report. Blockers produce a nonzero CLI exit code.
+
+## Check module registration first
+
+Call the development MCP tool `inspect_readiness` with `{}` or run `pnpm jim readiness --check` after building server. For example, after adding a warehouse module, read `structuredContent.assembly`.
+
+| State | Next action |
+| --- | --- |
+| aligned | The declarations match the registry. Review blockers and test the actual role menu. |
+| drift | Preview changes with preview_module_sync or pnpm jim sync. Review files and dependencies before applying. |
+| invalid | Check sibling directories, schema errors, missing dependencies and cycles. |
+
+`declared` counts declarations. `enabled` counts enabled registry entries. The report lists up to 20 affected modules. Resolve blockers on a nonzero exit. Even a ready report leaves runtimeVerified false. Run the [module acceptance checks](./modules.md).

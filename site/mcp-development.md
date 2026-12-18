@@ -208,3 +208,15 @@ CLI 的 `staticReady` 对应 MCP 的 `valid`。旧模块提示和可选依赖降
 - 通过后运行 inspect_module 和 preview_spec，逐文件确认再写入。runtimeVerified 始终为 false。继续用 project_doctor 检查权限和运行证据，完成浏览器验收。
 
 本机等价命令为 `pnpm jim readiness`。有阻断项时 CLI 返回非零状态，便于放进检查脚本。
+
+## 先确认模块能被项目加载
+
+在开发 MCP 调用 `inspect_readiness`，参数填 `{}`。本地也可在 server 构建后运行 `pnpm jim readiness --check`。例如新增一个仓库模块后，先看 `structuredContent.assembly`。
+
+| 状态 | 如何处理 |
+| --- | --- |
+| aligned | 声明与登记一致。继续看 blockers，再核对真实角色的菜单。 |
+| drift | 调用 preview_module_sync 或运行 pnpm jim sync。先看变更文件和依赖，再决定是否应用。 |
+| invalid | 核对两个项目是否并列、声明格式是否正确、依赖是否缺失或成环。 |
+
+`declared` 是声明数，`enabled` 是装配后的启用数。报告最多列出 20 个受影响模块。命令返回非零时先解决阻断项。即使 ready 为真，runtimeVerified 仍为假，另需执行下方的[模块验收](./modules.md)。

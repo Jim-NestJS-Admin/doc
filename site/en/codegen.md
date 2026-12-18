@@ -491,3 +491,9 @@ pnpm jim rollback <full-HEAD>
 ```
 
 Use a fresh preview_spec result in the second step. All files must be unchanged. The last command previews the latest single-module source commit on a clean feature branch. Add `--admin` for frontend changes. Review files and append `--apply <digest>` to that same command. Inspect git diff and test. History and databases stay intact. For migrations, mixed commits or review_schema_first, verify backups and old code compatibility before choosing a forward fix or a manual rollback.
+
+## Check the write plan
+
+Go to **Developer tools → Code generation → New module**. When importing tables, select the parent first. TableIntrospection reads schema metadata. CodegenService owns persistence and file writes.
+
+Review each preview file. For example, four new files and one manually maintained page should show four creates, zero overwrites and one skip. A changed preview fingerprint clears overwrite selections. Review the diff again. Refresh stale previews after editing a spec. See `src/views/dev/codegen/useSpecDelivery.ts` for the client state.

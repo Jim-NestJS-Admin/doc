@@ -135,7 +135,7 @@
 
 ## 登录与个人中心 {#login}
 
-[查看操作指南](./login) · 15 个接口
+[查看操作指南](./login) · 16 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
@@ -147,6 +147,7 @@
 | `POST /admin/session/authenticator/begin` | `sessionAuthenticatorBegin` | — |
 | `POST /admin/session/authenticator/confirm` | `sessionAuthenticatorConfirm` | — |
 | `POST /admin/session/authenticator/disable` | `sessionAuthenticatorDisable` | — |
+| `POST /admin/session/authenticator/recovery-codes` | `sessionAuthenticatorRecoveryCodes` | — |
 | `GET /admin/session/authenticator/status` | `sessionAuthenticatorStatus` | — |
 | `GET /admin/session/menu` | `sessionMenu` | — |
 | `GET /admin/session/preference` | `sessionPreferenceGet` | — |
@@ -468,7 +469,7 @@
 
 ## OAuth、SSO 与授权 {#oauth}
 
-[查看操作指南](./oauth) · 22 个接口
+[查看操作指南](./oauth) · 23 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
@@ -485,6 +486,7 @@
 | `POST /admin/oauth/event/page` | `oauthEventPage` | `oauth:event:page` |
 | `GET /admin/oauth/event/schema` | `oauthEventSchema` | `oauth:event:page` |
 | `POST /admin/oauth/grant/info` | `oauthGrantInfo` | `oauth:grant:info` |
+| `GET /admin/oauth/grant/logout-deliveries` | `oauthLogoutDeliveries` | — |
 | `GET /admin/oauth/grant/mine` | `oauthMyGrants` | — |
 | `POST /admin/oauth/grant/page` | `oauthGrantPage` | `oauth:grant:page` |
 | `POST /admin/oauth/grant/revoke` | `oauthGrantRevoke` | `oauth:grant:revoke` |

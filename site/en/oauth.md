@@ -93,4 +93,15 @@ OAUTH_LOGOUT_TARGETS='{"client-id":"https://app.example/sso/logout"}'
 
 Accept a form POST with `logout_token`. Follow the [OIDC back-channel logout specification](https://openid.net/specs/openid-connect-backchannel-1_0.html). Verify signature, issuer, audience, time, event and unique identifier. Reject replays. Clear local sessions by issuer and sub, then return 200 or 204.
 
-Test with two applications. Grants are revoked first. Each configured client gets one notification per sign-out. Check `sso.logout.failed` on failure. Keep checking userinfo because delivery is not retried automatically. The revocation count does not measure delivery.
+### Check delivery after sign-out
+
+Apply migration `1814906215552`. Under **Personal center → My authorizations**, sign out of SSO apps and open **SSO delivery history**. Refresh to see your last 50 notifications, attempts and next retries. Clients without a configured target have no delivery record. Keep checking userinfo.
+
+- Revocation and one job per configured client commit together. The first attempt follows commit. Revocation count and successful delivery count are separate.
+- Check `sso.logout.failed` after failures. A worker scans every 15 seconds. Retries wait 30 seconds, two minutes and eight minutes, with four attempts total and a 60-second lease. Make logout idempotent.
+- An active new identity grant supersedes the old notification. A changed target stops delivery and requires a configuration check. Failure never restores a revoked grant.
+
+```ts
+const { data } = await api.oauthLogoutDeliveries({})
+const failed = data.list.filter(item => item.state === "failed")
+```

@@ -31,7 +31,21 @@ An administrator first applies Authenticator1814906215551, sets `AUTH_TOTP_KEY` 
 1. Open **Personal center → Account security → Connect authenticator**. Enter the current password and select **Generate QR code**.
 2. Scan with your authenticator and enter its six digits. The QR code expires in five minutes and belongs to this session. Never share it with support.
 3. All admin sessions end. Wait for a fresh code before signing in with your password. Unenrolled users can leave the field blank. Enrolled users must use password and code even if social login is available.
-4. Before changing phones, select **Disconnect** and verify your password and code on the old phone. If you lose the device, contact your administrator for identity verification. Self-service recovery codes are unavailable.
+4. **Back up before losing access.** Apply migration `1814906215552`. Return to Account security, select **Generate recovery codes** and enter your password and a fresh authenticator code. Store all eight codes offline. They appear once. Generating a new batch invalidates the previous one.
+
+### Lost your phone?
+
+1. Enter one 32-character recovery code in the authenticator field. Complete password and CAPTCHA checks as usual. Keep codes out of tickets, AI tools and logs.
+2. Recovery signs out previous sessions and ignores persistent sign-in. Only this session can replace the phone within **ten minutes** of sign-in. The original factor stays enabled until replacement.
+3. Under **Account security → Replace authenticator**, enter your password, scan with the new phone and confirm its code. Sign in again and generate fresh codes. Replacement invalidates the old phone and all remaining codes.
+4. If the window expires, sign in with another unused code. If neither the phone nor a code is available, contact your administrator for identity verification. Never remove the server key.
+
+```ts
+const { data } = await api.sessionAuthenticatorStatus({})
+if (data.canReplace) await router.replace({ name: "MyAccountSecurity" })
+```
+
+This flow applies to the built-in authenticator. The server stores digests scoped to the tenant and user. A row lock allows only one concurrent redemption per code.
 
 In admin, call `await api.sessionAuthenticatorStatus({})`. Check `available` for enrollment support and `bound` for the current account. Removing or replacing the key blocks enrolled users. Resolve all existing enrollments before switching to the company provider below.
 
