@@ -137,3 +137,46 @@ pnpm jim workflow-check flow.json
 The result should have `valid` set to true, `warehouse` in both `queues` and `inboxOnly`, and `restart` set to `full`. Try setting `mode` to `all` to see a configuration error. For a form, supply its `fields` metadata and `delegable` ceiling. Set `designer.smartReview` for selective review on a linear workflow with one fixed reviewer per step.
 
 This offline structural check cannot verify membership, data access, channel configuration or live status. It never publishes anything. Keep real documents, tokens and passwords out of the input. After publishing, [test claims and handovers](./workflow.md#continuity) with separate accounts.
+
+## Look up a ticket's supplier {#pipeline}
+
+Assume ticket 42 references a supplier. Use `describe_resource` as a regular tenant user to check both resources and their fields. Substitute your registered names for the examples. Save the following as plan.json.
+
+```json
+{
+  "steps": [
+    { "name": "ticket", "resource": "work.ticket", "id": "42",
+      "fields": ["supplierId", "active"], "pause": true },
+    { "name": "vendor", "resource": "supply.vendor",
+      "id": { "from": "ticket", "field": "supplierId" },
+      "when": { "from": "ticket", "field": "active", "equals": true },
+      "fields": ["name"] }
+  ]
+}
+```
+
+From server run `pnpm build` and `pnpm jim pipeline plan.json`, or pass this JSON as plan to the development MCP tool `plan_pipeline`. This validates projections and order for up to 16 steps offline. Step two reads the supplier name only for an active ticket. Forward references, scripts and writes are rejected.
+
+Use the project's RedisService in a trusted Node host. Supply a Buffer of at least 32 bytes from separate secret configuration and an authorized business client. Bind tenantId, userId, orgId and clientId in identity to that same verified session. Never let the model choose them.
+
+```ts
+import { McpPipeline } from './dist/scripts/mcp-pipeline.js'
+
+const runner = new McpPipeline(redisService, hostKey)
+const runId = crypto.randomUUID()
+const get = (name, args) => client.callTool({ name, arguments: args })
+const first = await runner.run(identity, runId, plan, get)
+```
+
+The first call pauses after the ticket. Retain runId and the original plan. After the operator requests continuation or reviews an interrupted job, resume with the current version.
+
+```ts
+const current = await runner.status(identity, runId)
+if (current && current.state !== 'completed' && operatorApproved) {
+  const result = await runner.run(identity, runId, plan, get, current.version)
+}
+```
+
+Redis keeps the version and keyed digests for 24 hours after each successful update. No bearer tokens or row contents are stored. Recovery replays read-only get calls and skips acknowledged pauses. Changed values, restricted fields, revoked access and concurrent version changes prevent continuation. Start a newly approved run if the checkpoint expires. Submission still requires the normal human confirmation flow.
+
+**Revocation exercise** Complete PKCE as a regular test tenant user. Check that hidden fields are absent from get. Pause the run and revoke that business grant under the personal authorizations page. The old token should return 401 and the supplier step must stop.

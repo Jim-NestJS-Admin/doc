@@ -458,7 +458,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## OAuth, SSO and grants {#oauth}
 
-[Read the guide](./oauth) · 21 operations
+[Read the guide](./oauth) · 22 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
@@ -480,6 +480,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/oauth/grant/revoke` | `oauthGrantRevoke` | `oauth:grant:revoke` |
 | `POST /admin/oauth/grant/revoke-mine` | `oauthMyGrantRevoke` | — |
 | `GET /admin/oauth/grant/schema` | `oauthGrantSchema` | `oauth:grant:page` |
+| `POST /admin/oauth/grant/sign-out-apps` | `oauthSignOutApps` | — |
 | `GET /admin/oauth/interaction` | `oauthInteractionDetails` | — |
 | `POST /admin/oauth/interaction/complete` | `oauthInteractionComplete` | — |
 | `POST /admin/oauth/service-account/create` | `oauthServiceAccountCreate` | `oauth:service-account:add` |
