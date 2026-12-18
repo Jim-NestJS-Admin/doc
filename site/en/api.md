@@ -312,7 +312,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Workflows and approvals {#workflow}
 
-[Read the guide](./workflow) · 41 operations
+[Read the guide](./workflow) · 44 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
@@ -348,9 +348,12 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/workflow/record/page` | `workflowRecordPage` | `workflow:record:page` |
 | `GET /admin/workflow/record/schema` | `workflowRecordSchema` | `workflow:record:page` |
 | `POST /admin/workflow/task/approve` | `workflowTaskApprove` | `workflow:task:approve` |
+| `POST /admin/workflow/task/claim` | `workflowTaskClaim` | `workflow:task:approve` |
 | `POST /admin/workflow/task/delegation` | `workflowTaskDelegation` | `workflow:task:page` |
+| `POST /admin/workflow/task/handover` | `workflowTaskHandover` | `workflow:task:transfer` |
 | `POST /admin/workflow/task/info` | `workflowTaskInfo` | `workflow:task:info` |
 | `POST /admin/workflow/task/page` | `workflowTaskPage` | `workflow:task:page` |
+| `POST /admin/workflow/task/queue` | `workflowTaskQueue` | `workflow:task:page` |
 | `POST /admin/workflow/task/recall` | `workflowTaskRecall` | `workflow:task:recall` |
 | `POST /admin/workflow/task/reject` | `workflowTaskReject` | `workflow:task:reject` |
 | `POST /admin/workflow/task/rework` | `workflowTaskRework` | `workflow:task:rework` |
@@ -360,10 +363,11 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Inbox and pending tasks {#inbox}
 
-[Read the guide](./inbox) · 6 operations
+[Read the guide](./inbox) · 7 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
+| `POST /admin/notify/message/deliveries` | `notifyMessageDeliveries` | `notify:message:info` |
 | `POST /admin/notify/message/info` | `notifyMessageInfo` | `notify:message:info` |
 | `POST /admin/notify/message/page` | `notifyMessagePage` | `notify:message:page` |
 | `POST /admin/notify/message/read` | `notifyMessageRead` | `notify:message:info` |
