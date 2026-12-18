@@ -239,3 +239,25 @@ Call `inspect_impact` on the development MCP server. Supply up to 20 repository-
 2. Use `audit_module` to check registration, grants and acceptance evidence. For imports, send the spec to `inspect_import` and keep the workbook local.
 3. Once authorized to execute project scripts, call `run_checks` or run `pnpm jim verify` from the backend. Both projects run type checks, lint and unit tests. The admin also checks API and CRUD contracts. Skips count as incomplete. After all eight pass, test access across accounts, imports and review submission.
 4. Pass the two [business test](./testing.md#business-probe) JSON objects to `compare_business` as `current` and `baseline`. Omit scripts, logs, tokens and raw business records.
+
+## How do I investigate a dependency cycle? {#dependency-review}
+
+Place the server and admin source trees side by side. Run these commands from the backend. The first builds the CLI. The following checks leave the source unchanged.
+
+```sh
+pnpm build
+pnpm jim review
+pnpm jim impact admin/src/router/static.ts
+```
+
+In development MCP, use `inspect_readiness` and read `architecture` for a project overview. For one file, call `inspect_impact` with `{"files":["admin/src/router/static.ts"]}`. Each entry in `review.findings` includes the rule, severity, files and a suggested fix.
+
+| Result | Next step |
+| --- | --- |
+| `complete: false` | Check the working directory and confirm both source trees are present. |
+| `references` | Counts resolved local type, lazy and static value references. Reverse impact follows all three. |
+| `cyclic` and `valueCycles` | The first includes all references, the second only static values. Both group files by feature directory. Check public interfaces and export direction. |
+| `fileCycles` | Follow up to 20 sample paths through static value imports. Use `import type` for types alone. Preserve decorators, injection tokens and side effects. |
+| `severity` | Resolve `error` findings for missing inputs or core dependencies on business modules first. Inspect `review` findings for cycles, duplicates and files of at least 1,000 lines manually. |
+
+The TypeScript compiler scans source files and Vue scripts. Computed paths, some bundler aliases, runtime registration and the NestJS injection graph require separate checks. Rerun impact after editing, then verify route restoration, application startup and user access.

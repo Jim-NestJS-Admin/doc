@@ -169,3 +169,9 @@ pnpm jim plan .agents/skills/jim-approval/references/supply.json
 5. Submit for 175.00. Have the first reviewer return it. Change 5 to 4 on the original request and submit again. After both reviewers approve, the list should show Approved and 146.50. Track review → Submissions should still show 175.00 on the returned revision.
 
 The template accepts 1–200 rows and a line snapshot of up to 256 KiB. Implement custom pricing for discounts, taxes, exchange rates or multiple child tables. See [review safeguards and recovery](./workflow#review-guards).
+
+### First checks in a new directory
+
+From `server`, run `pnpm build`, then `pnpm jim review` and `pnpm jim verify`. Without Git history, the read-only client check reuses the recorded revision only when the source path and contract digest both match. Review and commit changed OpenAPI files in the backend before regenerating the client. Until both repositories are initialized, `jim doctor` reports `git.clean` as `skipped`. Check again after the first commit in each repository.
+
+For an unpriced inspection, run `pnpm jim plan .agents/skills/jim-crud/references/inspection.json --approval` or read `jim://codegen/examples/inspection` in development MCP. Select 1–20 distinct, required public line fields. Omit quantity and unit price. Verify `item`, `result`, prevention of self-review and versioned snapshots. No totals are required.

@@ -239,3 +239,25 @@ CLI 的 `staticReady` 对应 MCP 的 `valid`。旧模块提示和可选依赖降
 2. 用 `audit_module` 核对模块、授权和验收证据。有导入能力时，用 `inspect_import` 检查规格，工作簿留在本机。
 3. 得到执行项目脚本的许可后调用 `run_checks`，或在后端执行 `pnpm jim verify`。两端各跑类型、Lint 和单测，前端另查 API 与 CRUD 契约。八项都通过后，再实测跨账号访问、导入和送审。跳过项目不能算通过。
 4. 调用 `compare_business` 时，`current` 和 `baseline` 传入[业务测试](./testing.md#business-probe)产生的两个 JSON 对象。不要传脚本、日志、令牌或业务原文。
+
+## 如何定位和复查依赖环？ {#dependency-review}
+
+在相邻的 `server`、`admin` 源码目录准备好后，从后端运行以下只读检查。
+
+```sh
+pnpm build
+pnpm jim review
+pnpm jim impact admin/src/router/static.ts
+```
+
+开发 MCP 可用 `inspect_readiness` 的 `architecture` 查看全局结果。复查单个文件时，调用 `inspect_impact` 并传入 `{"files":["admin/src/router/static.ts"]}`。先看 `review.findings`，每项列出规则、严重性、文件和建议。检查不会改写源文件。
+
+| 结果 | 如何处理 |
+| --- | --- |
+| `complete: false` | CLI 未找到两端完整的扫描入口，先确认目录和当前工作路径。 |
+| `references` | 按显式类型、动态加载和静态值引用统计已解析的本地引用。反向影响包含三类。 |
+| `cyclic` 与 `valueCycles` | 前者包含所有引用，后者只看静态值。它们按业务目录聚合，先检查接口和导出方向。 |
+| `fileCycles` | 至多列出 20 条静态值闭合路径。按顺序检查文件。类型专用引用可用 `import type`，装饰器、注入令牌和有副作用的模块要保留运行时值。 |
+| `severity` | `error` 优先处理未知路径或 core 反向依赖。`review` 需人工核实，重复代码、千行文件和静态环均不会自动阻断。 |
+
+扫描使用 TypeScript 编译器读取源码和 Vue 脚本，不能推导字符串拼接、所有打包别名、运行时装配或 NestJS 注入图。改动后复跑同一条 impact，检查路由恢复、模块启动及实际业务权限。
