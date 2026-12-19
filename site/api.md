@@ -374,7 +374,7 @@
 
 ## 站内信与审批待办 {#inbox}
 
-[查看操作指南](./inbox) · 7 个接口
+[查看操作指南](./inbox) · 8 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
@@ -383,6 +383,7 @@
 | `POST /admin/notify/message/page` | `notifyMessagePage` | `notify:message:page` |
 | `POST /admin/notify/message/read` | `notifyMessageRead` | `notify:message:info` |
 | `POST /admin/notify/message/read-all` | `notifyMessageReadAll` | `notify:message:info` |
+| `POST /admin/notify/message/review-delivery` | `notifyMessageReviewDelivery` | `notify:message:review` |
 | `GET /admin/notify/message/schema` | `notifyMessageSchema` | `notify:message:page` |
 | `GET /admin/notify/message/unread` | `notifyMessageUnread` | `notify:message:page` |
 

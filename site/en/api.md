@@ -374,7 +374,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Inbox and pending tasks {#inbox}
 
-[Read the guide](./inbox) · 7 operations
+[Read the guide](./inbox) · 8 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
@@ -383,6 +383,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/notify/message/page` | `notifyMessagePage` | `notify:message:page` |
 | `POST /admin/notify/message/read` | `notifyMessageRead` | `notify:message:info` |
 | `POST /admin/notify/message/read-all` | `notifyMessageReadAll` | `notify:message:info` |
+| `POST /admin/notify/message/review-delivery` | `notifyMessageReviewDelivery` | `notify:message:review` |
 | `GET /admin/notify/message/schema` | `notifyMessageSchema` | `notify:message:page` |
 | `GET /admin/notify/message/unread` | `notifyMessageUnread` | `notify:message:page` |
 
