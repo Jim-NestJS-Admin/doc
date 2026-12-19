@@ -220,7 +220,7 @@ pnpm jim install purchase.json --optional stock/item
 pnpm jim install purchase.json --adopt --optional stock/item
 ```
 
-第一条安装命令用于新模块，最后一条仅用于已经手工登记的生成模块。开发 MCP 的 `preview_install` 接收 `optional: ["stock/item"]` 和 `adopt: true`。查看 `optionalDependencies`。如果 available 为 false，业务代码应省略库存功能，可用 Nest 的可选 provider 注入，避免静态引用缺失模块。强依赖仍用 `--requires`，依赖环会报错。
+有 `.jim.json` 的新模块使用 `preview_module_sync` 与 `pnpm jim sync`。以下安装流程仅适用于缺少声明的旧模块。第一条安装命令用于未登记模块，最后一条仅用于已经手工登记的生成模块。开发 MCP 的 `preview_install` 接收 `optional: ["stock/item"]` 和 `adopt: true`。查看 `optionalDependencies`。如果 available 为 false，业务代码应省略库存功能，可用 Nest 的可选 provider 注入，避免静态引用缺失模块。强依赖仍用 `--requires`，依赖环会报错。
 
 接管仅支持独立静态导入和独立登记行。检查 app.module.ts、bootstrap-local.ts、navigation.ts 删除的行及三个登记文件的差异。条件导入、别名和额外引用应先人工核对。确认后原命令追加 `--apply DIGEST`，重新构建并检查路由。不会执行数据库迁移、删表或改变角色。
 
@@ -263,7 +263,7 @@ pnpm jim install purchase.json --adopt --optional stock/item
 
 ### 3. 预览、登记与验证
 
-在 server 目录运行。这里的 `purchase.json` 是生成时使用的 ModuleSpec。
+在 server 目录运行。有 `.jim.json` 时，用 `preview_module_sync` 和 `pnpm jim sync` 核对整批，确认后 `pnpm jim sync --apply DIGEST`，再用 `pnpm jim sync --check` 验证。下面用无声明的旧模块演示单独登记，`purchase.json` 是生成时使用的 ModuleSpec。
 
 ```bash
 pnpm build
