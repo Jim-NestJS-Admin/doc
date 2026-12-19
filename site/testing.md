@@ -111,3 +111,13 @@ try {
 ### 浏览器验收范围
 
 准备 Playwright 和 Chromium 后，在 admin 运行 `node test/page-matrix.browser.mjs`。使用已安装的 Chrome 时设置 `JNA_BROWSER_CHANNEL=chrome`。脚本在 390 和 1280 像素下以中英文、只读和操作角色打开内置导航页，检查页面宽度、面板内容及适用的表格模式。另跑 `node test/crud-layout.browser.mjs` 验证分栏、行复用和临时撤权。夹具使用合成数据，后端授权和自行安装的业务页仍须独立验收。
+
+### 分级并发与撤权
+
+在隔离测试库的 T198 命令中同时设置 `JIM_BUSINESS_BENCH=1`、`JIM_BUSINESS_LEVELS=1`，结束后清除两个变量。`levels` 按 1、2、5、10 并发各采集 5 批 MCP 查询。最后一档前等待 61 秒，让用户限流窗口自然到期，等待不计入延迟。分别查看 `p95Ms`、`maxQueries` 和整批 `batchP95Ms`、`maxBatchQueries`。两份报告须同档同批，`failures` 非零则对比失败。另验证跨租户撤权被拒和本人撤权后 10 个并发请求均返回 401。
+
+### 巡检审批 {#inspection}
+
+在一次性项目按内置 `inspection.json` 生成并登记巡检模块。确认使用空的专用 `_test` 库、独立 Redis，禁用外发通知。在 server 临时设置 `JIM_INSPECTION_E2E=1`，运行 `pnpm test:e2e test/stage6-smoke.e2e-spec.ts -t T218`，随后移除开关。测试会创建模拟租户与账号，登录后验证自审拦截、越权拒绝、驳回修改、重提通过、历史快照和会话撤销。
+
+在有 Playwright 和 Chrome 的环境运行 `node test/panel-actions.browser.mjs`，配合 `node test/page-matrix.browser.mjs`。前者检查 15 个专用面板的刷新、切换、搜索、空状态和权限，后者检查全部内置页面的布局。使用模拟数据，登录后的真实接口另测。
