@@ -2,6 +2,20 @@ import './reference.mjs'
 import { groups } from '../site/.vitepress/groups.mjs'
 import { readdirSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
+
+// 项目只允许 main 的推送或手动执行上传并部署，任意目标分支的 PR 均应构建。
+const workflow = readFileSync('.github/workflows/pages.yml', 'utf8').replaceAll('\r\n', '\n')
+const gate = "github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')"
+assert.match(workflow, /^on:\n  workflow_dispatch:\n  push:\n    branches: \[main\]\n  pull_request:\npermissions:/m)
+const lines = workflow.split('\n')
+const upload = lines.findIndex(line => line.includes('uses: actions/upload-pages-artifact@'))
+const deploy = lines.indexOf('  deploy:')
+assert.ok(upload > 0 && deploy > upload)
+assert.equal(lines[upload + 1].trim(), 'if: ' + gate)
+assert.equal(lines[deploy + 1].trim(), 'needs: build')
+assert.equal(lines[deploy + 2].trim(), 'if: ' + gate)
+assert.equal(lines.filter(line => line.trimStart().startsWith('if:')).length, 2)
+
 function list(dir){
   return readdirSync(dir,{recursive:true}).filter(f=>f.endsWith('.md')&&!f.startsWith('en/')&&!f.startsWith('en\\')&&!f.startsWith('.vitepress')).sort()
 }
