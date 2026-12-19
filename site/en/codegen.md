@@ -220,7 +220,7 @@ pnpm jim install purchase.json --optional stock/item
 pnpm jim install purchase.json --adopt --optional stock/item
 ```
 
-Use the first install command for a new module. Use the last one only to adopt a generated module already registered by hand. The development MCP tool `preview_install` accepts `optional: ["stock/item"]` and `adopt: true`. Check `optionalDependencies`. When available is false, omit the stock feature. Use optional Nest providers and avoid static imports of missing modules. Required dependencies still use `--requires`. Cycles fail validation.
+Use `preview_module_sync` and `pnpm jim sync` for modules with `.jim.json`. These install commands cover legacy modules without declarations. Use the first for an unregistered module. Use the last one only to adopt a generated module already registered by hand. The development MCP tool `preview_install` accepts `optional: ["stock/item"]` and `adopt: true`. Check `optionalDependencies`. When available is false, omit the stock feature. Use optional Nest providers and avoid static imports of missing modules. Required dependencies still use `--requires`. Cycles fail validation.
 
 Adoption handles standalone static imports and registration lines. Inspect the removals in app.module.ts, bootstrap-local.ts and navigation.ts alongside the three registry files. Review aliases, conditional imports and additional references manually. After approval append `--apply DIGEST` to the same command, rebuild and check navigation. No database migration, data removal or role update runs.
 
@@ -263,7 +263,7 @@ Generate `lab/stock` and `lab/purchase` with the purchase permission prefix `lab
 
 ### 3. Preview, register and verify
 
-Run these commands in server. Use the original ModuleSpec as `purchase.json`.
+If `.jim.json` is present, review `preview_module_sync` and `pnpm jim sync`, confirm with `pnpm jim sync --apply DIGEST` and verify with `pnpm jim sync --check`. The following commands cover a legacy module without a declaration. Run these commands in server. Use the original ModuleSpec as `purchase.json`.
 
 ```bash
 pnpm build

@@ -4,7 +4,7 @@
 
 | 你要做什么 | 在客户端选什么 | 接通后能看到什么 |
 | --- | --- | --- |
-| 看当前项目的示例、规划模块 | 本地 stdio，带 `--offline` | `search_guide`、`inspect_module`、`preview_install` |
+| 看当前项目的示例、规划模块 | 本地 stdio，带 `--offline` | `search_guide`、`inspect_module`、`preview_module_sync` |
 | 对照开发库生成源码 | 本地 stdio，去掉 `--offline` | 额外提供 `preview_spec`、`write_spec` 等 |
 | 查询已有业务数据或发起送审 | Streamable HTTP，后端 `/mcp` | `list_resources` 和本次授权可用的工具 |
 
@@ -50,17 +50,18 @@ node dist/scripts/jim.js modules member
 
 使用本机开发库时，先核对 `NODE_ENV=development`、`CODEGEN_ENABLED=true` 和回环数据库地址。移除客户端参数中的 `--offline` 后重连。先用 `validate_spec`、`preview_spec` 核对差异，明确许可后才用同一规格与指纹调用 `write_spec`。不要把环境文件、密钥、生产连接或真实单据贴给助手。
 
-生成后调用 `preview_install`，参数为 `{spec: 模块规格对象}`。它只返回摘要和路径。开发者在终端核对完整文件。
+核对生成的 `.jim.json` 声明。用 `preview_module_sync` 预览整批变化，逐项检查涉及的模块、权限和文件，再决定是否应用摘要。
 
 ```bash
-pnpm jim install loan.json
+pnpm jim sync
 # 核对后，替换 DIGEST 为刚才输出的 digest
-pnpm jim install loan.json --apply DIGEST
+pnpm jim sync --apply DIGEST
+pnpm jim sync --check
 pnpm build
 pnpm jim audit loan.json
 ```
 
-登记清单在 `server/src/installed.json`。另两份生成文件是 `server/src/installed.ts` 和 `admin/src/platform/installed.ts`。检查迁移顺序、页面路径和默认英文译名。不要直接改生成文件。依赖另一个已登记组件时，两次命令都带 `--requires area/item`。停用时先用 `--disable` 预览，再带相同选项和新摘要确认。存在启用中的依赖方时会拒绝。重建并重启两端生效，停用保留表和数据。
+登记清单在 `server/src/installed.json`。另两份生成文件是 `server/src/installed.ts` 和 `admin/src/platform/installed.ts`。检查迁移顺序、页面路径和默认英文译名。不要直接改生成文件。无声明的旧模块才用 `preview_install` 和 `pnpm jim install loan.json`。声明模块按[模块生命周期](./modules)预览影响、更新声明、同步并重建两端。
 
 **登记完成不代表可以登录使用。** 单独确认后才能执行本地迁移、菜单同步和授权。按[同步接口](./contracts)更新客户端，检查套餐、角色、组织范围和已发布流程。用不同账号实测驳回重提和结果回写。未提供授权证据时，审计可能仍显示未就绪。
 
@@ -145,7 +146,7 @@ if (result.state === 'paused') console.log(result.reason)
 
 > 调用 discover_modules 列出采购和库存的依赖。用 preview_profile 预览仅保留 member 和 file 的影响。用 plan_composition 检查采购入库的失败补偿，列出回退顺序，停在预览。
 
-内置模块用完整保留清单，生成模块单独用 `preview_install`。工具不会代为迁移、改变授权或入库。见[采购入库示例](./codegen.md#module-composition)。
+内置模块用完整保留清单，声明模块用 `preview_module_sync`。工具不会代为迁移、改变授权或入库。见[采购入库示例](./codegen.md#module-composition)。
 
 ### 一次接入多个模块
 

@@ -101,3 +101,13 @@ If `valid` is false, check uncommitted edits, merge conflicts, modified or remov
 ### Measuring MCP accounting overhead
 
 Collect samples on the same machine with equivalent data, including the first call of the month and repeated calls. Run `pnpm jim compare-business current.json baseline.json` to compare query counts, slow queries and P95 separately. The first call records one use directly. Audit inserts do not reload generated IDs. Run the full end-to-end suite to check zero quota, concurrent requests for the last call, tenant isolation, revocation and audit records. Small samples help detect regressions and cannot predict production throughput.
+
+### Comparing paired requests {#paired-business}
+
+Set `JIM_BUSINESS_PAIRS=1` alongside `JIM_BUSINESS_BENCH=1` for the isolated T198 command above. Clear both variables in the same cleanup block. Use a fresh test database, the same machine and the same data volume for each run. Keep the original sample and repeat the run at least twice.
+
+The five serial groups remain available. The optional `pairs` section adds five batches of two simultaneous requests each for the CRUD page, workflow and MCP. The timer stops after both requests finish. P50, P95 and `maxBatchQueries` describe whole batches. Slow queries are counted across all batches. `compare_business` and `jim compare-business` reject mismatched modes or batch counts. A passing result covers this fixture only.
+
+### Browser coverage
+
+With Playwright and Chromium available, run `node test/page-matrix.browser.mjs` in admin. Set `JNA_BROWSER_CHANNEL=chrome` for an installed Chrome. The test opens built-in navigation entries in Chinese and English at 390 and 1280 pixels, with read-only and action permissions. It checks page width, panel content and table modes where supported. Run `node test/crud-layout.browser.mjs` for split panes, row recycling and live permission changes. These fixtures use synthetic records. Verify backend access and any installed business pages separately.

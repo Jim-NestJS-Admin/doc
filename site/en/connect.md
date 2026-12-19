@@ -4,7 +4,7 @@ Build a loan request with approvals, starting with a read-only plan. The first e
 
 | Goal | Transport | What you should see |
 | --- | --- | --- |
-| Read project examples and plan a module | Local stdio with `--offline` | `search_guide`, `inspect_module`, `preview_install` |
+| Read project examples and plan a module | Local stdio with `--offline` | `search_guide`, `inspect_module`, `preview_module_sync` |
 | Generate source against a development database | Local stdio without `--offline` | Additional tools including `preview_spec` and `write_spec` |
 | Read business records or request submission | Streamable HTTP at the backend's `/mcp` | `list_resources` and tools available to your grant |
 
@@ -50,17 +50,18 @@ Save the proposed JSON as `loan.json` in server and run `pnpm jim plan loan.json
 
 For development mode check `NODE_ENV=development`, `CODEGEN_ENABLED=true` and a loopback database. Remove `--offline`, reconnect and call `validate_spec` and `preview_spec`. Only after explicit approval, pass the same specification and fingerprint to `write_spec`. Keep environment files, secrets, production connections and real transactions out of the conversation.
 
-After generation, call `preview_install` with the specification in `spec`. It returns a digest and paths. Inspect the complete files locally.
+Check the generated `.jim.json` declaration. Run `preview_module_sync` and inspect every affected module, permission and file in the batch before applying its digest.
 
 ```bash
-pnpm jim install loan.json
+pnpm jim sync
 # Replace DIGEST with the digest you just reviewed
-pnpm jim install loan.json --apply DIGEST
+pnpm jim sync --apply DIGEST
+pnpm jim sync --check
 pnpm build
 pnpm jim audit loan.json
 ```
 
-The registry is in `server/src/installed.json`. The CLI emits `server/src/installed.ts` and `admin/src/platform/installed.ts`. Review migration order, view paths and default English labels. Avoid hand-editing generated files. Add `--requires area/item` to both commands for another installed dependency. To deactivate, preview with `--disable`, then repeat with the same option and the new digest. Active dependents block deactivation. Rebuild and restart both projects. Deactivation preserves tables and data.
+The registry is in `server/src/installed.json`. The CLI emits `server/src/installed.ts` and `admin/src/platform/installed.ts`. Review migration order, view paths and default English labels. Avoid hand-editing generated files. Use `preview_install` and `pnpm jim install loan.json` for legacy modules without declarations. For declared modules, follow the [module lifecycle](./modules) to preview changes, update declarations, sync and rebuild both projects.
 
 **Registration alone does not grant access.** Obtain separate approval to run local migrations, sync menus and grant permissions. [Sync the client](./contracts), check the tenant package, roles, organization scope and published workflow. Test rejection, resubmission and write-back with separate accounts. The audit may still report missing grant evidence.
 
@@ -145,7 +146,7 @@ After connecting the development MCP server, try this request.
 
 > Call discover_modules to inspect purchase and stock dependencies. Use preview_profile to keep only member and file, then explain the impact. Use plan_composition to list rollback steps for a stock receipt. Stop at preview.
 
-Provide the complete keep list for built-ins. Use `preview_install` separately for generated modules. These tools do not migrate, grant access or post receipts. See the [stock receipt walkthrough](./codegen.md#module-composition).
+Provide the complete keep list for built-ins. Use `preview_module_sync` for declared modules. These tools do not migrate, grant access or post receipts. See the [stock receipt walkthrough](./codegen.md#module-composition).
 
 ### Connect multiple modules
 

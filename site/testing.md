@@ -101,3 +101,13 @@ try {
 ### 如何复测 MCP 记账开销
 
 在同一机器用相同数据分别采集变更前后样本，覆盖当月首次计数和后续请求。用 `pnpm jim compare-business current.json baseline.json` 分开核对查询数、慢查询与 P95。首次调用直接写入一次用量，审计事件无需读回编号。另用完整端到端测试验证零额度、并发争抢最后一次、跨租户隔离、撤权和审计记录。少量请求仅供定位回归。
+
+### 对比双并发请求 {#paired-business}
+
+在上文隔离库 T198 命令中同时设置 `JIM_BUSINESS_BENCH=1` 和 `JIM_BUSINESS_PAIRS=1`，在同一个清理块里移除两个变量。使用专用测试库，固定机器和数据量。保留首次样本，再复测至少两轮。
+
+保留原五组串行结果。可选的 `pairs` 分别对 CRUD 整页、审批和 MCP 发起 5 批请求，每批 2 个同时发出，两个都结束后才停止计时。P50、P95 和 `maxBatchQueries` 按整批计算，慢查询跨批累计。开发 MCP 的 `compare_business` 和 CLI 的 `jim compare-business` 拒绝混用模式或批次数。结果只代表该夹具下的回归表现。
+
+### 浏览器验收范围
+
+准备 Playwright 和 Chromium 后，在 admin 运行 `node test/page-matrix.browser.mjs`。使用已安装的 Chrome 时设置 `JNA_BROWSER_CHANNEL=chrome`。脚本在 390 和 1280 像素下以中英文、只读和操作角色打开内置导航页，检查页面宽度、面板内容及适用的表格模式。另跑 `node test/crud-layout.browser.mjs` 验证分栏、行复用和临时撤权。夹具使用合成数据，后端授权和自行安装的业务页仍须独立验收。
