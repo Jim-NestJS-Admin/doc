@@ -43,7 +43,7 @@ Open the new `server/.env` in an editor. Edit existing keys in place. Use a fres
 
 **Change both template defaults.** Replace the database name `jim_admin` with `jim_admin_local` and the admin origin `http://localhost:8848` with `http://127.0.0.1:8851`. Keep `DB_USER=jim_admin` for the local Compose setup. The database user and your admin sign-in are separate.
 
-Set `BOOTSTRAP_PASSWORD` explicitly to avoid the local fallback password. Run this command separately for each password and signing secret. Copy each result into its own field and keep the output private.
+Full bootstrap requires `BOOTSTRAP_PASSWORD`. There is no fallback password. Use at least eight characters and at most 72 bytes, include letters and digits, and choose a value different from the username. After building, use `pnpm jim doctor` to check `bootstrap` against the local `.env` only. Run this command separately for each password and signing secret. Copy each result into its own field and keep the output private.
 
 ```bash
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"

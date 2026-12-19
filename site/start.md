@@ -43,7 +43,7 @@ cp .env.example .env
 
 **模板有两处必须改。** 把库名 `jim_admin` 改为 `jim_admin_local`，把后台来源 `http://localhost:8848` 改为 `http://127.0.0.1:8851`。使用本机 Compose 时可保留 `DB_USER=jim_admin`。数据库用户和后台登录账号分别设置。
 
-显式填写 `BOOTSTRAP_PASSWORD`，避免使用脚本内置的本机默认密码。每个密码和签名密钥都单独运行一次下面的命令，分别填入生成的随机值。不要分享终端输出。
+完整初始化必须设置 `BOOTSTRAP_PASSWORD`，没有默认密码。密码至少 8 位，最多 72 字节，包含字母和数字，且不能与账号相同。构建后可用 `pnpm jim doctor` 查看 `bootstrap` 项，本机 `.env` 以外的凭据不在检查范围内。每个密码和签名密钥都单独运行一次下面的命令，分别填入生成的随机值。不要分享终端输出。
 
 ```bash
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"

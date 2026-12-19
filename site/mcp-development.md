@@ -266,3 +266,9 @@ pnpm jim impact admin/src/router/static.ts
 ### 定位检查失败
 
 CLI 与 `run_checks` 对每步分别报告项目、命令、UTC 开始时间和 `durationMs`。进入对应项目复跑失败命令。Vitest 报单例超时后，用 `pnpm test --reporter=verbose` 核对冷启动耗时。子进程另有 120 秒总时限。还应检查缺失目录、找不到命令和 1 MiB 输出上限。故障诊断仅返回分类、建议和可用的退出码。原始日志保留在本机。跳过项不能计作通过。
+
+### 本机初始化与诊断
+
+完整初始化前设置本机 `BOOTSTRAP_PASSWORD`，至少 8 位、最多 72 字节，含字母和数字，与账号不同。`BOOTSTRAP_USERNAME` 省略时为 `admin`。`jim init --setup` 在新项目生成随机密码。`jim doctor` 和 `project_doctor` 的 `bootstrap` 项只检查本机 `.env`，不会显示密码。已有账号不会被重置。初始化后可移除密码，单独迁移和菜单同步无须提供。
+
+冷启动失败时查看 `run_checks` 或 `jim verify` 返回的 `reason`、`durationMs` 与可选的 `suites`。只识别内置测试，不上传原始日志。`compare_business` 可对照相同档位的[分级基准](./testing#business-probe)。
