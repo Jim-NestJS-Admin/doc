@@ -109,3 +109,26 @@ import ModuleMap from './.vitepress/theme/ModuleMap.vue'
 1. 在 server 用 `pnpm jim sync --module equipment/inspection --state STATE` 依次预览 enabled、disabled、archived、再次 archived、enabled。核对并获准后只对有差异的步骤追加 `--apply DIGEST`。整批登记另行预览 `pnpm jim sync`，用新摘要确认。
 2. 每步运行 `pnpm jim sync --check` 并重建。确认本机迁移和菜单同步后执行 `node test/inspection-state.mjs STATE`。脚本在回环地址启动和关闭应用。五次 identity 摘要应相同，预期状态码依次为 401、404、404、404、401。
 3. 核对九个权限码、菜单归档标志、模块字典与前端视图。重复归档应无文件差异。恢复后进行[双账号审批测试](./testing#inspection)。
+
+## 已生成巡检的增量升级 {#inspection-upgrade}
+
+从 `.agents/skills/jim-crud/references/inspection.json` 复制一份 `inspection-v2.json`。仅在主表 `fields` 末尾追加下列字段，保留旧版规格。
+
+```json
+{"property":"location","column":"location","type":"string","label":"巡检地点","length":80,"nullable":true}
+```
+
+在 server 构建后执行以下只读对照。离线开发 MCP 的 `plan_upgrade` 接收两份 JSON 对象作为 `before`、`after`，并传入 `versions` 的 `from` 和 `to`。两端应返回相同的摘要、`minimumBump=minor`、`add:equipment_inspection.location` 和 `databaseChanged=false`。
+
+```sh
+pnpm jim upgrade .agents/skills/jim-crud/references/inspection.json inspection-v2.json --from 1.0.0 --to 1.1.0
+node dist/scripts/codegen-mcp.js --offline
+```
+
+用完整开发 MCP 的 `preview_spec` 核对实际文件。出现 `skip-modified` 时先备份、人工合并或将定制移到扩展文件。核对 SQL 后，仅将 `spec` 和完整的文件清单（`files[].key`、`files[].action`）保存到本机 `preview.json`，不保存写入令牌。给上面的 CLI 升级命令追加 `--preview preview.json`，或将该对象作为 `plan_upgrade` 的 `preview` 参数。核对 `compatibility`。`migrationOrder` 只列出本次预览的迁移，可能只有 Update。
+
+获准写入后，在 server 运行 `pnpm jim audit inspection-v2.json --approval`，核对完整的 `migrations` 清单依次为 CreateEquipmentInspection、CreateEquipmentLine、UpdateEquipmentInspection。审查 `pnpm jim sync` 的登记差异，再用当次摘要确认。重新预览并更新 `preview.json` 后，在升级命令上加 `--check`。生成器不执行迁移。文件全部 unchanged 仍须单独查迁移记录和旧数据。
+
+**回退前**先验证旧代码能否在新表结构上运行。代码可以单独回退时保留已生效的迁移和新增列。恢复数据前要有已验证可还原的备份，处理迁移后的新增数据。不要直接执行会丢失新列数据的 down。
+
+[在隔离副本验证旧数据](./testing#inspection-live)
