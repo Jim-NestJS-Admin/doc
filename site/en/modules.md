@@ -97,3 +97,15 @@ In an isolated project, record menu and button IDs, routes, permissions and dict
 | Change step order | Only registered steps can be reordered. Required steps retain their ordering constraints. |
 | Check dependencies | Missing required modules and cycles block assembly. Optional dependencies can disable specific actions. |
 | Check access | Repeat tenant, field permission and generated module tests on an isolated database. A preview with `runtimeVerified: false` does not establish runtime access. |
+
+### Restart the inspection example {#inspection-state}
+
+Use a disposable local copy with the generated inspection module. Next to `inspection.jim.json`, save this `inspection.plugin.json` fixture.
+
+```json
+{"version":1,"dictionaries":[{"code":"sys.plugin.equipment.inspection.status","name":"Status","items":[{"value":"ok","label":"OK"}]}]}
+```
+
+1. In server preview `pnpm jim sync --module equipment/inspection --state STATE` for enabled, disabled, archived, archived again and enabled in that order. Review each change and only apply approved diffs with `--apply DIGEST`. Preview and approve the separate `pnpm jim sync` registry update with its own digest.
+2. At each step run `pnpm jim sync --check` and rebuild. After approved local migrations and menu sync, run `node test/inspection-state.mjs STATE`. The script starts and closes a loopback application. Compare the identity digest across all five runs. Expect HTTP 401, 404, 404, 404 and 401 respectively.
+3. The check covers nine permissions, menu archive flags, a module dictionary and the client view. Repeated archive should have an empty diff. Finish with [approval testing](./testing#inspection).

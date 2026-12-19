@@ -266,3 +266,9 @@ The TypeScript compiler scans source files and Vue scripts. Computed paths, some
 ### Diagnosing a failed check
 
 The CLI and `run_checks` report the project, command, UTC start time and `durationMs` for each step. Run the failed command in that project. If Vitest reports a test timeout, inspect the cold run with `pnpm test --reporter=verbose`. A process timeout is a separate 120-second limit. Check for missing directories, missing executables or the 1 MiB output limit before rerunning. The diagnostic returns a reason, a hint and an exit code when available. Keep raw logs local. Skipped steps prevent a successful result.
+
+### Local bootstrap and diagnostics
+
+Set `BOOTSTRAP_PASSWORD` locally before a full bootstrap. Use at least eight characters, at most 72 bytes, letters and digits, and a value different from the username. `BOOTSTRAP_USERNAME` defaults to `admin`. `jim init --setup` generates a random password. The `bootstrap` field of `jim doctor` and `project_doctor` checks the local `.env` without displaying credentials. Existing passwords stay unchanged. Remove the password after setup if desired. Migration and menu sync alone do not require it.
+
+For a cold start, compare `reason`, `durationMs` and optional `suites` in `run_checks` or `jim verify`. Only recognized built-in suites are identified. Keep raw logs private. `compare_business` accepts matching [concurrency reports](./testing#business-probe).

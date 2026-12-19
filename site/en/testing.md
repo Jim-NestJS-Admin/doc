@@ -111,3 +111,13 @@ The five serial groups remain available. The optional `pairs` section adds five 
 ### Browser coverage
 
 With Playwright and Chromium available, run `node test/page-matrix.browser.mjs` in admin. Set `JNA_BROWSER_CHANNEL=chrome` for an installed Chrome. The test opens built-in navigation entries in Chinese and English at 390 and 1280 pixels, with read-only and action permissions. It checks page width, panel content and table modes where supported. Run `node test/crud-layout.browser.mjs` for split panes, row recycling and live permission changes. These fixtures use synthetic records. Verify backend access and any installed business pages separately.
+
+### MCP concurrency levels
+
+In an isolated test database, set both `JIM_BUSINESS_BENCH=1` and `JIM_BUSINESS_LEVELS=1` for T198 and unset both afterwards. `levels` records five MCP batches at each concurrency of 1, 2, 5 and 10. The 61-second pause before the final level allows the rate window to expire and is excluded from latency. Read `p95Ms` and `maxQueries` per request, `batchP95Ms` and `maxBatchQueries` per batch. Match levels and batch counts. Any `failures` invalidate the comparison. The test also rejects cross-tenant revocation and expects ten concurrent 401 responses after the owner revokes access.
+
+### Inspection approval {#inspection}
+
+Generate and register the built-in `inspection.json` module in a disposable project. Use an empty dedicated `_test` database and isolated Redis with outbound notifications disabled. In server set `JIM_INSPECTION_E2E=1`, run `pnpm test:e2e test/stage6-smoke.e2e-spec.ts -t T218`, then unset the flag. The test creates synthetic tenants and users, signs in and verifies self-review prevention, denied access, rejection, revision, resubmission, approval, snapshots and session revocation.
+
+Run `node test/panel-actions.browser.mjs` in admin with Playwright and Chrome alongside `node test/page-matrix.browser.mjs`. The first exercises controls, permissions and empty states on 15 panels. The second checks built-in layouts. Both use fixtures.

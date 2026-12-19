@@ -97,3 +97,15 @@ import ModuleMap from './.vitepress/theme/ModuleMap.vue'
 | 调整步骤 | 仅可调整注册步骤，必经步骤仍受顺序约束。 |
 | 依赖校验 | 缺少必选依赖或出现环时阻止装配。缺可选依赖时可停用特定操作。 |
 | 授权回归 | 在隔离库复核租户、字段权限和生成模块。预览的 `runtimeVerified: false` 表示尚无运行态结论。 |
+
+### 巡检示例重启验收 {#inspection-state}
+
+只在生成巡检模块的一次性本机副本操作。在 `inspection.jim.json` 旁添加 `inspection.plugin.json` 测试字典。
+
+```json
+{"version":1,"dictionaries":[{"code":"sys.plugin.equipment.inspection.status","name":"状态","items":[{"value":"ok","label":"可用"}]}]}
+```
+
+1. 在 server 用 `pnpm jim sync --module equipment/inspection --state STATE` 依次预览 enabled、disabled、archived、再次 archived、enabled。核对并获准后只对有差异的步骤追加 `--apply DIGEST`。整批登记另行预览 `pnpm jim sync`，用新摘要确认。
+2. 每步运行 `pnpm jim sync --check` 并重建。确认本机迁移和菜单同步后执行 `node test/inspection-state.mjs STATE`。脚本在回环地址启动和关闭应用。五次 identity 摘要应相同，预期状态码依次为 401、404、404、404、401。
+3. 核对九个权限码、菜单归档标志、模块字典与前端视图。重复归档应无文件差异。恢复后进行[双账号审批测试](./testing#inspection)。
