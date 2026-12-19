@@ -86,3 +86,14 @@ The module supplies its dictionaries. Archiving retains source files, business d
 ## Verify deactivation
 
 In an isolated project, record menu and button IDs, routes, permissions and dictionaries. Preview and apply disable, archive, repeated archive and restore. Rebuild, sync test menus and restart each time. Disabled routes return 404. Menus, permissions and module dictionaries disappear. Archiving preserves records. The second archive should produce no registry changes. Check original IDs and business data after restoration. Built-in examples use a separate profile. Selecting member includes CMS. Internal storage remains available when the file center UI is disabled.
+
+### What the lifecycle checks prove
+
+| Check | Evidence and boundary |
+| --- | --- |
+| Register a module | Run `jim sync --check` and inspect the generated registries. A new module should leave AppModule and core unchanged. |
+| Disable a built-in feature | `jim profile` and `preview_profile` distinguish public file controllers from internal attachment storage under `fileCenter`. Confirm routes, menus and permissions after rebuilding and restarting. |
+| Archive and restore | A second archive can return an `unchanged` preview. Expect no file changes, affected modules or repeat lifecycle notifications. Verify dictionary availability and original menu IDs after restoration. |
+| Change step order | Only registered steps can be reordered. Required steps retain their ordering constraints. |
+| Check dependencies | Missing required modules and cycles block assembly. Optional dependencies can disable specific actions. |
+| Check access | Repeat tenant, field permission and generated module tests on an isolated database. A preview with `runtimeVerified: false` does not establish runtime access. |

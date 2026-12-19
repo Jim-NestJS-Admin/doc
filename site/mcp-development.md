@@ -257,7 +257,12 @@ pnpm jim impact admin/src/router/static.ts
 | `complete: false` | CLI 未找到两端完整的扫描入口，先确认目录和当前工作路径。 |
 | `references` | 按显式类型、动态加载和静态值引用统计已解析的本地引用。反向影响包含三类。 |
 | `cyclic` 与 `valueCycles` | 前者包含所有引用，后者只看静态值。它们按业务目录聚合，先检查接口和导出方向。 |
+| `cycleEdges` | 最多列出 50 条目录环内的静态值引用，按 `from`、`to` 相对路径复核。`cycleEdgesTruncated` 为真时回查源码。 |
 | `fileCycles` | 至多列出 20 条静态值闭合路径。按顺序检查文件。类型专用引用可用 `import type`，装饰器、注入令牌和有副作用的模块要保留运行时值。 |
 | `severity` | `error` 优先处理未知路径或 core 反向依赖。`review` 需人工核实，重复代码、千行文件和静态环均不会自动阻断。 |
 
 扫描使用 TypeScript 编译器读取源码和 Vue 脚本，不能推导字符串拼接、所有打包别名、运行时装配或 NestJS 注入图。改动后复跑同一条 impact，检查路由恢复、模块启动及实际业务权限。
+
+### 定位检查失败
+
+CLI 与 `run_checks` 对每步分别报告项目、命令、UTC 开始时间和 `durationMs`。进入对应项目复跑失败命令。Vitest 报单例超时后，用 `pnpm test --reporter=verbose` 核对冷启动耗时。子进程另有 120 秒总时限。还应检查缺失目录、找不到命令和 1 MiB 输出上限。故障诊断仅返回分类、建议和可用的退出码。原始日志保留在本机。跳过项不能计作通过。

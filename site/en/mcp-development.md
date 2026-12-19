@@ -257,7 +257,12 @@ In development MCP, use `inspect_readiness` and read `architecture` for a projec
 | `complete: false` | Check the working directory and confirm both source trees are present. |
 | `references` | Counts resolved local type, lazy and static value references. Reverse impact follows all three. |
 | `cyclic` and `valueCycles` | The first includes all references, the second only static values. Both group files by feature directory. Check public interfaces and export direction. |
+| `cycleEdges` | Inspect up to 50 pairs of relative `from` and `to` paths on cycles between feature directories. If `cycleEdgesTruncated` is true, inspect the remaining imports in source. |
 | `fileCycles` | Follow up to 20 sample paths through static value imports. Use `import type` for types alone. Preserve decorators, injection tokens and side effects. |
 | `severity` | Resolve `error` findings for missing inputs or core dependencies on business modules first. Inspect `review` findings for cycles, duplicates and files of at least 1,000 lines manually. |
 
 The TypeScript compiler scans source files and Vue scripts. Computed paths, some bundler aliases, runtime registration and the NestJS injection graph require separate checks. Rerun impact after editing, then verify route restoration, application startup and user access.
+
+### Diagnosing a failed check
+
+The CLI and `run_checks` report the project, command, UTC start time and `durationMs` for each step. Run the failed command in that project. If Vitest reports a test timeout, inspect the cold run with `pnpm test --reporter=verbose`. A process timeout is a separate 120-second limit. Check for missing directories, missing executables or the 1 MiB output limit before rerunning. The diagnostic returns a reason, a hint and an exit code when available. Keep raw logs local. Skipped steps prevent a successful result.
