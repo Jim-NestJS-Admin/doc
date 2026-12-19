@@ -97,3 +97,7 @@ Copy only the JSON object after `JIM_BUSINESS `. Save the reference run as `base
 Fetch each target branch in its own repository. From the backend, run `pnpm jim upgrade-check origin/main origin/main`. The first ref targets the backend. Omit the second to skip the admin check. Git's `merge-tree --write-tree` can create Git objects while leaving branches and working files untouched.
 
 If `valid` is false, check uncommitted edits, merge conflicts, modified or removed migration history and duplicate timestamps. Overlapping paths alone are advisory. After a pass, back up data, rehearse migrations in isolation and verify the UI. The command neither installs dependencies nor applies the upgrade.
+
+### Measuring MCP accounting overhead
+
+Collect samples on the same machine with equivalent data, including the first call of the month and repeated calls. Run `pnpm jim compare-business current.json baseline.json` to compare query counts, slow queries and P95 separately. The first call records one use directly. Audit inserts do not reload generated IDs. Run the full end-to-end suite to check zero quota, concurrent requests for the last call, tenant isolation, revocation and audit records. Small samples help detect regressions and cannot predict production throughput.

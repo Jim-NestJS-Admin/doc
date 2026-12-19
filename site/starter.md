@@ -169,3 +169,9 @@ pnpm jim plan .agents/skills/jim-approval/references/supply.json
 5. 点「提交审批」，核对 175.00 元。初审驳回后回原单把 5 改成 4，再提交。两人依次通过后，列表应显示「已通过」和 146.50 元。「审批进度 → 历次送审」中的驳回稿仍是 175.00 元。
 
 模板支持 1–200 行，明细快照上限为 256 KiB。含税折扣、汇率和多子表需要自定义计价。见[审批保护与恢复](./workflow#review-guards)。
+
+### 全新目录的第一次检查
+
+从 `server` 执行 `pnpm build`，再运行 `pnpm jim review` 和 `pnpm jim verify`。没有 Git 历史时，前端只在来源路径、契约摘要都与随附清单一致时复用原生成版本。首次生成有变化的契约前，先在后端审查并提交 OpenAPI。两仓尚未初始化时 `jim doctor` 将 `git.clean` 标为 `skipped`，完成独立建仓和首次提交后再检查。
+
+设备巡检不需要核价。执行 `pnpm jim plan .agents/skills/jim-crud/references/inspection.json --approval`，或读取开发 MCP 的 `jim://codegen/examples/inspection`。明细可选 1–20 个不同的必填公开字段，省略数量和单价。检查 `item` 和 `result`、禁止自审和快照版本，无须验收合计。

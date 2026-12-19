@@ -157,3 +157,9 @@ Generate the [inspection module](./codegen.md#inspection-spec), install it, appl
 3. Open the first draft, check its number and inspector, then submit it for review. Have another authorized reviewer approve it. Import never submits automatically. Short fields share a row when space permits, long text spans the row and narrow screens stack fields. The second draft remains editable.
 
 **Limits**　One child table. This review example accepts 1–200 lines per report. An XLSX can be up to 2 MiB, 20 MiB expanded and 6 MiB normalized, with 10,000 data rows, 40 columns and 120,000 cells including headers. Split larger files between complete reports. List exports respect field access and do not automatically include child fields.
+
+### Checking narrow panels
+
+`useSplitLayout` stacks the dictionary and page settings panes when space runs out. `useCrudLayout` moves the CRUD tree into a drawer and keeps scrolling inside the table. Standard and virtual tables size the action column from visible actions. Details can remain inline while More actions holds secondary choices, with destructive actions last.
+
+Test both table modes in English and Chinese at 390 pixels. On desktop, expand the left pane to narrow the table. Check that pagination stays visible, labels fit and scrolling past a row closes its menu. Refresh or revoke access during confirmation and verify that the stale action cannot run.
