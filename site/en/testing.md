@@ -121,3 +121,19 @@ In an isolated test database, set both `JIM_BUSINESS_BENCH=1` and `JIM_BUSINESS_
 Generate and register the built-in `inspection.json` module in a disposable project. Use an empty dedicated `_test` database and isolated Redis with outbound notifications disabled. In server set `JIM_INSPECTION_E2E=1`, run `pnpm test:e2e test/stage6-smoke.e2e-spec.ts -t T218`, then unset the flag. The test creates synthetic tenants and users, signs in and verifies self-review prevention, denied access, rejection, revision, resubmission, approval, snapshots and session revocation.
 
 Run `node test/panel-actions.browser.mjs` in admin with Playwright and Chrome alongside `node test/page-matrix.browser.mjs`. The first exercises controls, permissions and empty states on 15 panels. The second checks built-in layouts. Both use fixtures.
+
+## Isolated inspection suite {#inspection-live}
+
+Regular CI does not generate business modules. Use a disposable `jim init` export with the first inspection module generated and registered. Set both `DB_HOST` and `REDIS_HOST` to `127.0.0.1`, supply dedicated ports and credentials, and set `DB_TEST_NAME=inspection_demo_test`. Tests may clear data. Disable outbound delivery and paid services.
+
+1. Run `pnpm test:inspection` in server. Verify one concurrent edit succeeds, approvals block deletion, duplicate deletes fail, occupied numbers roll back restoration, child batches recover and stale versions fail. Check the restricted reviewer’s list, detail, history, import template and existing MCP grant. Hide `result` on `equipment:inspection.line` and verify previous snapshots no longer expose it.
+2. Export OpenAPI and regenerate admin. Without Git use `node scripts/gen-api.mjs --source-revision REVISION` and record the source revision and generated schema digest. Provide Playwright and local Chrome to admin. Set `JNA_BROWSER_CHANNEL=chrome` and `JIM_INSPECTION_BROWSER=1` in server and repeat the suite. Two isolated sessions use the real gateway and a fixture captcha. Check desktop Chinese and narrow English layouts, self-approval denial, return, editing, resubmission, approval, old snapshots, organization changes and session revocation. Remove the flags afterwards.
+3. Register and build version two. **Keep the first test database and avoid schema synchronization**. After reviewing the additive migration, set `JIM_INSPECTION_UPGRADE=1` and run `node test/inspection-upgrade.mjs`. It runs a single up method directly on the test database without recording migration history. Compare old rows, null location values and original snapshots. Verify normal versioned registration separately in the disposable development database. Regenerate the client, retest and remove the environment.
+
+Run `node test/config-history.browser.mjs` in admin to check load, leave cancellation, save, out-of-order previews, restore and session reset. Check both labels for `documents.equipment.inspection.location` after [upgrading](./modules#inspection-upgrade). Keep custom translations.
+
+## MCP traffic across rate windows
+
+Use dedicated MySQL and Redis. Set `JIM_BUSINESS_WINDOWS=1` only for `pnpm test:e2e test/stage6-smoke.e2e-spec.ts -t T229`. Each of three windows runs 13 batches of five requests, with 61 seconds between windows. Expect 60 successes and five rate limits per window, no service failures, five denials after revocation and 180 billed calls. Record successful P95, request and batch SQL maxima, queries taking at least 100 ms and unreleased QueryRunners. Avoid the UTC month boundary. This measures local bursts only.
+
+Skills and documentation check PRs against any branch. Only pushes and manual runs on main can upload the Pages artifact or deploy.

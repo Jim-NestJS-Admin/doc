@@ -109,3 +109,26 @@ Use a disposable local copy with the generated inspection module. Next to `inspe
 1. In server preview `pnpm jim sync --module equipment/inspection --state STATE` for enabled, disabled, archived, archived again and enabled in that order. Review each change and only apply approved diffs with `--apply DIGEST`. Preview and approve the separate `pnpm jim sync` registry update with its own digest.
 2. At each step run `pnpm jim sync --check` and rebuild. After approved local migrations and menu sync, run `node test/inspection-state.mjs STATE`. The script starts and closes a loopback application. Compare the identity digest across all five runs. Expect HTTP 401, 404, 404, 404 and 401 respectively.
 3. The check covers nine permissions, menu archive flags, a module dictionary and the client view. Repeated archive should have an empty diff. Finish with [approval testing](./testing#inspection).
+
+## Upgrading an existing inspection module {#inspection-upgrade}
+
+Copy `.agents/skills/jim-crud/references/inspection.json` to `inspection-v2.json` in server. Keep the original. Append this nullable field to the main `fields` array.
+
+```json
+{"property":"location","column":"location","type":"string","label":"巡检地点","length":80,"nullable":true}
+```
+
+Build server and run the read-only comparison.
+
+```sh
+pnpm jim upgrade .agents/skills/jim-crud/references/inspection.json inspection-v2.json --from 1.0.0 --to 1.1.0
+node dist/scripts/codegen-mcp.js --offline
+```
+
+Call `plan_upgrade` with both JSON objects as `before` and `after` and the same `versions.from` and `versions.to`. Compare the digest, `minimumBump=minor`, `add:equipment_inspection.location` and `databaseChanged=false`.
+
+Use `preview_spec` in the full development MCP to check actual files. Back up and reconcile each `skip-modified` file or move custom logic to an extension. Review the SQL, `migrationOrder` and `compatibility`. Both Create migrations must precede Update. Review the new `pnpm jim sync` plan after writing, then use its digest to confirm registration. The generator never executes migrations. An unchanged preview still requires checking migration records and old data.
+
+**Rollback** requires a separate check that the previous code can use the new schema. Keep applied migrations and compatible columns when reverting code. Test backup restoration and reconcile subsequent writes before recovering data. A down migration can discard new values.
+
+[Verify old data in an isolated export](./testing#inspection-live)

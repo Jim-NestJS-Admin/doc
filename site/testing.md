@@ -121,3 +121,21 @@ try {
 在一次性项目按内置 `inspection.json` 生成并登记巡检模块。确认使用空的专用 `_test` 库、独立 Redis，禁用外发通知。在 server 临时设置 `JIM_INSPECTION_E2E=1`，运行 `pnpm test:e2e test/stage6-smoke.e2e-spec.ts -t T218`，随后移除开关。测试会创建模拟租户与账号，登录后验证自审拦截、越权拒绝、驳回修改、重提通过、历史快照和会话撤销。
 
 在有 Playwright 和 Chrome 的环境运行 `node test/panel-actions.browser.mjs`，配合 `node test/page-matrix.browser.mjs`。前者检查 15 个专用面板的刷新、切换、搜索、空状态和权限，后者检查全部内置页面的布局。使用模拟数据，登录后的真实接口另测。
+
+## 独立巡检专项 {#inspection-live}
+
+常规 CI 不生成业务模块。仅在 `jim init` 的一次性项目中先生成、登记第一版巡检，显式设置 `DB_HOST` 和 `REDIS_HOST` 为 `127.0.0.1`，提供独立端口、凭据及 `DB_TEST_NAME=inspection_demo_test`。禁止使用共享库，测试可清空数据。关闭外发和付费服务。
+
+1. 在 server 运行 `pnpm test:inspection`。检查主子表并发写入仅一次成功、审批中禁止删除、重复删除、编号冲突回滚、按批次恢复和旧版本拒绝。用受限复核人检查列表、详情、历史、导入模板、MCP 和原授权。通过角色配置隐藏 `equipment:inspection.line` 的 `result` 后，旧快照应停止显示受限内容。
+2. 浏览器验收先导出 OpenAPI 并重新生成 admin 客户端。在无 Git 副本使用 `node scripts/gen-api.mjs --source-revision REVISION`，记录实际来源版本和生成的契约摘要。为 admin 提供 Playwright 和本机 Chrome，在 server 进程设置 `JNA_BROWSER_CHANNEL=chrome`、`JIM_INSPECTION_BROWSER=1`，再执行上述专项。测试入口用真实网关、测试验证码和两个独立会话，覆盖中文桌面、英文窄屏、自审拦截、驳回、编辑重提、批准、旧快照、切组织与撤销会话。结束后移除开关。
+3. 按升级步骤登记第二版并构建。保留第一版的测试库，**先不要运行自动建表测试**。仅在核准新增列迁移后，设置 `JIM_INSPECTION_UPGRADE=1`，运行 `node test/inspection-upgrade.mjs`。它在独立测试库直接验证单个迁移的 up，不登记迁移历史。检查旧值、新列为空、快照不变。开发库另按版本化迁移流程验证登记。重新生成客户端、复测并清理测试环境。
+
+页面配置的历史列表和预览各自取消过期请求。角色配置里可按「主资源.明细名」选择子表，外键及系统字段不可配置。用 `node test/config-history.browser.mjs` 检查加载、取消离开、保存、乱序预览、还原和身份重置。巡检模块升级后检查 `documents.equipment.inspection.location` 的「巡检地点」和「Location」，保留自定义译文。
+
+[巡检升级步骤](./modules#inspection-upgrade)
+
+## 业务 MCP 跨窗口验收
+
+在独立库和 Redis 中临时设置 `JIM_BUSINESS_WINDOWS=1`，单独运行 `pnpm test:e2e test/stage6-smoke.e2e-spec.ts -t T229`。每个窗口连续 13 批，每批 5 次查询，窗口间等待 61 秒。核对每轮 60 次成功、5 次限流、无服务错误、撤权后 5 次拒绝和月度净增 180。分别报告成功请求 P95、单请求与整批 SQL 峰值、100 ms 以上慢查询和未释放的 QueryRunner。避免跨 UTC 月界运行。结果仅代表本机突发负载。
+
+Skills 和文档仓库对任意目标分支的 PR 运行校验。文档只有在 main 上推送或手动触发时可上传 Pages 产物及部署。
