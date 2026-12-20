@@ -165,3 +165,15 @@ Skills 和文档仓库对任意目标分支的 PR 运行校验。文档只有在
 - `browser` 按顺序运行 admin 下的浏览器脚本。服务由各脚本关闭。调用方负责结束专用数据库与 Redis 并清除临时凭据。入口不保存原始日志。
 
 通知已领取但尚未发送时可在租约到期后接管。只有明确支持幂等的接收端可按同一投递键自动补发。其他渠道（含当前企业微信适配器）发送结果未知时在投递记录显示 `review`，暂停重试。人工按收件人、渠道和时间核对回执，先确认未送达再决定是否补发。旧租约回执不得改写新结果。
+
+送审确认在写入事务中复核客户端、授权、账号、组织成员和角色。验证撤权先提交时拒绝写入，送审先提交时重试仍只有一条流程。菜单同步后按需授予 `notify:message:review`，同时要求本人消息详情权限。核对投递时区分未发出 `unsent`、明确拒绝 `rejected` 和结果未知 `review`。仅在核实回执后选择已收到、未收到并重试或停止。操作按记录版本互斥，原因与操作人随事务审计。重试前复核任务和收件权限。渠道失去去重能力时暂停自动重试。
+
+按 `results` 逐项核对 `unit`、`passed`、`skipped`、`errors`、`elapsedMs` 和 `reason`。顶层 passed 统计成功步骤。浏览器和恢复脚本按脚本计，Vitest 按选中用例计。`unmatched` 表示未命中，`skipped` 需区分未选择、缺少前提或选中后跳过。超时或失败时停下。每步默认 600000 毫秒，可用 `JIM_LOCAL_TIMEOUT_MS` 调整。只保存汇总，不上传原始日志。
+
+### 真实菜单验收
+
+在同级 server 与 admin 使用专用空库、临时 Redis 和合成账号。先以 `DB_HOST=127.0.0.1`、`DB_NAME=jim_admin_local`、`DB_SYNCHRONIZE=false` 执行后端 `pnpm bootstrap:local`。只在隔离环境启动后端，允许来源 `http://127.0.0.1:18859`。前端设置 `VITE_ADMIN_PROXY_TARGET` 指向该后端的本机地址，用 `pnpm exec vite --host 127.0.0.1 --port 18859 --strictPort` 启动。确认端口归属和两个代理路径 `/admin`、`/admin/realtime/ws` 均指向同一进程。
+
+在 admin 使用同一套本机数据库和 Redis 环境变量（显式设置 `REDIS_HOST=127.0.0.1`、`REDIS_PORT`、专用 `REDIS_KEY_PREFIX`，按需传入 `REDIS_PASSWORD`）、临时 `BOOTSTRAP_USERNAME` 和 `BOOTSTRAP_PASSWORD`。验收环境提供 Playwright，系统 Chrome 可设 `JNA_BROWSER_CHANNEL=chrome`。仅向测试进程传入 `JIM_LIVE_MENU=1` 后执行 `node test/live-menu.mjs`。脚本从专用 Redis 读取本次登录挑战并通过界面提交，预期初始 default、platform、demo 分别有 44、49、6 个页面。种子变化时先核对菜单差异。
+
+分别检查中文桌面与英文窄屏下的路由、接口错误、页面内容、整页溢出、组织标题和列名、平台 AI 用量请求边界。隐藏路由也计入访问次数。同一路径按账号和语言重复统计。新增、编辑、删除、导入导出、审批与撤权需另做操作验收。完成后关闭测试服务并清理临时凭据。
