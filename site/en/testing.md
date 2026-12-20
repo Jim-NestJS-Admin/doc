@@ -183,3 +183,29 @@ Use a disposable supplier template. Leave the name blank on the first data row a
 Compare `valid`, `enabled`, `previewCounts` and `recovery` in `pnpm jim import-plan spec.json` and the development MCP tool `inspect_import` for the same specification. These checks only inspect the specification. When validation fails, the preview counts non-empty data rows and individual errors separately. On success it counts records to create. Check history and progress before retrying the original job in the `failed` state. Read the final status and records back.
 
 Use synthetic accounts and a local receiver in an isolated environment. Repeat an applicant reminder within an hour and check for one reminder and an unchanged task count. Exercise retry and stop on separate deliveries with unknown outcomes. Check duplicates, stale versions and completed tasks. After role or OAuth revocation, retry with the original session or token and verify the write count.
+
+## Single process and multiple instances
+
+Build the server once with `pnpm build`. Set the environment for each process, run `pnpm jim runtime` to inspect it, then run `pnpm start:prod`.
+
+| APP_ROLE | HTTP and WebSocket | Queue consumers, timers and scans |
+| --- | --- | --- |
+| `all` (default) | On | On |
+| `api` | On | Off |
+| `worker` | No listening port | On |
+
+Existing single-process installations need no change. For separate roles, start a worker and two APIs on different ports. Share MySQL, the Redis database and key prefix, signing keys, encryption settings and the public OAuth issuer. Forward HTTP and WebSocket upgrades through the same origin. Keep workers out of HTTP probes. Monitor queue age, task results and receipts separately.
+
+For split roles, set `SHARED_FILE_ROOT` on each node to an existing private, writable mount of the same volume. Use an absolute path without symlinks and avoid the filesystem root. The single-process default remains `deploy/data/files`. Back up and copy existing objects with their relative keys intact before switching. Tenant cloud storage settings still apply. Local history and fallback storage must remain accessible. Upload on A, download on B and compare bytes to verify sharing.
+
+The CLI and development MCP tool `inspect_runtime` inspect local configuration only. Process variables override the project `.env`. The result reports `valid`, `role`, `http`, `background`, `storage` and `issues` without paths or secrets. A successful check still reports `runtimeVerified: false`.
+
+Run migrations separately. API and worker startup do not execute migrations. The isolated local command `pnpm migration:local` takes a database-specific session lock. Check migration history after contention or partial DDL before retrying. To roll back, drain requests and jobs, keep the same data sources and mount, start one `all` process and check login, files and tasks.
+
+### Isolated acceptance
+
+Use disposable local services and random credentials. Assign a different `DB_TEST_NAME` to each E2E suite. Redis test prefixes include the database name. Serialize suites sharing a test database or fixed browser port.
+
+1. Bootstrap a disposable `jim_admin_local` in development mode. Retain the temporary bootstrap credentials for this run. Set both database and Redis hosts to `127.0.0.1` and choose non-default ports. Pass `JIM_CLUSTER_TEST=1`, a unique `REDIS_KEY_PREFIX=cluster-local1:` and an existing private `SHARED_FILE_ROOT` to the test process only. Stop other consumers of this database first.
+2. After building, run `node test/runtime-cluster.mjs` in server. It enables realtime delivery, creates synthetic files and health tasks and samples 40 requests per topology. It checks tickets, logout, files, duplicate tasks, node loss and a short Redis outage. Discard the environment and credentials when finished.
+3. For a separate browser run, tag local proxy responses with `X-Jim-Test-Node: a` or `b`. Follow the live menu instructions in admin and pass `JIM_LIVE_NODES=2` to `node test/live-menu.mjs` to require both nodes for every tenant and width. Keep this marker out of production.
