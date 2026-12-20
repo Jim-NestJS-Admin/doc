@@ -1,6 +1,6 @@
 # Deploy with 1Panel
 
-**Build images on the target host before importing by path.** On an isolated Linux host we verified the 1Panel 2.6.1 sign-in page, a separate Compose project and two HTTPS layers using Nginx. Creating the stack and an OpenResty website through the panel still needs verification.
+**Import a prebuilt stack by path.** The browser workflow below was tested on 1Panel Community 2.6.1 with OpenResty in host network mode. A single host can run the default stack.
 
 ## Option A · New host
 
@@ -12,6 +12,7 @@
 ### Generate the path-based Compose file
 
 ```bash
+chmod 0644 deploy/stack/runtime-user.sh
 stack config --quiet
 stack build api web
 node deploy/stack/panel.mjs
@@ -19,6 +20,31 @@ docker compose --env-file deploy/stack/.env -f deploy/stack/docker-compose.panel
 ```
 
 The generator only creates a new file. It uses the prebuilt application images, keeps variable references, health checks and migration order, and sets absolute host paths for TLS, gateway configuration and the database bootstrap script. Back up the previous file and compare changes after moving or upgrading. Keep the project name stable for upgrades. Use a separate name and port for restore drills.
+
+### Create and check the project
+
+In **Containers → Compose → Create**, choose the path option. Check the adjacent environment file without copying its contents into logs. Leave forced image pulls off. With no top-level name, the panel used the parent directory `stack` in our test. This can differ from the CLI project `jim-stack`. Check container labels and volume names before saving. Use a unique directory for each installation. Never switch management tools until the project name and mounts match.
+
+Open the task log. The panel showed **4/5** running because the migration container completed with exit code 0. Confirm the other four services are healthy. If MySQL cannot read its bootstrap script, check its mode and ownership. The script contains no passwords. Keep the environment file and private key restricted. An existing data directory needs the [account upgrade procedure](../deployment/rollback).
+
+### Configure OpenResty
+
+Install OpenResty from the app store. If a pull times out, use an approved registry or [1Panel mirror](https://1panel-dev.github.io/docs/v2/user_manual/containers/setting/), verify the exact tag and digest, then rebuild. Under **Websites → Create → Reverse proxy** choose HTTPS and enter `127.0.0.1:8443` for host networking. Configure the public certificate under HTTPS. Use the public origin including any nonstandard port.
+
+In the reverse proxy source, keep the WebSocket headers and replace the existing Host and TLS directives. Substitute your own upstream certificate name and a trusted CA bundle readable **inside** OpenResty. Keep the CA file outside the public web root.
+
+```nginx
+proxy_set_header Host $http_host;
+proxy_ssl_server_name on;
+proxy_ssl_name admin.example.org;
+proxy_ssl_verify on;
+proxy_ssl_trusted_certificate /www/sites/admin.example.org/upstream-ca.pem;
+proxy_buffering off;
+```
+
+### Upgrade without switching volumes
+
+Back up first and pause writes. Build both images under the next tag. In the existing project's environment tab update `JIM_VERSION`, select `JIM_MODE=upgrade`, and remove both initial passwords after rotation. Save and confirm recreation. Check the task log, actual image tags and health before restoring traffic. Verify an existing session, a private attachment and WSS. Keep a tested rollback copy.
 
 ## Option B · Reuse existing services
 

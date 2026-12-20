@@ -3,7 +3,7 @@
 目标是在一台 Linux 主机上通过 HTTPS 提供后台。Nginx 托管前端，转发 API 和长连接。默认一个 NestJS 进程同时提供 HTTP 与后台任务，MySQL、Redis 和私有文件各有独立卷。原有 [Node 单机入口](../guide/start)保留。
 
 ::: warning 交付状态
-在同一台 Linux 虚拟机上验证了镜像构建、重复启动、升级回退、三卷恢复和单副本故障接管。跨主机故障、真实外发和不兼容迁移仍需单独验证。
+已验证单机启动与恢复、[1Panel 界面升级](../deployment/panel)和[应用虚拟机故障接管](../deployment/scale)。数据库与队列采用受控切换。物理宿主机宕机和不兼容表结构变更仍需单独验证。
 :::
 
 ## 准备一个空环境
@@ -14,6 +14,7 @@
 
 ```bash
 docker compose version
+chmod 0644 deploy/stack/runtime-user.sh
 node deploy/stack/configure.mjs https://admin.example.org:8443 release-1
 mkdir -p deploy/stack/tls
 ```

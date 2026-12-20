@@ -3,7 +3,7 @@
 Serve the admin over HTTPS on one Linux host. Nginx serves static assets and forwards API calls and long-lived connections. One NestJS process handles HTTP and background work. MySQL, Redis and private files use separate volumes. The [single-process Node setup](../guide/start) remains available.
 
 ::: warning Verification scope
-On one Linux VM we tested image builds, restarts, upgrades, rollback, three-volume recovery and replica failure. Test host loss, external delivery and incompatible migrations separately.
+Single-host startup and recovery, [1Panel updates](../deployment/panel) and [application VM failure](../deployment/scale) were tested. The database and queue replicas required a controlled handover. Physical host loss and incompatible schema changes require separate drills.
 :::
 
 ## Prepare a clean environment
@@ -14,6 +14,7 @@ Check out matching server and admin revisions in sibling directories and record 
 
 ```bash
 docker compose version
+chmod 0644 deploy/stack/runtime-user.sh
 node deploy/stack/configure.mjs https://admin.example.org:8443 release-1
 mkdir -p deploy/stack/tls
 ```

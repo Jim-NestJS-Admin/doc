@@ -29,6 +29,8 @@ Sign in again and check plans and roles. Keep local initialization commands away
 
 See `server/.env.example` for variable names. Keep secrets on the server. Use HTTPS for sign-in and authorization callbacks. Verify origins and trusted proxies behind a reverse proxy.
 
+Set `NODE_ENV` explicitly before running the server. The release image accepts only `production`. A production project file cannot be downgraded through a conflicting process flag. In a disposable build run `node test/production-tools.mjs` after building the server to check CLI, development MCP, export and local initialization refusals. Do not use production credentials for the check. `RUNTIME_ACCOUNT_PERMISSIONS` means the MySQL initialization script is not a regular file or may not be readable in the container.
+
 ## Inspect the current instance
 
 Sign in with a platform account and open **Platform → Runtime monitor**. The page takes one sample when opened. Press **Refresh** to sample again. If the menu is missing, check the local menu sync and the role's `platform:monitor:info` permission.
