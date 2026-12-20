@@ -131,7 +131,7 @@ pnpm jim init ../demo --modules supplier --setup --apply
 
 第一条 init 预览来源版本和模块。确认后执行第二条，在 demo 下生成两份源码、START.md、server/.env 和 admin/.env.local。密钥随机生成，初始密码只在本地配置中查看。不要上传这些文件或粘贴到对话。副本不会继承 Git 历史或原库凭据。
 
-按 START.md 分别安装依赖。用新 Compose 项目名和空数据卷，先核对 MySQL、Redis、后端和前端的端口，修改端口时同步更新代理和允许的来源。确认是自己的隔离库后再初始化。运行 `pnpm jim readiness` 定位缺失项。详见[开发 MCP](../mcp/mcp-development)和[登录](../security/login)。
+按 START.md 分别安装依赖。用新 Compose 项目名和空数据卷，先核对 MySQL、Redis、后端和前端的端口，修改端口时同步更新代理和允许的来源。确认是自己的隔离库后再初始化。运行 `pnpm jim readiness` 定位缺失项。详见[开发 MCP](../dev-mcp/connect)和[登录](../security/login)。
 
 ## 发布前演练
 

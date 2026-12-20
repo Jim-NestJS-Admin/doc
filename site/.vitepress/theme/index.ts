@@ -1,5 +1,7 @@
 import { onContentUpdated, type Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
+import { h } from 'vue'
+import SourceLink from '../components/SourceLink.vue'
 import './style.css'
 
 function prepareScreenshot(image: HTMLImageElement) {
@@ -34,6 +36,9 @@ function prepareScreenshot(image: HTMLImageElement) {
 
 export default {
   extends: DefaultTheme,
+  Layout: () => h(DefaultTheme.Layout, null, {
+    'doc-after': () => h(SourceLink)
+  }),
   setup() {
     onContentUpdated(() => {
       document.querySelectorAll<HTMLImageElement>('.vp-doc img').forEach(prepareScreenshot)

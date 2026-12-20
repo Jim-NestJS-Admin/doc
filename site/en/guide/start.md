@@ -131,7 +131,7 @@ pnpm jim init ../demo --modules supplier --setup --apply
 
 Review source revisions and selected modules in the preview. The second init creates both source trees, START.md, server/.env and admin/.env.local. Read the randomly generated initial password only in your local configuration. Never post credentials to chat or Git. The export excludes Git history and existing database credentials.
 
-Follow START.md to install dependencies separately. Use a unique Compose project and fresh volumes. Check MySQL, Redis, API and UI ports. Keep the proxy and allowed origins consistent. Verify the isolated database before initializing. Run `pnpm jim readiness` to locate missing prerequisites. See [development MCP](../mcp/mcp-development) and [sign-in](../security/login).
+Follow START.md to install dependencies separately. Use a unique Compose project and fresh volumes. Check MySQL, Redis, API and UI ports. Keep the proxy and allowed origins consistent. Verify the isolated database before initializing. Run `pnpm jim readiness` to locate missing prerequisites. See [development MCP](../dev-mcp/connect) and [sign-in](../security/login).
 
 ## Rehearse a release
 

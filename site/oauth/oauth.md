@@ -1,5 +1,11 @@
 # OAuth、SSO 与授权
 
+## 客户端撤权
+
+从 `/oauth/.well-known/openid-configuration` 读取 `revocation_endpoint`。公共客户端发送表单编码的 POST 请求，传入自身的 `client_id`、作为 `token` 的刷新令牌和 `token_type_hint=refresh_token`。机密客户端按登记方式认证。令牌不要出现在 URL 和日志中。
+
+这条路径使用不透明的刷新令牌，不支持直接提交结构化的访问 JWT。只有访问令牌时，用户可以在个人中心撤销对应授权。随后用旧访问令牌请求 `/mcp`，应被拒绝，原刷新令牌也无法换新。仅凭撤权请求成功无法证明授权曾经存在。
+
 ## 看懂回调地址再接入登录
 
 1. 在测试租户打开 **应用与授权 → OAuth 应用 → 新增 SSO 应用**。给应用起名 `Guide Portal`。

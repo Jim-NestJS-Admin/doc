@@ -1,5 +1,9 @@
 # Project and releases
 
+## Deployment and device tutorial
+
+New installations can [verify panel volumes](../deployment/panel) and [configure two upstreams](../deployment/proxy). Review the [refresh-token revocation procedure](../oauth/oauth). New generated pages honor boolean defaults. For existing projects compare the [device page](../frontend/list) with local edits before merging.
+
 ## Version compatibility
 
 This edition adds a dedicated Docker stack, a migration job and offline checks. The single-process Node entry point remains available. Legacy guide URLs redirect with their fragments intact.

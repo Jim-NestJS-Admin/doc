@@ -1,0 +1,47 @@
+# 命令速查与执行顺序
+
+## 从后端目录开始
+
+先安装依赖，检查当前工作区。下列命令只构建本地工具和读取项目状态。
+
+```bash
+pnpm build
+pnpm jim doctor
+pnpm jim modules "member,supplier"
+pnpm jim discover
+pnpm jim sync
+pnpm jim deployment
+```
+
+|命令|要看的结果|下一步|
+|---|---|---|
+|`doctor`|环境和引导项|修复缺项，真实连接另行确认|
+|`modules`|依赖顺序和自动补充项|[创建副本](./create)|
+|`discover`、`sync`|识别的模块和文件差异|核对摘要后才考虑 `--apply`|
+|`deployment`|`issues`、`panel`、`runtimeVerified`|到部署主机执行[实时检查](../deployment/panel)|
+
+## 读懂部署结果
+
+没有配置面板时 `panel` 可以为空。预检不会连接 Docker、验证卷归属或证明迁移成功。开发 MCP 的 `inspect_deployment` 使用同一检查逻辑。生产服务器禁止使用开发生成、引导和连接探测入口。
+
+## 全部命令速查
+
+在 `server` 中统一使用 `pnpm jim` 前缀。版本差异以 `pnpm jim --help` 为准。表中使用文件名的示例需要先准备对应输入。没有准备好时先查看帮助。
+
+|阶段|命令和输入|用法|
+|---|---|---|
+|查询资料|`docs 审批`、`read approval --lang zh`|先找主题，再读正文，长文按返回的偏移继续|
+|创建项目|`modules member`、`init ../lab --modules member --setup`|看自动补充的 CMS 和导出计划|
+|调整项目|`profile "member,supplier"`、`discover`|分别核对内置和自建模块|
+|设计|`plan device.json`、`audit device.json`、`import-plan device.json`|看字段、权限缺口和导入边界|
+|安装|`install device.json`、`sync`|分别预览安装和登记，核对依赖、迁移、前后端变更|
+|升级|`upgrade before.json after.json`、`upgrade-check <server-ref> <admin-ref>`|区分模块规格差异和跨版本代码检查|
+|流程|`workflow`、`workflow-check flow.json`|检查接入与单个流程|
+|业务编排|`compose plan.json`、`pipeline plan.json`|核对动作、策略、步骤和所需权限|
+|代码变更|`impact server/src/scripts/jim.ts`、`review`|核对影响范围和建议|
+|交付|`delivery`、`rollback <HEAD-sha>`|查看源码交付与回退影响，数据库恢复需另行处理|
+|环境|`doctor`、`readiness`、`runtime`|分别查项目、交付准备和运行配置|
+|验证|`verify`、`benchmark 3000`、`compare-business current.json baseline.json`|限定本机开发环境，保留基线、样本量和失败数|
+|部署|`deployment`、`release-check .env.production`|检查部署目录与候选配置，不能替代真实恢复|
+
+`--check` 适合在支持该选项的命令中用退出码阻断流水线。`--live` 会访问实际依赖。`--apply` 会改变目标，执行前先阅读同一条命令的预览。

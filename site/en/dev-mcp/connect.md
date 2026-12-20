@@ -40,6 +40,31 @@ Reconnect, expand the tool list and try the following request.
 
 Expect cms → member and a guide excerpt. Starting the stdio process alone will leave it waiting for the client. It does not open a website.
 
+### Codex
+
+In a trusted project, put this entry in `.codex/config.toml`. Replace the sample working directory with the absolute path to your built backend. If the server name already exists, compare the configuration before editing.
+
+```toml
+[mcp_servers.jim-dev]
+command = "node"
+args = ["dist/scripts/codegen-mcp.js", "--offline"]
+cwd = "D:/work/jim/server"
+```
+
+Use `codex mcp list` and run the dependency check above. See [Codex MCP configuration](https://developers.openai.com/codex/mcp/).
+
+### Claude Code
+
+For local use, start in the backend directory. Keep the arguments after `--` with the Node command.
+
+```bash
+cd D:/work/jim/server
+claude mcp add --transport stdio --scope local jim-dev -- node dist/scripts/codegen-mcp.js --offline
+claude mcp list
+```
+
+Reopen Claude Code from that directory and inspect `/mcp`. Check the server's working directory if resources cannot be found. See [Claude Code MCP configuration](https://code.claude.com/docs/en/mcp).
+
 ## 2. Review a module plan
 
 > Read jim://codegen/examples/supply. Adapt it for equipment/loan. Keep purpose and return date on the parent, with equipment name, quantity and unit price on each line. Use organization scope and document approval. Run inspect_module and list files, money fields, permissions and manual steps. Stop before writing.

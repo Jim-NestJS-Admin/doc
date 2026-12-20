@@ -4,7 +4,7 @@ import { ImagePreviewPlugin } from 'vitepress-plugin-image-preview'
 import { navigation as manual } from './nav/index.mjs'
 
 function navigation(en: boolean) {
-  // 每个语言树只加载当前分区的侧栏。
+  // 两种语言共用章节顺序，当前章节由默认主题展开。
   return {
     ...manual(en),
     outline:{level: [2,3] as [number,number], label: en ? 'On this page' : '本页目录'},

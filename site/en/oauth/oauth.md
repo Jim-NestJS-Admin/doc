@@ -1,5 +1,11 @@
 # OAuth, SSO and grants
 
+## Revoke a client grant
+
+Discover `revocation_endpoint` from `/oauth/.well-known/openid-configuration`. A public client sends a form-encoded POST with its `client_id`, the refresh token as `token` and `token_type_hint=refresh_token`. Confidential clients must authenticate as registered. Keep credentials out of URLs and logs.
+
+This endpoint expects an opaque refresh token for this flow. A structured access JWT alone is unsupported. Users without a refresh token can revoke the grant in their profile. Verify the previous access token is rejected at `/mcp` and refresh fails. A successful revocation response alone cannot prove the grant existed.
+
 ## Check the redirect before connecting a client
 
 1. In a test tenant, go to **应用与授权 → OAuth应用 → New SSO application**. Name it `Guide Portal`.

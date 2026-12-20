@@ -55,3 +55,7 @@ curl -fsS https://admin.example.org:8443/health
 With the backend built, run `pnpm jim deployment` from source or call `inspect_deployment` in development MCP. It checks inputs and TLS identity without contacting Docker. Share redacted error codes only. Verify sign-in, deep links, file round trips, WebSocket after enabling realtime, logout and rejection of the old session.
 
 For a 502 check API health and service DNS. For sign-in issues compare the external HTTPS origin and port. Test and reload Nginx after certificate rotation. OAuth and business MCP are off by default. Follow the [authorization guide](../oauth/oauth).
+
+## When the login screen never appears
+
+Inspect `/platform-config.json` in Network. Expect a 200 response containing JSON with a `Title` property. HTML indicates a route fallback. For a 403 check whether the build preserved mode 0600 on public files. Rebuild with the updated `admin/Dockerfile`. Limit permission changes to public assets and protect keys, environment files and private attachments.
