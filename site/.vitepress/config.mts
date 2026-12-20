@@ -1,25 +1,12 @@
 import { defineConfig } from 'vitepress'
 import { ImagePreviewPlugin } from 'vitepress-plugin-image-preview'
 
-import { groups } from './groups.mjs'
+import { navigation as manual } from './nav/index.mjs'
 
 function navigation(en: boolean) {
-  const path = en ? '/en/' : '/'
+  // 每个语言树只加载当前分区的侧栏。
   return {
-    nav: [
-      {text: en ? 'Guide' : '开发指南', link: path + 'overview'},
-      {text: en ? 'Settings' : '系统配置', link: path + 'settings'},
-      {text: en ? 'Modules' : '功能地图', link: path + 'modules'},
-      {text: en ? 'MCP guide' : 'MCP 开发', link: path + 'connect'},
-      {text: en ? 'API reference' : '接口速查', link: path + 'api'},
-      {text: en ? 'Repositories' : '代码仓库', items: ['server','admin','skills','doc'].map(name=>({text:name,link:'https://github.com/Jim-NestJS-Admin/'+name}))}
-    ],
-    sidebar: [
-      ...groups.map(([zh, english, entries]) => ({
-        text: en ? english : zh, collapsed: false,
-        items: entries.map(([slug, cn, title]) => ({text: en ? title : cn, link: path + slug}))
-      }))
-    ],
+    ...manual(en),
     outline:{level: [2,3] as [number,number], label: en ? 'On this page' : '本页目录'},
     editLink:{pattern:'https://github.com/Jim-NestJS-Admin/doc/edit/main/site/:path',text: en?'Edit this page':'在 GitHub 上编辑'},
     docFooter:{prev: en?'Previous':'上一页', next: en?'Next':'下一页'},

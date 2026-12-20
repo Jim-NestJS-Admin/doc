@@ -2,6 +2,7 @@ import './views.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { groups } from '../site/.vitepress/groups.mjs'
+import { rewriteLinks } from '../site/.vitepress/data/manual.mjs'
 
 const guides = groups.flatMap(group => group[2]).filter(page => page[3])
 const resources = guides.flatMap(([slug,,, prefixes]) => prefixes.split(' ').map(prefix => [slug, '/' + prefix]))
@@ -55,8 +56,8 @@ for (const en of [false,true]) {
       (en ? '[Read the guide]' : '[查看操作指南]') + '(./' + slug + ') · ' + rows.length + (en ? ' operations' : ' 个接口'), '',
       en ? '| Request | Operation ID | Permission |' : '| 请求 | 操作名 | 权限码 |', '| --- | --- | --- |', ...rows, '')
   }
-  const file = en ? 'site/en/api.md' : 'site/api.md'
-  if (update) writeFileSync(file, lines.join('\n'))
-  else assert.equal(read(file) === lines.join('\n'), true, file + ' 与快照不一致，请运行 npm run sync:api')
+  const file = en ? 'site/en/reference/api.md' : 'site/reference/api.md'
+  if (update) writeFileSync(file, rewriteLinks(lines.join('\n')))
+  else assert.equal(read(file) === rewriteLinks(lines.join('\n')), true, file + ' 与快照不一致，请运行 npm run sync:api')
 }
 console.log('已核对 ' + tables.size + ' 组接口，共 ' + seen.size + ' 个操作')

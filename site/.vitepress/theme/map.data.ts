@@ -1,9 +1,10 @@
 import { renderMermaidSVG } from 'beautiful-mermaid'
+import { legacy } from '../data/manual.mjs'
 
 function routes(english: boolean) {
   const t = (zh: string, en: string) => english ? en : zh
   const step = (path: string, zh: string, en: string) => ({
-    href: './' + path + '.html',
+    href: '../' + legacy[path] + '.html',
     title: t(zh, en)
   })
   return [

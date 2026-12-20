@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { groups } from '../site/.vitepress/groups.mjs'
+import { rewriteLinks } from '../site/.vitepress/data/manual.mjs'
 
 // 页面键来自管理端 navigationViews。固定路由不在这份动态菜单索引内。
 const pages = [
@@ -85,8 +86,8 @@ for (const en of [false, true]) {
     const [guide] = matches
     lines.push('| ' + (en ? english : zh) + ' | `' + fileFor(key) + '` | [' + guide[en ? 2 : 1] + '](./' + guide[0] + ') |')
   }
-  const file = en ? 'site/en/views.md' : 'site/views.md'
-  if (sync) writeFileSync(file, lines.join('\n') + '\n')
-  else assert.equal(read(file) === lines.join('\n') + '\n', true, '请更新 ' + file)
+  const file = en ? 'site/en/reference/views.md' : 'site/reference/views.md'
+  if (sync) writeFileSync(file, rewriteLinks(lines.join('\n')) + '\n')
+  else assert.equal(read(file) === rewriteLinks(lines.join('\n')) + '\n', true, '请更新 ' + file)
 }
 console.log('已核对 ' + pages.length + ' 个动态业务页')

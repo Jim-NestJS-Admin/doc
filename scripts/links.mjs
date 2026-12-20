@@ -1,10 +1,20 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
-import { groups } from '../site/.vitepress/groups.mjs'
+import { pages as manual, legacy } from '../site/.vitepress/data/manual.mjs'
 
 // 逐页检查渲染后的链接，覆盖首页卡片、侧栏和接口分组锚点。
 const pages = new Map()
-const routes = ['index', 'modules', ...groups.flatMap(group => group[2].map(page => page[0]))]
+const routes = ['index', ...manual.map(([route])=>route)]
+// GitHub Pages 不提供服务端重写。旧地址保留搜索参数和页内锚点。
+for (const prefix of ['', 'en/']) {
+  for (const [id,route] of Object.entries(legacy)) {
+    const dest='./'+route+'.html'
+    assert.ok(existsSync('site/.vitepress/dist/'+prefix+route+'.html'), '迁移目标不存在 '+dest)
+    writeFileSync('site/.vitepress/dist/'+prefix+id+'.html',
+      '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Jim NestJS Admin</title>'+
+      '<script>location.replace('+JSON.stringify(dest)+'+location.search+location.hash)</script><a href="'+dest+'">Jim NestJS Admin</a>')
+  }
+}
 for (const prefix of ['', 'en/']) {
   for (const route of routes) {
     const path = prefix + route + '.html'
