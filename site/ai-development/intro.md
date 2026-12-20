@@ -50,7 +50,18 @@ node dist/scripts/jim.js read approval --lang zh
 
 ### 这一步能省多少
 
-用 `o200k_base` 编码计数，换行统一为 LF。中文指南版本 `c41bd400`（返回的 `version` 前八位）中，完整的 `.agents/skills/jim-crud/references/guide.zh.md` 为 **3,045 个 token**，上面命令的完整 JSON 输出为 **319 个 token**。本次少传 2,726 个输入 token，审批章节正文完整保留。
+2026-12-21 用 [tiktoken](https://developers.openai.com/cookbook/examples/how_to_count_tokens_with_tiktoken) 0.14.0 和 `o200k_base` 计数，换行统一为 LF。比较 server 中的完整指南和上面命令返回的完整 JSON，保留审批章节全部正文。版本为返回的 `version` 前八位。
+
+| 资料 | 完整指南 | 按需读取 | 减少的输入 Token |
+| --- | ---: | ---: | ---: |
+| 中文 `75d7f474` | 3,183 | 366 | 2,817（88.5%） |
+| 英文 `2b0d97f9` | 2,603 | 314 | 2,289（87.9%） |
+
+### 怎么估算本次任务的资料用量
+
+假设三个独立会话各需要一次相同的中文审批资料，完整读取需 9,549 个输入 Token，按需读取约 1,098 个，相差 8,451 个。若上下文已保留该章节，就无需重复调用。这个例子只估算查询输入，不含代码、工具定义、修复和测试。
+
+客户档案的规划阶段也可只加载 `jim-project`、`jim-crud` 和 `jim-permission`。本次逐文件计数，三份 SKILL.md 共 5,498 个 Token，全部 13 份共 22,798 个。客户端可能只加载元数据，后续验收还需其他资料。请按请求记录实际用量，已含在输入中的[缓存 Token](https://developers.openai.com/api/docs/guides/prompt-caching) 不能重复相加。
 
 这里只比较交给模型的两段材料。整次会话还包括提示词、工具调用、历史消息和回答。用客户端的用量记录核对实际消耗。排查权限或准备写入时，仍要核对相关源码、授权和测试结果。
 

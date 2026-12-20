@@ -22,7 +22,7 @@
 | 目标 | 在服务端检查 |
 | --- | --- |
 | 后台与会员跨域 | `AUTH_ADMIN_ORIGINS`、`CORS_WEB_ORIGINS`、`CORS_APP_ORIGINS` 分别设置 |
-| 开发工具 | `SWAGGER_ENABLED` 和 `CODEGEN_ENABLED`，代码生成仅用于开发 |
+| 开发工具 | 生产启动拒绝 `SWAGGER_ENABLED=true`、`CODEGEN_ENABLED=true` 或 `OPENAPI_EXPORT=true`。升级前移除旧开关 |
 | 第三方与 AI | `INTEGRATION_MASTER_KEY` 和 `AI_MASTER_KEY` 分开管理 |
 | 应用授权 | `OAUTH_ENABLED`、`OAUTH_ISSUER`、签名与加密密钥 |
 | MCP | `MCP_ENABLED`、`MCP_ALLOWED_ORIGINS`，另查租户设置和角色准入 |

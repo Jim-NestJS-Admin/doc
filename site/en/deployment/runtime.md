@@ -22,7 +22,7 @@ Sign in again and check plans and roles. Keep local initialization commands away
 | Feature | Server settings |
 | --- | --- |
 | Browser origins | Set `AUTH_ADMIN_ORIGINS`, `CORS_WEB_ORIGINS` and `CORS_APP_ORIGINS` separately |
-| Developer tools | `SWAGGER_ENABLED` and `CODEGEN_ENABLED`, with code generation limited to development |
+| Developer tools | Production startup rejects `SWAGGER_ENABLED=true`, `CODEGEN_ENABLED=true` and `OPENAPI_EXPORT=true`. Remove legacy overrides before upgrading |
 | Integrations and AI | Manage `INTEGRATION_MASTER_KEY` and `AI_MASTER_KEY` independently |
 | Authorization | `OAUTH_ENABLED`, `OAUTH_ISSUER`, signing and encryption keys |
 | MCP | `MCP_ENABLED`, `MCP_ALLOWED_ORIGINS`, tenant settings and role admission |

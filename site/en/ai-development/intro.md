@@ -50,7 +50,18 @@ The returned `text` says to select 1–20 distinct, required public fields for u
 
 ### How much this lookup saves
 
-For English guide version `edb0053e` (the first eight characters of `version`), the full `.agents/skills/jim-crud/references/guide.en.md` measured **2,498 tokens** using `o200k_base` with LF line endings. The complete JSON output of the command above measured **280 tokens**. This saved 2,218 input tokens while retaining the entire approval section.
+On 2026-12-21 we used [tiktoken](https://developers.openai.com/cookbook/examples/how_to_count_tokens_with_tiktoken) 0.14.0 with `o200k_base` and LF line endings. We counted the full server guide and the complete JSON returned by the command above. The result contains the entire approval section. Versions show the first eight characters of `version`.
+
+| Guide | Full file | Focused query | Fewer input tokens |
+| --- | ---: | ---: | ---: |
+| Chinese `75d7f474` | 3,183 | 366 | 2,817 (88.5%) |
+| English `2b0d97f9` | 2,603 | 314 | 2,289 (87.9%) |
+
+### Estimate reference input for one task
+
+If three independent sessions each need the English approval section once, the full file would take 7,809 input tokens. The focused queries would take about 942, a difference of 6,867. Skip the query if the section is already in context. This estimate excludes generated code, tool definitions, fixes and tests.
+
+For customer records, start planning with `jim-project`, `jim-crud` and `jim-permission`. Counting each SKILL.md separately gave 5,498 tokens for those three files and 22,798 for all 13. Some clients initially load only metadata. Later steps may need more references. Measure actual request usage and avoid counting [cached tokens](https://developers.openai.com/api/docs/guides/prompt-caching) twice when they are already included in input.
 
 These counts cover only the material sent to the model. A session also includes prompts, tool calls, history and replies. Check actual usage in your client. For permission reviews or proposed writes, still verify the relevant source, authorization and test results.
 
