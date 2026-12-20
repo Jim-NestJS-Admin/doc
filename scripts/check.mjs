@@ -1,5 +1,6 @@
 import './reference.mjs'
 import { groups } from '../site/.vitepress/groups.mjs'
+import { pages as manual, legacy, sections } from '../site/.vitepress/data/manual.mjs'
 import { readdirSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 
@@ -17,14 +18,17 @@ assert.equal(lines[deploy + 2].trim(), 'if: ' + gate)
 assert.equal(lines.filter(line => line.trimStart().startsWith('if:')).length, 2)
 
 function list(dir){
-  return readdirSync(dir,{recursive:true}).filter(f=>f.endsWith('.md')&&!f.startsWith('en/')&&!f.startsWith('en\\')&&!f.startsWith('.vitepress')).sort()
+  return readdirSync(dir,{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>f.endsWith('.md')&&!f.startsWith('en/')&&!f.startsWith('.vitepress')).sort()
 }
 const pages=list('site')
-const routes = groups.flatMap(group => group[2].map(page => page[0]))
-assert.deepEqual(pages, ['index','modules',...routes].map(name=>name+'.md').sort(), '导航与页面不匹配')
+const routes = manual.map(([route])=>route)
+assert.equal(sections.length,12)
+assert.equal(new Set(routes).size,routes.length)
+assert.deepEqual(pages, ['index',...routes].map(name=>name+'.md').sort(), '导航与页面不匹配')
+assert.deepEqual(Object.keys(legacy).sort(), ['modules',...groups.flatMap(g=>g[2].map(p=>p[0]))].sort())
 for (const dir of ['site/', 'site/en/']) {
-  const map = readFileSync(dir+'modules.md','utf8')
-  for (const route of routes) assert.ok(map.includes('(./'+route+')'), '功能地图缺失 '+route)
+  const map = readFileSync(dir+'reference/modules.md','utf8')
+  for (const route of Object.values(legacy)) if(route!==legacy.modules) assert.ok(map.includes('(../'+route+')'), '功能地图缺失 '+route)
 }
 assert.deepEqual(pages,list('site/en'),'请同步中英文页面')
 for(const f of pages){

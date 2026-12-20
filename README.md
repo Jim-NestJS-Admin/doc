@@ -10,7 +10,9 @@ Use Node.js 22.12+ and npm. Run `npm ci`, `npm run dev` and `npm run build`. Kee
 
 ## 同步功能与接口 / Keep guides current
 
-每次功能变更都要更新中英文指南和功能地图。通过 `site/.vitepress/groups.mjs` 维护侧栏和接口归属。在与 `server`、`admin` 同级的目录中运行 `npm run sync:api` 生成公开字段快照、页面索引和接口速查，运行 `npm run check:api` 对照源契约与动态页面注册表。业务页变化时同步 `scripts/views.mjs` 中的标题和文件路径。提交前检查差异并执行 `npm run build`。单独检出时，构建仅校验已提交的快照、指南映射和中英文页面。
+每次功能变更都要更新中英文指南和功能地图。`site/.vitepress/data/manual.mjs` 维护中英文目录、分区和旧网址映射，`nav/index.mjs` 生成顶部导航和侧栏。`groups.mjs` 保留原页面键和接口归属。构建后校验实际页面、图片和章节锚点。在与 `server`、`admin` 同级的目录中运行 `npm run sync:api` 生成公开字段快照、页面索引和接口速查，运行 `npm run check:api` 对照源契约与动态页面注册表。业务页变化时同步 `scripts/views.mjs` 中的标题和文件路径。提交前检查差异并执行 `npm run build`。单独检出时，构建仅校验已提交的快照、指南映射和中英文页面。
+
+Edit bilingual routes and legacy aliases in `site/.vitepress/data/manual.mjs`. Keep API resource ownership in `groups.mjs`. The production build writes redirect pages that preserve query parameters and fragments. Check both language trees in `npm run preview`.
 
 Update both languages and module maps with every feature change. With sibling `server` and `admin` checkouts, run `npm run sync:api` to regenerate the snapshot, page indexes and API references, then `npm run check:api` to compare with the source contracts and registered views. Review the diff and run `npm run build`. Standalone builds validate the committed snapshot, guide mapping and bilingual pages without a server checkout.
 

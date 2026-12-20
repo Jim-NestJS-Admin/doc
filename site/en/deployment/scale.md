@@ -1,0 +1,25 @@
+# Multiple instances
+
+Start with one `all` process. Split API and workers when background load affects HTTP or APIs need independent replacement. This procedure assumes one host with shared volumes.
+
+## Switch from one process
+
+Complete [single-host setup](../deployment/docker), rotate credentials and back up. Drain traffic and check for active writes in a maintenance window. Set `JIM_ROLE=api` and `JIM_MODE=upgrade` in `deploy/stack/.env`.
+
+```bash
+stack --profile split up --no-build -d --wait --wait-timeout 240 --scale api=2 --scale worker=2
+stack --profile split ps
+stack --profile split logs --tail=30 worker
+```
+
+Both roles share one image. Only API serves HTTP. The gateway resolves replicas through Docker DNS. Allow DNS caches to expire before testing reconnects. Workers expose no probe port. Check completed jobs, duplicates and backlog.
+
+## Return to one process
+
+Pause traffic and allow jobs to finish. Set `JIM_ROLE` back to `all` and explicitly scale workers to zero.
+
+```bash
+stack --profile split up --no-build -d --wait --scale api=1 --scale worker=0
+```
+
+Across hosts, test byte integrity, tenant isolation, partitions and service failover on real shared storage. Identical volume names do not imply shared data. See [runtime diagnostics](../deployment/runtime).

@@ -1,4 +1,4 @@
-// 页面标识、中文标题、英文标题、可选的接口资源前缀。导航和契约检查共用。
+// 原页面键、标题与 OpenAPI 前缀。公开导航按 data/manual.mjs 的分区维护。
 export const groups = [
   ['认识项目', 'Introduction', [
     ['connect', '连接 MCP 开发', 'Connect your MCP client'],
