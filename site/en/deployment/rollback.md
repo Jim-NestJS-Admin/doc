@@ -16,6 +16,18 @@ stack stop redis mysql
 
 Also take consistent cold copies of the database, queue and private file volumes. Confirm the mounts with `stack config --volumes` and container inspection. Hash the archives and transfer them to a separate controlled host. Record MySQL and Redis versions. Keep old images, keys and original volumes.
 
+## Upgrading from a shared database user
+
+Only for existing bundled MySQL volumes using `jim_app` for both roles. Take the backup with the old configuration first. Switch to the new Compose file, keep existing credentials and add a distinct `RUNTIME_DB_PASSWORD` to the protected environment file. Use 32 random bytes encoded as hex. Skip this step for new volumes.
+
+```bash
+stack up --no-build -d --wait mysql
+stack exec -T mysql bash /docker-entrypoint-initdb.d/20-jim-runtime.sh
+stack exec -T mysql sh -ec 'MYSQL_PWD="$RUNTIME_DB_PASSWORD" mysql -ujim_runtime jim_admin -e "SHOW GRANTS"'
+```
+
+The init script does not run automatically on existing data. If the account already exists, check its grants and password before continuing. Do not delete the volume or use root for the application. Have the database administrator provision equivalent grants for external MySQL.
+
 ## Switch versions
 
 Test both application versions against an upgraded copy. Set `JIM_MODE=upgrade` and choose an unused `JIM_VERSION`.

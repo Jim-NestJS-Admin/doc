@@ -14,6 +14,10 @@ stack --profile split logs --tail=30 worker
 
 Both roles share one image. Only API serves HTTP. The gateway resolves replicas through Docker DNS. Allow DNS caches to expire before testing reconnects. Workers expose no probe port. Check completed jobs, duplicates and backlog.
 
+## Verify failover
+
+In a disposable project, stop the consumers and submit the same idempotency key twice. Verify a single queued record and restore one Worker. Pause a claimed health check in the test container and terminate that container. Check attempts and final state after the lease expires. BullMQ checks stalled work every 10 seconds. Recovery also depends on execution leases and scheduling. Interrupt one API and one Worker separately and retest sessions, attachments and realtime connections. Run `server/test/compose-stack.sh` only in a disposable checkout.
+
 ## Return to one process
 
 Pause traffic and allow jobs to finish. Set `JIM_ROLE` back to `all` and explicitly scale workers to zero.

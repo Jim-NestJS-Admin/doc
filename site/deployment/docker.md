@@ -3,10 +3,12 @@
 目标是在一台 Linux 主机上通过 HTTPS 提供后台。Nginx 托管前端，转发 API 和长连接。默认一个 NestJS 进程同时提供 HTTP 与后台任务，MySQL、Redis 和私有文件各有独立卷。原有 [Node 单机入口](../guide/start)保留。
 
 ::: warning 交付状态
-应用进程、迁移、HTTPS 和 Compose 配置已分开验证。完整镜像启动、容器回退与跨机故障需要在目标环境复验。
+在同一台 Linux 虚拟机上验证了镜像构建、重复启动、升级回退、三卷恢复和单副本故障接管。跨主机故障、真实外发和不兼容迁移仍需单独验证。
 :::
 
 ## 准备一个空环境
+
+使用具备 x86-64-v2 指令的 amd64 环境运行本次验证的 MySQL 8.4 镜像。若看到 `CPU does not support x86-64-v2`，在虚拟化层核对 CPU 特性。构建前端时保留仓库内 `patches/`。
 
 并排检出同一批次的 `server/` 和 `admin/`，记录两个完整提交号。使用 Docker Engine、Compose v2 或以上及 Node 22.13+。在 server 目录执行。已有业务库先读[升级说明](../deployment/rollback)，不要使用首次初始化。
 
@@ -36,6 +38,10 @@ stack ps -a
 | platform | admin | PLATFORM_PASSWORD |
 
 分别登录并改密，保存必要的密钥备份。移除两项初始密码，切换 `JIM_MODE=upgrade`，重建迁移任务并确认旧密码无效。开发生成器与演示租户默认不启用。
+
+### 数据库和开发工具隔离
+
+新空库由 MySQL 入口创建 `jim_runtime`。API 与 Worker 使用独立的 `RUNTIME_DB_PASSWORD`，仅获得 `jim_admin` 库的 SELECT、INSERT、UPDATE、DELETE。迁移任务保留 `jim_app` 和 `DB_PASSWORD`，不要把迁移凭据交给应用。已有卷先读[账号升级](../deployment/rollback)。生产环境不装配订单测试入口，旧库保留迁移记录。`/docs` 和未注册的开发 API 应返回 404。
 
 ## 验收和排错
 

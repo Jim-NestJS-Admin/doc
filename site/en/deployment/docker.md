@@ -3,10 +3,12 @@
 Serve the admin over HTTPS on one Linux host. Nginx serves static assets and forwards API calls and long-lived connections. One NestJS process handles HTTP and background work. MySQL, Redis and private files use separate volumes. The [single-process Node setup](../guide/start) remains available.
 
 ::: warning Verification scope
-Application processes, migrations, HTTPS and Compose configuration have separate checks. Verify image startup, container rollback and host failures in the intended environment.
+On one Linux VM we tested image builds, restarts, upgrades, rollback, three-volume recovery and replica failure. Test host loss, external delivery and incompatible migrations separately.
 :::
 
 ## Prepare a clean environment
+
+The tested amd64 MySQL 8.4 image needs x86-64-v2. If the container reports `CPU does not support x86-64-v2`, check the VM CPU model. Include the tracked `patches/` directory in the admin build.
 
 Check out matching server and admin revisions in sibling directories and record both SHAs. Use Docker Engine, Compose v2 or later and Node 22.13+. Run these commands in server. For existing data, start with [upgrades](../deployment/rollback) and skip first-time provisioning.
 
@@ -36,6 +38,10 @@ Keep the shell function for subsequent steps. `JIM_MODE=init` provisions account
 | platform | admin | PLATFORM_PASSWORD |
 
 Sign in separately, rotate both passwords and back up essential keys. Remove both initial password entries, set `JIM_MODE=upgrade`, recreate the migration job and verify the old passwords fail. The development generator and demo tenant are disabled.
+
+### Database and tooling isolation
+
+MySQL creates `jim_runtime` on a fresh volume. API and Worker use `RUNTIME_DB_PASSWORD` with SELECT, INSERT, UPDATE and DELETE on `jim_admin`. Keep `jim_app` and `DB_PASSWORD` for migrations. For existing volumes follow the [account upgrade](../deployment/rollback). Production omits the test order module and retains migration history. `/docs` and unregistered development endpoints should return 404.
 
 ## Verify and troubleshoot
 

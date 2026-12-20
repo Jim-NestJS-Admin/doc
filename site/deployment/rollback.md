@@ -16,6 +16,18 @@ stack stop redis mysql
 
 另做数据库、队列和私有文件三个卷的一致冷备。用 `stack config --volumes` 和容器实际挂载信息确认对象。生成校验和，复制到另一台受控主机，记录数据库和 Redis 版本。保留旧镜像和密钥，禁止删除原卷。
 
+## 从共用数据库账号升级
+
+仅适用于此前共用 `jim_app` 的内置 MySQL 卷。先用旧配置完成上述备份，再切换到新版编排。保留原有密码，在受限配置文件中加入独立随机的 `RUNTIME_DB_PASSWORD`，建议使用 32 字节随机数的十六进制表示。新卷跳过本节。
+
+```bash
+stack up --no-build -d --wait mysql
+stack exec -T mysql bash /docker-entrypoint-initdb.d/20-jim-runtime.sh
+stack exec -T mysql sh -ec 'MYSQL_PWD="$RUNTIME_DB_PASSWORD" mysql -ujim_runtime jim_admin -e "SHOW GRANTS"'
+```
+
+初始化脚本不会在已存在的数据目录上自动重跑。若账号已存在，先检查权限和凭据，不要重复创建、删卷或改用 root。外部数据库由管理员按同样的权限范围单独配置。
+
 ## 切换版本
 
 在隔离副本检查新旧应用能否同时读取升级后的表。设 `JIM_MODE=upgrade`，更新 `JIM_VERSION` 到未使用的新标签。
