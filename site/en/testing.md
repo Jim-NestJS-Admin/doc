@@ -209,3 +209,34 @@ Use disposable local services and random credentials. Assign a different `DB_TES
 1. Bootstrap a disposable `jim_admin_local` in development mode. Retain the temporary bootstrap credentials for this run. Set both database and Redis hosts to `127.0.0.1` and choose non-default ports. Pass `JIM_CLUSTER_TEST=1`, a unique `REDIS_KEY_PREFIX=cluster-local1:` and an existing private `SHARED_FILE_ROOT` to the test process only. Stop other consumers of this database first.
 2. After building, run `node test/runtime-cluster.mjs` in server. It enables realtime delivery, creates synthetic files and health tasks and samples 40 requests per topology. It checks tickets, logout, files, duplicate tasks, node loss and a short Redis outage. Discard the environment and credentials when finished.
 3. For a separate browser run, tag local proxy responses with `X-Jim-Test-Node: a` or `b`. Follow the live menu instructions in admin and pass `JIM_LIVE_NODES=2` to `node test/live-menu.mjs` to require both nodes for every tenant and width. Keep this marker out of production.
+
+### Draining and worker observations
+
+Keep `APP_ROLE=all` for a single process. To detect an incorrect mount at startup, optionally set `SHARED_VOLUME_ID` and provision a regular `.jim-volume` file at the root of the private volume with that exact identifier. Use 8–80 letters, digits, underscores or hyphens. Keep secrets out of this file. Missing markers, symlinks and mismatched IDs prevent startup. Validate actual sharing separately by uploading on one host and verifying bytes and permissions on another.
+
+Before a rolling update, check migration compatibility, session keys, queue payloads and storage paths. Remove the node from the proxy, then send SIGTERM. The HTTP entry point rejects new requests with 503, stops accepting new realtime connections and allows up to 30 seconds for active HTTP requests before Nest shutdown. Allow additional time for active jobs to finish. Restore traffic only after `/health` succeeds. If the previous release cannot read the new data, stop mixed operation and rehearse snapshot recovery in isolation.
+
+Run `pnpm jim runtime --live` or, outside offline mode, pass `{"live":true}` to the development MCP tool `inspect_runtime`. Both read aggregate counters from loopback Redis only. Neither takes a target address. The default check remains offline. Workers sample every 5 seconds with a 20-second expiry.
+
+| worker.state | Interpretation |
+| --- | --- |
+| recent | At least one worker recently sampled the queue. waiting and active count jobs. oldestMs measures time since creation of the first waiting job. failures counts recorded processing failures for the Redis prefix, including failed attempts before a retry |
+| missing | Redis responded without a heartbeat. Check the prefix, startup time and consumers |
+| unknown | Invalid configuration, a non-loopback host, unavailable Redis or an invalid sample. Queue depth is unknown |
+
+Check business rows, outbox entries and receipts separately. A heartbeat cannot attest to every worker or to pending rows outside the queue. Leave uncertain external deliveries for manual reconciliation.
+
+### Recovery exercises
+
+Use the isolated setup above and run the commands in server. Build once and keep dist unchanged during each exercise. Give each Compose project separate ports and volumes. Use a full sample project including supplier for these checks. For menu tests, enable development code generation before the first bootstrap. Preserve existing tenant permissions.
+
+| Command | What to verify |
+| --- | --- |
+| `node test/runtime-cluster.mjs browser` | Set `JIM_LIVE_MENU=1`, `CODEGEN_ENABLED=true`, both generation roots and optionally an exclusive `JIM_LIVE_PORT`. Install admin dependencies and provide Playwright and Chrome. Two APIs, two workers and a loopback Vite proxy exercise both languages, widths and API nodes |
+| `node test/runtime-cluster.mjs recover` | Run the default cluster script first to enable realtime. Kill the importing worker before writing, after the first row commits and before queue acknowledgement. Verify takeover, cursor, row count, heartbeat expiry, recovery and WebSocket authentication |
+| `node test/runtime-cluster.mjs upgrade` | Place the trusted previous dist, package.json and test/runtime-node.mjs in node_modules/.jim-previous with the same layout. Use only for compatible dependencies and data. Check mixed versions, single-process fallback and queued imports |
+| `node test/runtime-cluster.mjs outage` | Interrupt connections from both APIs and the worker to each shared dependency. Restore them and verify business records |
+| `node test/runtime-cluster.mjs handover` | Only for disposable loopback replicas with matching test credentials. Set `JIM_NEXT_DB_PORT` and `JIM_NEXT_REDIS_PORT`. At READY_FOR_HANDOVER check replication positions, fence the old primaries and promote the test replicas. Enter PROMOTED within 180 seconds. The script verifies the application side only |
+| `node test/runtime-cluster.mjs load` | Use an isolated full-template snapshot including supplier. Set both DB_NAME and DB_USER to the same disposable name such as jimload123_test, grant access only to that database, and use REDIS_KEY_PREFIX=cluster-jimload123: with a dedicated Redis and private file root. The load command rejects the development database. Three rounds of 1800 seconds per mode by default. Adjust `JIM_SAMPLE_ROUNDS` and `JIM_SAMPLE_SECONDS` for shorter runs. Keep the test access token valid throughout each round and allow about 1200 requests per minute in the isolated environment. The ms array holds P50, P95 and P99. Requests are paced. Compare under equal load and include workers in resource totals |
+
+After building, set `JIM_RECOVERY_E2E=1` for `pnpm test:e2e` to exercise concurrent approval claims across processes. With the generated inspection module, run the inspection group under the same flag for timer contention. Stop the dedicated services and clean up temporary credentials, old builds and disposable data after testing.
