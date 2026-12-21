@@ -2,6 +2,8 @@
 
 ## Start with a separate workspace
 
+Start in a clean development checkout. Declare `NODE_ENV=development` in the local development configuration. A new checkout can preview a plan, but applying it requires an explicit development target. If refused, check both the process and project settings. Never override a production marker.
+
 Give each device a number, a name and an enabled switch. Use two operators in one tenant to check visibility. Choose one of sections 5.2–5.4 per workspace. Use a fresh development database for each attempt.
 
 Follow [local setup](../guide/start) and keep the two source trees side by side. Run these commands from their parent. Review the destination and module list before the last command. Keep Orders for the first exercise.

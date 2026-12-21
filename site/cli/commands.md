@@ -22,6 +22,8 @@ pnpm jim deployment
 
 ## 读懂部署结果
 
+即使 `valid` 为 true，`imageIdentityVerified` 和 `recoveryReconciled` 仍为 false。前者要到主机[核对镜像 ID](../deployment/panel)，后者要在恢复副本[核对增量](../deployment/rollback)。开发 MCP 的结果相同。
+
 没有配置面板时 `panel` 可以为空。预检不会连接 Docker、验证卷归属或证明迁移成功。开发 MCP 的 `inspect_deployment` 使用同一检查逻辑。生产服务器禁止使用开发生成、引导和连接探测入口。
 
 ## 全部命令速查

@@ -8,6 +8,8 @@ Pick one field to trace. In 站点管理, 默认语言 corresponds to `defaultLo
 
 ## Start in the parent directory
 
+Review the generated code and `server/openapi/admin.json`. After export, commit the reviewed source and contract locally in the backend before switching to the admin directory. Exclude environment files. With no commit, `gen:api` cannot identify the source. For an archive use `node scripts/gen-api.mjs --source-revision <backend-commit>` only if you know the matching revision.
+
 ```bash
 cd server
 pnpm openapi:export

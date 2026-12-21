@@ -43,6 +43,18 @@ Keep traffic closed on failure. Inspect applied history and physical columns. St
 
 ## Choose a recovery path
 
+### Reconcile changes after the backup
+
+Use synthetic records in an isolated copy. Pause consumers and outbound delivery. Save the checkpoint time, release and checksums for MySQL, Redis and private files.
+
+|Evidence|At backup|After another write|Restored copy|
+|---|---|---|---|
+|Attachments|1 file, 67 bytes|2 files, 134 bytes|1 file with the original hash|
+|Health jobs|1 success|2 successes|1 success, one attempt|
+|Redis test marker|`before`|`after`|`before`|
+
+This drill recovered the checkpoint. The second write still needed reconciliation. Compare tenant IDs, record IDs, idempotency keys and file hashes against the source's confirmed operations. List missing, orphaned, duplicate and uncertain outcomes separately. Preserve the original volumes and hold traffic and retries until the owner resolves unexplained differences.
+
 - **Compatible schema.** Restore the prior images, configuration and tag. Only after verifying compatibility, run `stack up --no-build --no-deps -d api web` to avoid replaying old migrations. Roll workers back with the APIs and restore replica counts.
 - **Incompatible schema.** Restore the cold copies under a different project name with new volumes and ports. Match dependency versions and keys. Disable outbound delivery and reconcile writes and receipts since the backup before deciding to switch traffic.
 

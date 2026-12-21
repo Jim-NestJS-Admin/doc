@@ -64,6 +64,13 @@ proxy_buffering off;
 
 ## 放行检查
 
+### 怎样确认容器真的换了版本
+
+1. 在原项目工作目录记下 `node deploy/stack/panel.mjs --status` 输出的两组镜像 ID。升级前保存旧镜像、配置和三卷备份。标签要指向两个不同的实际构建。
+2. 更新路径旁的私有环境配置并完成预检。在面板原项目的操作菜单选择「重建」。使用本机已构建的镜像时，保持「强制拉取镜像」关闭。不要把完整配置复制到工单。
+3. 再次执行 `--status`。脚本将迁移、API 和前端容器的实际镜像 ID 与本机标签解析出的 ID 比较。遇到 `PANEL_IMAGE` 时先保持摘流，核对镜像是否缺失或标签是否被覆盖，再按发布记录重建。仅重启容器不会替换镜像。
+4. 脚本只比较本机状态。另与可信发布记录核对，确认代码版本及来源。再用升级前的会话读取原附件，检查同键任务只执行一次。兼容版本回退后执行相同检查。
+
 验证 `/health`、登录、上传、长连接、撤权、升级和[独立恢复](../deployment/rollback)。只有固定版本的镜像可供分发后，再将编排封装为本地应用商店模板。
 
 [1Panel · Compose](https://docs.fit2cloud.com/1panel/user_manual/containers/compose/) · [反向代理](https://docs.fit2cloud.com/1panel/user_manual/websites/website-create/) · [网站配置](https://docs.fit2cloud.com/1panel/user_manual/websites/website-config-basic/)

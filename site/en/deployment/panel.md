@@ -64,6 +64,13 @@ Review this variant separately. Provision `jim_admin`, a migration user `jim_app
 
 ## Acceptance
 
+### Confirm that the build actually changed
+
+1. Save both image IDs from `node deploy/stack/panel.mjs --status`, the old images, configuration and all three volumes. Choose tags for two distinct builds.
+2. Check the private environment file beside the Compose file. After preflight, use **Rebuild** on the existing project. Leave **Force pull** off for local images. Keep private configuration out of tickets.
+3. Run `--status` again. It compares the image IDs used by the migration, API and web containers with the IDs of the local tags. On `PANEL_IMAGE`, keep traffic drained. Check for a missing image or a moved tag and recreate the affected services. Restarting a container keeps its current image.
+4. Compare the local results with the trusted release record to establish provenance. Read an existing attachment with the previous session and verify that replaying a task key produces one result. Repeat after any compatible rollback.
+
 Verify health, sign-in, uploads, long-lived connections, revocation, upgrades and [isolated restore](../deployment/rollback). Package a local application template only once versioned images are available for distribution.
 
 [1Panel · Compose](https://docs.fit2cloud.com/1panel/user_manual/containers/compose/) · [Reverse proxy](https://docs.fit2cloud.com/1panel/user_manual/websites/website-create/) · [Site configuration](https://docs.fit2cloud.com/1panel/user_manual/websites/website-config-basic/)

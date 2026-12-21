@@ -8,6 +8,8 @@
 
 ## 从仓库父目录执行
 
+先核对 `server/openapi/admin.json` 与生成代码，导出后、切换到管理端前，在后端的本地 Git 仓库保存这次契约变更。只暂存检查过的源码和契约，排除环境文件。没有提交时 `gen:api` 无法确认来源。无 Git 副本只有在持有匹配的后端提交号时，才使用 `node scripts/gen-api.mjs --source-revision <后端提交号>`。
+
 ```bash
 cd server
 pnpm openapi:export

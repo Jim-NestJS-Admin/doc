@@ -12,6 +12,18 @@ curl --max-time 5 -i http://127.0.0.1:3000/health
 
 Drain a node with a mismatched marker. Never fall back to a host directory. Reading the marker itself can block on a hard NFS mount. The application waits two seconds for a probe and fails subsequent checks quickly until the pending probe finishes. Kernel I/O and writes already in progress can last longer. After recovery compare the same file's hash, byte count and quota from both nodes.
 
+### Check cached reads and requests in flight
+
+With `SHARED_VOLUME_ID` set, `LocalBlobStore` also looks up a fresh name to reduce the chance of cached NFS entries hiding an outage. The probe writes no file. Read an existing attachment, stop storage in a disposable lab, then check health, upload and download separately. A timed-out write may finish after recovery. Check its original key, metadata, object and quota before any retry.
+
+### Rejoin the former primary
+
+Keep the old volumes isolated and read-only. In a drill, an independently modified snapshot reused a server UUID and transaction numbers. The marker differed even though `GTID_SUBSET` returned 1. Compare business keys, contents, acknowledgement times and attachment hashes as well as counts.
+
+Keep divergent copies isolated. Seed a read-only replica from the approved writer. After catch-up, add a synthetic marker and check MySQL, Redis, revoked sessions and job attempts. Before failback, pause writes and consumers, fence the active writer and promote just one node. Test a fresh ticket and WSS reconnection at both gateways. Record whether clients had to change endpoints manually.
+
+See [MySQL GTID auto-positioning](https://dev.mysql.com/doc/refman/8.4/en/replication-gtids-auto-positioning.html) and [Redis replication](https://redis.io/docs/latest/operate/oss_and_stack/management/replication/).
+
 ## Loss of a primary
 
 1. Pause new writes and consumers. Record committed documents, task keys, MySQL GTIDs and Redis offsets. Keep replicas read-only during partitions.

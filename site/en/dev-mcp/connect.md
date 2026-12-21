@@ -90,6 +90,10 @@ The registry is in `server/src/installed.json`. The CLI emits `server/src/instal
 
 **Registration alone does not grant access.** Obtain separate approval to run local migrations, sync menus and grant permissions. [Sync the client](../backend/contracts), check the tenant package, roles, organization scope and published workflow. Test rejection, resubmission and write-back with separate accounts. The audit may still report missing grant evidence.
 
+### Review deployment readiness
+
+In offline mode, call `inspect_deployment` without arguments. Report only issue codes and next steps. Compare them with the [CLI preflight](../cli/commands). The tool cannot contact Docker, switch traffic or verify recovery.
+
 ## 3. Connect to business MCP
 
 Use a test tenant. Under MCP → MCP settings, check tenant access and role permissions. Give the application minimal scopes. Connect to the backend's `/mcp` using Streamable HTTP, authorize in the browser and try the [read-only walkthrough](../mcp/mcp).
