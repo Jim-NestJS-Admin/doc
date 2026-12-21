@@ -36,3 +36,5 @@ node dist/scripts/codegen.js .agents/skills/jim-crud/references/resource.json --
 2. 重新构建后端。确认目标和备份后依次执行 `pnpm bootstrap:local --migrate-only`、`pnpm bootstrap:local --menus-only`。运行 `pnpm openapi:export`，核对并在后端本地提交契约，再到 admin 运行 `pnpm gen:api` 和 `pnpm typecheck`。
 3. 重启两端，检查测试租户的套餐、角色与组织范围。新增一条记录，在 390 像素英文界面打开详情。换租户应看不到记录。撤权后用旧会话重试列表和导出。
 4. [停用和恢复](../modules/lifecycle)时，用 `jim sync --module catalog/entry --state disabled` 或 `enabled` 先预览并应用声明，再重新预览整批登记并用新摘要应用。重建后核对数据。遇到未知迁移应停下核查对应版本和备份。
+
+若还要接入业务 MCP，用测试账号单独授予 `mcp:use`、条目列表和详情权限，客户端只申请 `catalog:read`。用两家测试租户和不同组织的合成记录，对比页面、API 与 MCP 的可见行和电话掩码。先确认导出被拒绝，再单独授予后台导出权限，核对 CSV。撤销条目权限后，用原令牌重试，条目应从发现结果消失且无法继续读取。

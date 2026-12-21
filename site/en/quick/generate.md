@@ -61,6 +61,8 @@ Save this as `server/device.json`. Use a single table with a unique number per t
 
 ## Review and write
 
+Preview again after changing the wizard language. The CLI defaults to Chinese. Add `--lang en` to the preview and write commands for English instructions. Table names and custom data stay intact. If any file was skipped or failed, review the Git diff and merge changes manually before previewing again. Successful writes remain on disk.
+
 Run these in `server`. Resolve missing admin paths before previewing.
 
 ```bash

@@ -73,6 +73,8 @@ claude mcp list
 
 ### 从预览到安装
 
+要用英文核对手工步骤和 SQL 注释，给 `preview_spec` 和 `write_spec` 的参数对象都加上 `"lang": "en"`。省略时用中文。切换语言不会修改生成文件，也不会授权覆盖手改。
+
 使用本机开发库时，先核对 `NODE_ENV=development`、`CODEGEN_ENABLED=true` 和回环数据库地址。移除客户端参数中的 `--offline` 后重连。先用 `validate_spec`、`preview_spec` 核对差异，明确许可后才用同一规格与指纹调用 `write_spec`。不要把环境文件、密钥、生产连接或真实单据贴给助手。
 
 核对生成的 `.jim.json` 声明。用 `preview_module_sync` 预览整批变化，逐项检查涉及的模块、权限和文件，再决定是否应用摘要。

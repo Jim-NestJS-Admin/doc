@@ -55,6 +55,10 @@ Before saving, make the same changes in the adjacent private `.env` and run `nod
 
 Back up first and pause writes. Build both images under the next tag. In the existing project's environment tab update `JIM_VERSION`, select `JIM_MODE=upgrade`, and remove both initial passwords after rotation. Save and confirm recreation. Check the task log, actual image tags and health before restoring traffic. Verify an existing session, a private attachment and WSS. Keep a tested rollback copy.
 
+Before saving, compare the panel variables with the project’s `.env` and verify the project name. Stop on any directory, project or volume conflict. Keep the original volumes. For both administrators, check that the new passwords work and that old passwords and sessions fail. Removing environment variables does not change existing account passwords.
+
+On an isolated copy, run migrations again and compare migration names and order. Roll back only the images if the old application supports the current schema. Otherwise [restore](./rollback) the database, queue and private files from the same backup point into a separate project. Verify attachment contents and check that a retried job runs only once.
+
 ## Option B · Reuse existing services
 
 Review this variant separately. Provision `jim_admin`, a migration user `jim_app` limited to that database, and a `jim_runtime` account with only SELECT, INSERT, UPDATE and DELETE. Give them separate `DB_PASSWORD` and `RUNTIME_DB_PASSWORD` values. Use a dedicated password-protected Redis instance and keep administrator credentials out of the application.
