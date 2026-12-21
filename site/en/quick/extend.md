@@ -22,3 +22,25 @@ Add `location` to `pageQuery.keyWords`. Set two different locations and check [f
 |Read tools|Explicitly register a [business MCP resource](../mcp/mcp-development)|Check the original client loses access after revocation|
 
 Ask your assistant for one row at a time, including new permissions and recovery steps.
+
+## Try permissions on a second module
+
+In another [clean workspace](./prepare), open `server/.agents/skills/jim-crud/references/customer.json`. The customer module defines `code`, `name`, `phone` and `enabled`. Phone defaults to `masked` with the `phone` rule. Codes are unique per tenant. Review the plan in the new backend.
+
+```bash
+pnpm jim plan .agents/skills/jim-crud/references/customer.json
+pnpm codegen .agents/skills/jim-crud/references/customer.json --preview --json
+```
+
+Substitute that path in [generation and registration](./generate). Verify the fingerprint and enable the module in both test packages. Use the same code in two tenants with different names and phone numbers. Grant a reader only `crm:customer:page` and `crm:customer:info`.
+
+|Action|Expected result|
+|---|---|
+|Add a duplicate in the same tenant|The request fails. The other tenant's row is unchanged.|
+|Search by name and view details as the reader|The list, detail and network response mask the number. Searching by the raw number finds nothing.|
+|Call export directly as the reader|The response is 403. An administrator's CSV contains only that tenant's records.|
+|Edit, delete and restore|Use the version returned by the recycle bin. Edited values survive.|
+|Change languages during a search|Registered column and form labels change. Search text stays in place.|
+|Disable the reader role and search from the old tab|Access is denied and the old list disappears.|
+
+For an assistant review, submit only synthetic examples. See `admin/src/components/Crud/useCrud.ts` and `server/src/modules/codegen/module-spec.ts`.

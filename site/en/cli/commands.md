@@ -22,6 +22,8 @@ pnpm jim deployment
 
 ## Interpret deployment results
 
+Even with `valid` set to true, `imageIdentityVerified` and `recoveryReconciled` stay false. [Check image IDs](../deployment/panel) on the host and [reconcile writes](../deployment/rollback) in a restored copy. Development MCP reports the same fields.
+
 `panel` may be empty for a non-panel deployment. Static inspection cannot verify Docker volume ownership or migration completion. Development MCP exposes the same logic as `inspect_deployment`. Keep development generation, bootstrap and live probes off production hosts.
 
 ## All commands
