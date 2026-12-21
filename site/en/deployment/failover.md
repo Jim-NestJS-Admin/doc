@@ -33,3 +33,9 @@ See [MySQL GTID auto-positioning](https://dev.mysql.com/doc/refman/8.4/en/replic
 5. Bring the former primary back on an isolated network, reconcile differences and resynchronize as a read-only replica before reuse.
 
 Two APIs still depend on storage, database arbitration and an ingress. Asynchronous replication can lag. Automatic elections need a separate design for quorum, fencing, client discovery and recovery.
+
+### Separate upstream failure from an unavailable gateway
+
+Sign in and observe the ticket request and WebSocket `ready` message in the network panel. Disconnect one API, then separately stop the gateway. Record the close, ticket renewal and recovery times. The client requests a fresh one-time ticket on the same origin. After 10 seconds without `ready`, it closes the socket. When reconnection is enabled, the first delay is about 3–4 seconds and grows on subsequent attempts. Never save tickets or replay business writes.
+
+Repeat with a revoked account. The old page should sign out and its token must no longer obtain a ticket. If the origin stays unreachable, restore it or switch traffic at the gateway.

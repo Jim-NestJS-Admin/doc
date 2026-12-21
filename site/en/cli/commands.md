@@ -45,5 +45,6 @@ Run in `server` with the `pnpm jim` prefix. Check `pnpm jim --help` for the inst
 |Environment|`doctor`, `readiness`, `runtime`|Check project, release readiness and runtime settings|
 |Verification|`verify`, `benchmark 3000`, `compare-business current.json baseline.json`|Use local development services. Record samples and failures|
 |Deployment|`deployment`, `release-check .env.production`|Inspect inputs before live recovery drills|
+|Recovery|`reconcile manifest.json`|Compare [redacted inventories](../deployment/rollback). Only `match` exits successfully. Differences and missing evidence return a nonzero exit code.|
 
 Where supported, `--check` provides an exit status for automation. `--live` contacts real dependencies. Review a matching preview before applying changes with `--apply`.

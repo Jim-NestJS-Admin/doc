@@ -59,3 +59,19 @@ This drill recovered the checkpoint. The second write still needed reconciliatio
 - **Incompatible schema.** Restore the cold copies under a different project name with new volumes and ports. Match dependency versions and keys. Disable outbound delivery and reconcile writes and receipts since the backup before deciding to switch traffic.
 
 Check login, session policy, file hashes, tenant grants, job uniqueness, realtime reconnection and logout. Record recovery time and missing writes. The Linux rehearsal in `server/test/compose-stack.sh` requires a disposable checkout.
+
+### Locate differences with redacted inventories
+
+Pause writes and collect both inventories for the same tenant and storage scope in isolation. Inventory the database and storage independently, using matching anonymous object IDs. Save this minimal example as `manifest.json`. In a development copy, run `pnpm jim reconcile manifest.json` from `server`.
+
+```json
+{"expected":{"complete":true,"scope":"tenantA","migrations":["m1"],"files":[],"objects":[],"usedBytes":0,"tasks":[],"markers":["b1"]},
+ "actual":{"complete":true,"scope":"tenantA","migrations":["m1"],"files":[],"objects":[],"usedBytes":0,"tasks":[],"markers":["b1"]}}
+```
+
+- Use the approved baseline for `expected` and the restored copy for `actual`. Set `complete` only after a full inventory. Match `scope` across both sides. List migrations in execution order. Use business markers that distinguish different writes.
+- Each database row in `files` and each stored object in `objects` needs an `id`, integer `bytes` and a lowercase 64-digit hexadecimal `sha256`. Enter the metered bytes as `usedBytes`. Each task has an `id`, `status` and integer `attempts`. Use 1–64 ASCII letters, digits, underscores or hyphens for IDs and status values.
+- Include at least one migration and one marker. Limits are 2,000 migrations and 5,000 entries per other array. For larger inventories, define independently accounted scopes. Never truncate the inputs.
+- Change `actual.markers` to `["b2"]` and repeat. Expect one missing and one extra marker. The report shows up to 50 findings and a full `total`. Rows start at 1. Look up missing entries in the baseline or file list. Row 0 denotes an aggregate check.
+
+`match` applies only to the inputs. Stop on `different` or `insufficient`. The tool never connects to a database, deletes orphaned files or replays tasks. Keep the source volumes and investigate pending writes and business receipts.
