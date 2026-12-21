@@ -73,6 +73,8 @@ Save the proposed JSON as `loan.json` in server and run `pnpm jim plan loan.json
 
 ### From preview to installation
 
+For English manual steps and SQL comments, include `"lang": "en"` in the arguments to both `preview_spec` and `write_spec`. The default is Chinese. Switching languages leaves generated files and overwrite permissions unchanged.
+
 For development mode check `NODE_ENV=development`, `CODEGEN_ENABLED=true` and a loopback database. Remove `--offline`, reconnect and call `validate_spec` and `preview_spec`. Only after explicit approval, pass the same specification and fingerprint to `write_spec`. Keep environment files, secrets, production connections and real transactions out of the conversation.
 
 Check the generated `.jim.json` declaration. Run `preview_module_sync` and inspect every affected module, permission and file in the batch before applying its digest.
