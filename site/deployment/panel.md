@@ -11,11 +11,14 @@
 
 ### 生成路径编排文件
 
+只在面板路径下，需要在 `deploy/stack/.env` 指定唯一的 `JIM_PANEL_PROJECT`，例如 `jim_demo`。名称以小写字母或数字开头，后续可含小写字母、数字、下划线与连字符，总长不超过 63。若设置了 `COMPOSE_PROJECT_NAME` 必须一致。以下命令在目标 Linux 主机使用本地 Docker socket。第二套项目另用目录、名字和端口。
+
 ```bash
 chmod 0644 deploy/stack/runtime-user.sh
 stack config --quiet
 stack build api web
 node deploy/stack/panel.mjs
+node deploy/stack/panel.mjs --check
 docker compose --env-file deploy/stack/.env -f deploy/stack/docker-compose.panel.yml config --quiet
 ```
 
@@ -23,9 +26,13 @@ docker compose --env-file deploy/stack/.env -f deploy/stack/docker-compose.panel
 
 ### 在面板创建并判断是否成功
 
-打开 **容器 → 编排 → 创建 → 路径选择**，确认面板自动读取相邻环境文件，关闭强制拉取。不要复制含凭据的界面或日志。实测文件未指定顶层项目名时，面板采用父目录名 `stack`，优先级高于输入框。原 CLI 项目可能叫 `jim-stack`。保存前先核对容器标签和实际卷名。多套安装各用独立目录。管理入口切换前必须确认项目和挂载相同。
+打开 **容器 → 编排 → 创建 → 路径选择**，确认面板自动读取相邻环境文件，关闭强制拉取。不要复制含凭据的界面或日志。旧版编排未指定顶层项目名时，面板采用父目录名 `stack`，优先级高于输入框。原 CLI 项目可能叫 `jim-stack`。保存前先核对容器标签和实际卷名。多套安装各用独立目录。管理入口切换前必须确认项目和挂载相同。
 
 查看任务日志。实测面板显示 **4/5 部分启动**，原因是一次性迁移容器已退出。只有迁移退出码为 0 且另外四个服务健康时才能放行。MySQL 读不到初始化脚本时检查其属主和权限。脚本不含密码，只有该脚本设为 0644，环境文件和私钥继续限制访问。已有数据目录按[账号升级说明](../deployment/rollback)处理。
+
+创建或升级后运行 `node deploy/stack/panel.mjs --status`，核对迁移退出码、四个服务健康、挂载和镜像标签。初始化模式下，`--check` 会拒绝已创建的项目，创建后改用 `--status`。静态 `pnpm jim deployment` 和 `inspect_deployment` 不验证实际卷归属。
+
+生成文件固定项目名和数据库、队列、私有文件的卷名，用 `org.jim.stack-dir` 记录目录真实路径。遇到外部卷、缺少标签、升级缺卷或绑定目录不符时停止。旧版保留原编排，在独立环境做恢复验证后再迁移，不要清卷或补贴标签绕过检查。
 
 ### 配置 OpenResty
 
@@ -43,6 +50,8 @@ proxy_buffering off;
 ```
 
 ### 原地升级
+
+保存重建前，把相同的升级配置同步到相邻的私有 `.env`，执行 `node deploy/stack/panel.mjs --check`。保留原项目名和路径。若面板另存环境变量，先核对两处设置相同。
 
 先备份并暂停写入。用新标签预构建两端镜像，在原编排的「环境变量」更新 `JIM_VERSION`，改为 `JIM_MODE=upgrade`，完成改密后移除两份初始密码。保存并确认重建，等待任务日志完成。检查真实镜像标签、迁移结果和健康状态，再复核原会话、私有附件与 WSS，保留可回退的副本。
 

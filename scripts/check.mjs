@@ -3,6 +3,7 @@ import { groups } from '../site/.vitepress/groups.mjs'
 import { pages as manual, legacy, sections } from '../site/.vitepress/data/manual.mjs'
 import { readdirSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
+import { sourcePath } from '../site/.vitepress/data/sources.mjs'
 
 // 项目只允许 main 的推送或手动执行上传并部署，任意目标分支的 PR 均应构建。
 const workflow = readFileSync('.github/workflows/pages.yml', 'utf8').replaceAll('\r\n', '\n')
@@ -22,8 +23,11 @@ function list(dir){
 }
 const pages=list('site')
 const routes = manual.map(([route])=>route)
-assert.equal(sections.length,12)
+assert.deepEqual(sections.map(s => s[0]), ["介绍","快速了解","环境部署","项目介绍","快速开发","后端手册","前端手册","组件文档","代码生成","Jim CLI 手册","业务模块可插拔","AI 开发手册","权限与多租户","表单设计","审批流程","业务编排","内容管理 CMS","会员与多端开发","开放平台","系统功能与插件集成","项目部署","完整实战教程","其他"], '双语手册须按开发顺序保留 23 章')
 assert.equal(new Set(routes).size,routes.length)
+for (const route of routes) {
+  assert.match(sourcePath(route) ?? '', /^(admin|server|skills|doc)\//, '缺少源码入口 '+route)
+}
 assert.deepEqual(pages, ['index',...routes].map(name=>name+'.md').sort(), '导航与页面不匹配')
 assert.deepEqual(Object.keys(legacy).sort(), ['modules',...groups.flatMap(g=>g[2].map(p=>p[0]))].sort())
 for (const dir of ['site/', 'site/en/']) {

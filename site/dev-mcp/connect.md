@@ -40,6 +40,31 @@ node dist/scripts/jim.js modules member
 
 成功时依赖顺序为 cms → member，第二次调用返回指南内容。终端里单独启动 stdio 后没有网页弹出是正常现象，它在等客户端发消息。
 
+### Codex
+
+可信项目可使用项目级 `.codex/config.toml`。把示例路径换成已经构建的后端绝对路径。有同名服务时先核对当前设置。
+
+```toml
+[mcp_servers.jim-dev]
+command = "node"
+args = ["dist/scripts/codegen-mcp.js", "--offline"]
+cwd = "D:/work/jim/server"
+```
+
+执行 `codex mcp list` 查看条目，再做上面的依赖查询。参见 [Codex MCP 配置](https://developers.openai.com/codex/mcp/)。
+
+### Claude Code
+
+本机配置先进入后端目录，`--` 后面的参数交给 Node。
+
+```bash
+cd D:/work/jim/server
+claude mcp add --transport stdio --scope local jim-dev -- node dist/scripts/codegen-mcp.js --offline
+claude mcp list
+```
+
+在相同目录重新打开 Claude Code，查看 `/mcp`。找不到资源时先核对后端工作目录。参见 [Claude Code MCP 配置](https://code.claude.com/docs/en/mcp)。
+
 ## 2. 让助手给出可检查的模块方案
 
 > 读取 jim://codegen/examples/supply，改成设备借用 equipment/loan。主表保留用途和归还日期，明细含设备名、数量、单价。按组织隔离，要求业务单据审批。先走 inspect_module，列出拟生成的文件、金额字段、权限和需要人工确认的步骤，然后停下。

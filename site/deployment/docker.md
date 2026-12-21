@@ -55,3 +55,7 @@ curl -fsS https://admin.example.org:8443/health
 已构建后端时可在源码目录运行 `pnpm jim deployment`，开发 MCP 使用 `inspect_deployment`。诊断检查配置、证书域名与私钥匹配，不连接 Docker。只共享脱敏后的错误码。实际验收还要登录、刷新深链接、上传下载、开启实时通信后检查 WebSocket、退出并验证旧会话拒绝。
 
 `502` 先查 API 健康和服务名解析。登录被拒先核对外部 HTTPS 地址与端口。证书轮换后测试配置并重载 Nginx。脚本默认未开启 OAuth 和业务 MCP，按[授权指南](../oauth/oauth)单独配置。
+
+## 页面没有进入登录界面
+
+检查浏览器对 `/platform-config.json` 的请求。预期 HTTP 200 且返回带 `Title` 的 JSON。返回 HTML 表示被页面路由兜底，403 时检查镜像中文件是否继承了构建机的 0600 权限。用更新后的 `admin/Dockerfile` 重建前端镜像。只为公开构建产物配置读取权限，禁止放宽私钥、环境文件或私有附件目录的权限。

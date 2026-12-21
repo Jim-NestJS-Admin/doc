@@ -1,61 +1,41 @@
-# Make your first change to the orders page
+# Your first change on the order page
 
-Add a label to the search area and show quantities in bold. You can verify the label even with an empty database. No new orders or database changes are needed.
+Add a search hint above the order form. You can finish with an empty list without creating an order.
 
-## 1. Find the page
+## 1. Locate the page
 
-Follow [Local setup](../guide/start), sign in to `default` and search the menu for the sample order page (订单测试). To move columns or change pagination, use [Module configuration](../components/page-settings) instead.
+Sign in to `default`. Open the order example and search for `DEMO`. If the menu is missing, check that the `order` module and role grants are present.
 
-Open `admin/src/views/order/test/index.vue`. Find this line.
+[![Order search before the change](/images/guides/crud-en.png)](/images/guides/crud-en.png)
 
-```ts
-const { port, permissions } = generatedCrud("orderTest", "order:test");
-```
+Open `admin/src/views/order/test/index.vue`. It passes `order/test` to `admin/src/views/workflow/ReviewCrudPage.vue`. Keep this change in the entry file so other review pages stay untouched.
 
-`port` tells the page how to read and write records. `permissions` maps buttons to permissions. `CrudPage` supplies a reusable list and form. CRUD stands for create, read, update and delete.
+## 2. Replace the entry file
 
-Before editing, search for `DEMO`. The box has no label on its left. Repeat the search after the change.
-
-[![Order search with the DEMO filter applied](/images/guides/crud-en.png)](/images/guides/crud-en.png)
-
-## 2. Replace one template block
-
-Keep `<script setup>` and the outer `<div>`. Replace only the self-closing `<CrudPage ... />` with the following block and save the file.
+Keep the original component. The first grid row sizes itself to the hint. The second holds the table and review actions.
 
 ```vue
-<CrudPage :port="port" :permissions="permissions" page-key="order/test">
-  <template #query-before>
-    <span>Order number</span>
-  </template>
-  <template #cell-qty="{ text }">
-    <strong>{{ text }}</strong>
-  </template>
-</CrudPage>
+<script setup lang="ts">
+import ReviewCrudPage from "../../workflow/ReviewCrudPage.vue";
+</script>
+<template>
+  <div class="order-demo">
+    <el-alert title="Search by order number" type="info" :closable="false" />
+    <ReviewCrudPage source="order/test" />
+  </div>
+</template>
+<style scoped>
+.order-demo {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  gap: 8px;
+}
+</style>
 ```
 
-`#query-before` is a slot before the search controls. `#cell-qty` customizes the quantity column only. The name `qty` comes from the entity. Using the provided display `text` preserves the component's field access handling.
+## 3. Inspect the result
 
-**Verify.** Look for “Order number” in the search area. Enter `DEMO` and click Search. An empty list is normal when nothing matches. Bold text requires a row with a visible quantity. Undo this edit to finish the exercise.
+Reload and check that the hint appears only on this page and pagination still works on a narrow screen. Search for `DEMO` again. In the Network tab open `POST /admin/order/test/page` and find `keyword`. The matching configuration is `keyWords: ['orderNo']` in `server/src/modules/order/controller/admin/test.controller.ts`.
 
-## 3. Trace one search
-
-Open the browser developer tools, filter Network by `order/test/page` and search again. Inspect the request payload. Focus on these three fields. Your configured page size may vary.
-
-```json
-{ "page": 1, "size": 20, "keyword": "DEMO" }
-```
-
-| Question | File | Look for |
-| --- | --- | --- |
-| How does input become a request? | `admin/src/platform/generated-crud.ts` | `keyword: query.search` |
-| Which endpoint receives it? | [API reference](../reference/api#crud) | `orderTestPage` calls `/admin/order/test/page` |
-| Why does a quantity fail to match? | `server/src/modules/order/controller/admin/test.controller.ts` | `keyWords` contains only `orderNo`. Use an equality filter for quantity |
-| Where does `qty` come from? | `server/src/modules/order/entity/test.entity.ts` | The property `qty` labeled 数量 |
-
-::: tip Do I need to regenerate the client?
-For this Vue-only change, run `pnpm typecheck` in `admin`. If you change API fields or request shapes, [sync the API](../backend/contracts).
-:::
-
-Missing menu? Check the [tenant plan](../permission/tenant) and `order:test:page` permission. If the list loads without your label, check the file path and the configured search fields.
-
-Next, [build a module from a table](../generator/codegen) or [make a query available to an assistant](../mcp/mcp-development).
+If nothing changes, check the workspace served on this port. Restore the original file before [building the device register](../quick/manual).

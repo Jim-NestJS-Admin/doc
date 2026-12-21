@@ -1,5 +1,7 @@
 # Multiple instances
 
+Use [two upstreams](./proxy) for independent API nodes. Follow [storage and data failover](./failover) for a shared-volume fault or uncertain replication. Test [recovery](./rollback) before cutover.
+
 Start with one `all` process. Split API and workers when background load affects HTTP or APIs need independent replacement. This procedure assumes one host with shared volumes.
 
 ## Switch from one process

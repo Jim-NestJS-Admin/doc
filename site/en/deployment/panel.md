@@ -11,11 +11,14 @@
 
 ### Generate the path-based Compose file
 
+For the panel path only, set a unique `JIM_PANEL_PROJECT` such as `jim_demo` in `deploy/stack/.env`. Start with a lowercase letter or digit, followed by lowercase letters, digits, underscores or hyphens, up to 63 characters total. Any `COMPOSE_PROJECT_NAME` must match. Run on the target Linux host with its local Docker socket. Use a different directory, name and ports for a second installation.
+
 ```bash
 chmod 0644 deploy/stack/runtime-user.sh
 stack config --quiet
 stack build api web
 node deploy/stack/panel.mjs
+node deploy/stack/panel.mjs --check
 docker compose --env-file deploy/stack/.env -f deploy/stack/docker-compose.panel.yml config --quiet
 ```
 
@@ -23,9 +26,13 @@ The generator only creates a new file. It uses the prebuilt application images, 
 
 ### Create and check the project
 
-In **Containers → Compose → Create**, choose the path option. Check the adjacent environment file without copying its contents into logs. Leave forced image pulls off. With no top-level name, the panel used the parent directory `stack` in our test. This can differ from the CLI project `jim-stack`. Check container labels and volume names before saving. Use a unique directory for each installation. Never switch management tools until the project name and mounts match.
+In **Containers → Compose → Create**, choose the path option. Check the adjacent environment file without copying its contents into logs. Leave forced image pulls off. With legacy files lacking a top-level name, the panel used the parent directory `stack` in our test. This can differ from the CLI project `jim-stack`. Check container labels and volume names before saving. Use a unique directory for each installation. Never switch management tools until the project name and mounts match.
 
 Open the task log. The panel showed **4/5** running because the migration container completed with exit code 0. Confirm the other four services are healthy. If MySQL cannot read its bootstrap script, check its mode and ownership. The script contains no passwords. Keep the environment file and private key restricted. An existing data directory needs the [account upgrade procedure](../deployment/rollback).
+
+After creation or upgrade run `node deploy/stack/panel.mjs --status`. Check the migration exit code, four healthy services, mounts and image tags. During initial provisioning `--check` rejects an already created project. Use `--status` for verification. Static `pnpm jim deployment` and `inspect_deployment` cannot prove runtime ownership.
+
+The generated file fixes the project and database, queue and private volume names. The real path is recorded in `org.jim.stack-dir`. Stop on foreign or unlabeled volumes, missing upgrade volumes or altered binds. Keep legacy installations on the original stack until a separate restore has been tested. Never clear or relabel volumes to get past a failed check.
 
 ### Configure OpenResty
 
@@ -43,6 +50,8 @@ proxy_buffering off;
 ```
 
 ### Upgrade without switching volumes
+
+Before saving, make the same changes in the adjacent private `.env` and run `node deploy/stack/panel.mjs --check`. Keep the project and paths stable. Compare both configurations if the panel manages its own environment.
 
 Back up first and pause writes. Build both images under the next tag. In the existing project's environment tab update `JIM_VERSION`, select `JIM_MODE=upgrade`, and remove both initial passwords after rotation. Save and confirm recreation. Check the task log, actual image tags and health before restoring traffic. Verify an existing session, a private attachment and WSS. Keep a tested rollback copy.
 

@@ -44,58 +44,139 @@ const tabs = [
   ['sites', '多语言站点', 'Sites', 'cms/sites'],
 ]
 const inventory = ref(true)
+const features = [
+  [
+    "modules/lifecycle",
+    "业务模块可插拔",
+    "Pluggable modules",
+    "安装、停用或恢复模块前，先看哪些菜单、权限和依赖会变化。",
+    "Review affected menus, permissions and dependencies before changing a module."
+  ],
+  [
+    "cli/create",
+    "CLI 按需创建项目",
+    "Start from the CLI",
+    "按需选择会员、CMS 或供应商，预览依赖后导出独立项目。",
+    "Select members, CMS or suppliers and preview the dependency list before export."
+  ],
+  [
+    "ai-development/usage",
+    "AI 按需读文档",
+    "Smaller prompts",
+    "中文审批指南的一次查询用 366 个输入 Token，全文为 3,183 个。查看测量方法和限制。",
+    "One Chinese approval lookup took 366 input tokens versus 3,183 for the full guide. See how we measured it."
+  ],
+  [
+    "mcp/mcp",
+    "两套 MCP 各有分工",
+    "Two MCP services",
+    "开发 MCP 预览代码，业务 MCP 按登录人的授权查询和办理业务。",
+    "Preview code locally or use the business service with the signed-in user's permissions."
+  ],
+  [
+    "quick/generate",
+    "全栈代码生成器",
+    "Full-stack generation",
+    "用一份设备规格生成实体、迁移、接口、菜单与 Vue 页面。",
+    "Turn a device specification into an entity, migration, API, menu and Vue page."
+  ],
+  [
+    "components/page-settings",
+    "通用 CRUD 与页面配置",
+    "Reusable CRUD pages",
+    "先调列顺序和表单布局，特殊显示再写插槽。",
+    "Reorder columns and fields in settings. Use slots for special cases."
+  ],
+  [
+    "permission/access",
+    "多租户与字段权限",
+    "Tenant and field permissions",
+    "给同事开放本组织的数据，同时隐藏手机号和成本。",
+    "Limit a role to its organization and hide phone numbers and costs."
+  ],
+  [
+    "workflow/workflow",
+    "可视化表单与审批",
+    "Forms and approvals",
+    "配置提交、驳回、重新送审与并行审批。",
+    "Design submission, rework and parallel approval steps."
+  ],
+  [
+    "composition/recovery",
+    "跨模块业务编排",
+    "Business orchestration",
+    "跟踪每一步的结果，处理超时、重试和补偿。",
+    "Track each step, handle timeouts and compensate for partial work."
+  ],
+  [
+    "data-tools/excel",
+    "Excel 导入导出",
+    "Excel import and export",
+    "先验证表头和数据，再查看导入进度与失败行。",
+    "Validate a workbook and inspect progress and rejected rows."
+  ],
+  [
+    "cms/sites",
+    "多站点 CMS 与独立会员",
+    "Sites and members",
+    "按域名管理内容，分开管理后台账号和网站会员。",
+    "Manage content by domain and keep member accounts separate from staff."
+  ],
+  [
+    "backend/contracts",
+    "全栈 TypeScript",
+    "TypeScript throughout",
+    "后端导出 OpenAPI，前端生成客户端与类型。",
+    "Export OpenAPI from NestJS and generate a typed client for Vue."
+  ]
+]
 </script>
 
 <template>
   <main class="jim-home">
     <section class="intro">
-      <div>
-        <div class="eyebrow"><img :src="withBase('/jim-logo.svg')" alt="" />Jim NestJS Admin</div>
-        <h1>
-          {{ t('按需组装业务，', 'Choose your modules.') }}<br /><em>{{
-            t('用 AI 加速开发', 'Build faster with AI.')
-          }}</em>
-        </h1>
-        <p>
-          {{
-            t(
-              '基于 NestJS 和 Vue 3 的 TypeScript 全栈快速开发平台。用 CLI 创建独立项目，按需组合业务模块，复用租户、权限与审批，让 AI 在授权范围内协助办理业务。',
-              'A full-stack TypeScript platform for NestJS and Vue 3. Start a standalone project with the CLI, reuse tenancy, permissions and approvals, and give AI scoped access to business tasks.',
-            )
-          }}
-        </p>
-        <nav>
-          <a class="primary" :href="href('guide/start')">{{ t('快速开始', 'Quick start') }} →</a>
-          <a :href="href('ai-development/intro')">{{ t('AI 开发', 'AI guide') }}</a>
-          <a :href="href('system/settings') + '#dictionary'">{{ t('在线体验', 'Try a demo') }}</a>
-          <a href="https://github.com/Jim-NestJS-Admin">GitHub ↗</a>
-        </nav>
+      <div class="eyebrow"><img :src="withBase('/jim-logo.svg')" alt="" />Jim NestJS Admin</div>
+      <h1>
+        {{ t('基于 NestJS + Vue 3 的', 'NestJS + Vue 3') }}
+        <em>{{ t('全栈快速开发框架', 'Full-stack framework') }}</em>
+      </h1>
+      <p>{{ t(
+        '用 CLI 按需安装业务模块，复用多租户、权限管理和审批流程。用 Skills 与开发 MCP 生成代码，通过业务 MCP 在授权范围内查询和办理业务。',
+        'Choose modules with the CLI. Reuse tenancy, access control and approvals. Generate code with Skills and development MCP, then connect business MCP to authorized operations.'
+      ) }}</p>
+      <nav>
+        <a class="primary" :href="href('guide/start')">{{ t('快速开始', 'Quick start') }} →</a>
+        <a :href="href('guide/demo')">{{ t('在线演示', 'Demo') }}</a>
+        <a :href="href('ai-development/intro')">{{ t('AI 开发', 'AI guide') }}</a>
+        <a href="https://github.com/Jim-NestJS-Admin">GitHub ↗</a>
+      </nav>
+      <div class="stack">
+        <span v-for="tech in ['NestJS', 'Vue 3', 'TypeScript', 'Element Plus', 'MySQL', 'Redis']" :key="tech">{{ tech }}</span>
       </div>
-      <div class="terminal">
-        <div class="top">
-          <span class="dots">● ● ●</span> Jim CLI <span>{{ t('计划预览', 'Plan preview') }}</span>
-        </div>
-        <div class="screen">
-          <code><b>$</b> {{ command || t('请修正项目名称', 'Check the project name') }}</code>
-          <ul v-if="command">
-            <li>{{ t('基础框架 · 权限 · 表单审批', 'Core · Permissions · Approvals') }}</li>
-            <li>{{ t('文件中心', 'Files') }}</li>
-            <li v-for="o in options.filter((m) => modules.includes(m[0]))" :key="o[0]">
-              {{ o[en ? 2 : 1] }}
-            </li>
-            <li v-if="implied">CMS ← {{ t('会员依赖', 'Required by members') }}</li>
-          </ul>
-          <a href="#build">{{ t('选择模块并复制命令', 'Choose modules and copy command') }} ↓</a>
-        </div>
+      <a class="hero-preview" :href="href('examples/device')">
+        <img :src="withBase('/images/guides/start-' + (en ? 'en' : 'zh') + '.png')" width="1330" height="700"
+          :alt="t('设备台账实际界面，打开完整教程', 'Device register in the admin console. Open the tutorial.')" />
+      </a>
+    </section>
+    <section class="overview">
+      <h2>{{ t('项目介绍', 'About Jim') }}</h2>
+      <p>{{ t('用 Jim 做一套设备管理系统，你可以先建项目，再定义设备编号、名称和状态。登录、组织、权限、表格和回收站都能直接复用。想加领用审批时，再接入工作流。', 'To build a device register, start a project and define a number, name and status. Reuse sign-in, organizations, permissions, tables and the recycle bin. Connect a workflow when you need approvals.') }}</p>
+      <nav><a class="primary" :href="href('quick/prepare')">{{ t('动手开发第一个模块', 'Build your first module') }} →</a>
+        <a :href="href('quick/manual')">{{ t('手动开发', 'By hand') }}</a>
+        <a :href="href('quick/generate')">{{ t('用生成器', 'With the generator') }}</a>
+        <a :href="href('quick/assistant')">{{ t('用 AI', 'With AI') }}</a>
+      </nav>
+    </section>
+    <section class="advantages">
+      <h2>{{ t('项目优势', 'What you can reuse') }}</h2>
+      <div class="features">
+        <a v-for="(item, i) in features" :key="item[0]" :href="href(item[0])">
+          <small>{{ String(i + 1).padStart(2, '0') }}</small>
+          <h3>{{ item[en ? 2 : 1] }} ↗</h3>
+          <p>{{ item[en ? 4 : 3] }}</p>
+        </a>
       </div>
     </section>
-    <div class="stack">
-      <span
-        v-for="tech in ['NestJS', 'Vue 3', 'TypeScript', 'MySQL', 'Redis', 'Element Plus']"
-        :key="tech"
-        >{{ tech }}</span
-      >
-    </div>
     <section id="build" class="build">
       <div>
         <h2>{{ t('你的项目，需要哪些能力？', 'What does your project need?') }}</h2>
@@ -243,8 +324,18 @@ const inventory = ref(true)
         </div>
       </div>
     </section>
+    <section class="included">
+      <h2>{{ t('内置功能', 'Included features') }}</h2>
+      <div class="topics">
+        <article v-for="n in [13,14,15,17,18,19,20,21,22]" :key="n">
+          <h3>{{ sections[n-1][en ? 1 : 0] }}</h3>
+          <a v-for="item in sections[n-1][2]" :key="item[0]" :href="href(item[0])">{{item[en?2:1]}}</a>
+        </article>
+      </div>
+      <a :href="href('reference/modules')">{{ t('打开完整功能地图','Full feature map') }} →</a>
+    </section>
     <section class="gallery">
-      <h2>{{ t('从设计到使用', 'From design to daily work') }}</h2>
+      <h2>{{ t('系统预览', 'Screenshots') }}</h2>
       <nav>
         <button v-for="(tab, i) in tabs" :key="tab[0]" :aria-pressed="i === preview" @click="preview = i">
           {{ tab[en ? 2 : 1] }}
@@ -257,19 +348,47 @@ const inventory = ref(true)
           :alt="tabs[preview][en ? 2 : 1]"
       /></a>
     </section>
-    <section class="directory">
-      <h2>{{ t('开发手册', 'Explore the handbook') }}</h2>
-      <div class="topics">
-        <article v-for="group in sections" :key="group[0]">
-          <h3>{{ group[en ? 1 : 0] }}</h3>
-          <a v-for="page in group[2]" :key="page[0]" :href="href(page[0])">{{ page[en ? 2 : 1] }}</a>
-        </article>
+    <section class="build">
+      <div>
+        <h2>{{ t('技术选型', 'Technology') }}</h2>
+        <p>{{ t('服务端用 NestJS 和 TypeORM 访问 MySQL，Redis 保存会话并支持队列。前端使用 Vue 3、Element Plus 和 Vite。', 'NestJS and TypeORM access MySQL. Redis supports sessions and queues. The admin uses Vue 3, Element Plus and Vite.') }}</p>
+        <a :href="href('guide/stack')">{{ t('环境要求和版本','Prerequisites and versions') }} →</a>
+      </div>
+      <div>
+        <h2>{{ t('源码下载','Source code') }}</h2>
+        <p>{{ t('把 server 和 admin 放在同一级目录。按需安装 Skills。','Check out server and admin side by side. Install Skills when needed.') }}</p>
+        <nav><a v-for="repo in ['server','admin','skills','doc']" :key="repo" :href="'https://github.com/Jim-NestJS-Admin/'+repo">{{repo}} ↗</a></nav>
+      </div>
+    </section>
+    <section class="build">
+      <div>
+        <h2>{{ t('快速开始','Quick start') }}</h2>
+        <p>{{ t('第一次使用先按本地启动教程登录。熟悉项目后，在 server 目录运行右侧命令预览独立项目。', 'Follow the local setup guide for your first sign-in. Then run the preview in server to plan a separate project.') }}</p>
+        <nav><a class="primary" :href="href('guide/start')">{{ t('本地运行','Run locally') }}</a>
+          <a :href="href('deployment/docker')">Docker</a><a :href="href('deployment/panel')">1Panel</a></nav>
+      </div>
+      <div class="terminal">
+        <div class="top">
+          <span class="dots">● ● ●</span> Jim CLI <span>{{ t('计划预览', 'Plan preview') }}</span>
+        </div>
+        <div class="screen">
+          <code><b>$</b> {{ command || t('请修正项目名称', 'Check the project name') }}</code>
+          <ul v-if="command">
+            <li>{{ t('基础框架 · 权限 · 表单审批', 'Core · Permissions · Approvals') }}</li>
+            <li>{{ t('文件中心', 'Files') }}</li>
+            <li v-for="o in options.filter((m) => modules.includes(m[0]))" :key="o[0]">
+              {{ o[en ? 2 : 1] }}
+            </li>
+            <li v-if="implied">CMS ← {{ t('会员依赖', 'Required by members') }}</li>
+          </ul>
+          <a href="#build">{{ t('选择模块并复制命令', 'Choose modules and copy command') }} ↓</a>
+        </div>
       </div>
     </section>
     <section class="cases">
-      <h2>{{ t('跟着案例做一个项目', 'Build a complete project') }}</h2>
+      <h2>{{ t('完整实战教程', 'End-to-end tutorials') }}</h2>
       <nav>
-        <a v-for="item in sections[10][2]" :key="item[0]" :href="href(item[0])">{{ item[en ? 2 : 1] }} →</a>
+        <a v-for="item in sections.find(s => s[0] === '完整实战教程')?.[2]" :key="item[0]" :href="href(item[0])">{{ item[en ? 2 : 1] }} →</a>
       </nav>
     </section>
   </main>
@@ -287,16 +406,40 @@ section {
   padding: 54px 0;
   scroll-margin-top: 72px;
 }
-.intro,
 .build {
   display: grid;
   grid-template-columns: 1.13fr 1fr;
   align-items: center;
   gap: 56px;
 }
-.intro {
-  padding: 80px 0 66px;
+.hero-preview img {
+  width: 100%;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  box-shadow: 0 20px 45px -20px #3c112c50;
 }
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr));
+  gap: 16px 32px;
+  margin-top: 28px;
+}
+.features a {
+  border-top: 1px solid var(--vp-c-divider);
+  padding: 16px 0 0;
+}
+.features h3 { font-size: 18px; }
+.features a:hover h3, .included > a { color: var(--accent); }
+.features p { margin: 6px 0 16px; font-size: 15px; }
+.overview { padding-bottom: 0; }
+.intro {
+  padding: 56px 0 42px;
+  text-align: center;
+}
+.intro nav, .eyebrow { justify-content: center; }
+.intro em { display: inline-block; }
+.hero-preview { display: block; max-width: 1000px; margin: 0 auto; }
+.hero-preview img { height: auto; }
 .eyebrow,
 .top,
 nav,
@@ -317,7 +460,7 @@ nav,
   height: 34px;
 }
 h1 {
-  font-size: clamp(35px, 4.25vw, 60px);
+  font-size: clamp(27px, 3.15vw, 45px);
   line-height: 1.17;
   letter-spacing: -0.045em;
   font-weight: 780;
@@ -335,7 +478,8 @@ p {
 }
 .intro p {
   font-size: 17px;
-  max-width: 34em;
+  max-width: 40em;
+  margin: 0 auto 24px;
 }
 nav a,
 button {
@@ -405,12 +549,12 @@ code {
   color: #ff96af;
 }
 .stack {
-  justify-content: space-between;
-  font-size: 17px;
+  justify-content: center;
+  gap: 8px 24px;
+  font-size: 15px;
   font-weight: 640;
   color: var(--vp-c-text-2);
-  padding: 20px 0;
-  border-block: 1px solid var(--vp-c-divider);
+  padding: 28px 0;
 }
 h2 {
   font-size: clamp(24px, 2.4vw, 34px);
@@ -593,7 +737,6 @@ input:focus-visible {
   margin-top: 18px;
 }
 @media (max-width: 960px) {
-  .intro,
   .build,
   .topics {
     grid-template-columns: 1fr 1fr;
@@ -604,7 +747,6 @@ input:focus-visible {
   .jim-home {
     padding: 0 21px 42px;
   }
-  .intro,
   .build {
     grid-template-columns: 100%;
     gap: 20px;
