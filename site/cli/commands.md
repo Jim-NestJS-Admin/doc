@@ -16,9 +16,16 @@ pnpm jim deployment
 |命令|要看的结果|下一步|
 |---|---|---|
 |`doctor`|环境和引导项|修复缺项，真实连接另行确认|
+|`doctor --live`|本机 MySQL、Redis 和已登记迁移|仅在确认开发环境和回环地址后执行|
 |`modules`|依赖顺序和自动补充项|[创建副本](./create)|
 |`discover`、`sync`|识别的模块和文件差异|核对摘要后才考虑 `--apply`|
 |`deployment`|`issues`、`panel`、`runtimeVerified`|到部署主机执行[实时检查](../deployment/panel)|
+
+## 判断迁移检查结果
+
+`pnpm jim doctor --live` 只读检查本机开发库。若找不到 `migrations` 表，先确认库名和实际连接。只有确认是新建的本机空库时才运行 `pnpm bootstrap:local`。库中已有数据时请停下核对迁移历史和备份。
+
+登记变更后重新构建。若报告缺少建表或升级迁移，先对照 `src/installed.ts`、迁移文件和对应数据库的执行记录。确认目标和备份后，在本机执行 `pnpm bootstrap:local --migrate-only`，再运行检查。不要手工补记或删除迁移记录。
 
 ## 读懂部署结果
 

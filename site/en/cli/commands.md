@@ -16,9 +16,16 @@ pnpm jim deployment
 |Command|Read|Next step|
 |---|---|---|
 |`doctor`|Environment and bootstrap checks|Resolve missing inputs before live checks|
+|`doctor --live`|Local MySQL, Redis and registered migrations|Confirm development mode and loopback addresses first|
 |`modules`|Dependency order and additions|[Create a copy](./create)|
 |`discover` and `sync`|Detected modules and proposed edits|Review the digest before `--apply`|
 |`deployment`|`issues`, `panel` and `runtimeVerified`|Run [host checks](../deployment/panel)|
+
+## Interpret migration checks
+
+`pnpm jim doctor --live` runs read-only checks against the local development database. If the `migrations` table is missing, confirm the database name and connection first. Run `pnpm bootstrap:local` only after confirming this is a new, empty local database. If data already exists, stop and check the migration history and backups.
+
+Rebuild after changing the registry. For a missing create or update migration, compare `src/installed.ts`, the migration files and the execution history in the target database. Once you have verified the target and backup, run `pnpm bootstrap:local --migrate-only` locally and repeat the check. Never insert or delete migration records manually.
 
 ## Interpret deployment results
 
