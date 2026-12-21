@@ -14,6 +14,8 @@ Check site identity and allowed origins on cross-site failures. SMS and physical
 
 Use one web client and one delivery credential per dedicated site. Match the site and client codes. Bind tenant, client, origin and credential in trusted server configuration. Keep this site off public proxies. A service with its credential can read every published item.
 
+Use the source checkout or include `--with-examples` in both `jim init` commands to get the optional scripts.
+
 Keep `server/examples/nuxt-member/private-help.ts` on the site server. Return its status and cache headers unchanged.
 
 | Site GET route | Call |

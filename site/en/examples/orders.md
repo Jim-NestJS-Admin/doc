@@ -86,6 +86,8 @@ Use synthetic orders to check search, details and review preview. Try a role wit
 
 ## From purchase request to stock receipt {#receiving}
 
+Use the source checkout or include `--with-examples` in both `jim init` commands to get the optional scripts.
+
 Create a separate [workspace](../cli/create) with `supplier`, an isolated database and one enabled synthetic supplier. Note its ID. This exercise shares enabled suppliers within a tenant. The requester proposes prices and two other people review them.
 
 In the exported server, inspect the plan and preview before applying anything. Check the tables, permissions, migrations and page. Substitute the current fingerprint and registration digest.

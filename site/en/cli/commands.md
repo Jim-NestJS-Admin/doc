@@ -51,4 +51,4 @@ Where supported, `--check` provides an exit status for automation. `--live` cont
 
 ## Plan a priced approval
 
-In server, run `pnpm jim plan .agents/skills/jim-approval/references/receiving.json`. Inspect `document.pricing` for the total limit, price source and checks. Column precision also limits the unit price. With `stockPosting: false`, implement posting separately. Continue with the [purchase exercise](../examples/orders#receiving).
+In server, run `pnpm jim plan .agents/skills/jim-approval/references/receiving.json`. Inspect `document.pricing` for the total limit, price source and checks. Column precision also limits the unit price. Pricing covers amounts only. The optional exercise handles posting separately. Continue with the [purchase exercise](../examples/orders#receiving).

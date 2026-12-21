@@ -1,5 +1,7 @@
 # 5.3 Generate the device register
 
+For the [neutral entry](../cli/create), use the local settings below with your own project path, then return to the CLI guide.
+
 ## Enable the local generator
 
 Finish [setup](./prepare) and check that the development database contains `sys_codegen`. In the new server's local configuration use absolute paths and your test tenant ID. Forward slashes also work on Windows. Keep generation disabled in production.
