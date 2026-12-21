@@ -83,3 +83,24 @@ import ReviewCrudPage from "../../workflow/ReviewCrudPage.vue";
 ## 5. Verify
 
 Use synthetic orders to check search, details and review preview. Try a role without submission permission and a different tenant. The first must be denied submission. The second must never see the original order. Check the [snapshot](../workflow/business) and [audit log](../system/audit).
+
+## From purchase request to stock receipt {#receiving}
+
+Create a separate [workspace](../cli/create) with `supplier`, an isolated database and one enabled synthetic supplier. Note its ID. This exercise shares enabled suppliers within a tenant. The requester proposes prices and two other people review them.
+
+In the exported server, inspect the plan and preview before applying anything. Check the tables, permissions, migrations and page. Substitute the current fingerprint and registration digest.
+
+```bash
+pnpm jim plan .agents/skills/jim-approval/references/receiving.json
+node dist/scripts/codegen.js .agents/skills/jim-approval/references/receiving.json --preview --json
+node dist/scripts/codegen.js .agents/skills/jim-approval/references/receiving.json --write --confirm FINGERPRINT --json
+pnpm jim sync
+pnpm jim sync --apply DIGEST
+```
+
+1. Merge the checks from `examples/delivery/request.review.ts.txt` into `src/modules/receiving/request.review.ts`. Add and update validate the supplier in the write transaction. A supplier from another tenant must fail. Add organization visibility checks if required.
+2. Follow [generation](../quick/generate) through build, migrations, menus, contract export and client generation. Grant the package and roles access to requests, supplier details and workflow operations. Publish a two-step flow for `receiving/request` with separate reviewers.
+3. Enter two PEN at 1.25 and three PAD at 0.10. Return the 2.80 request at step one. Change PEN to four, resubmit and approve both steps. Verify 5.30 in details and 2.80 in [submission history](../workflow/business).
+4. Run `node examples/delivery/check.mjs` in server to rehearse interruptions. Follow `examples/delivery/README.md` to call `verifyStock` with an authorized workflow participant and the approved document version. Expect one posting, two movements and seven units. Changing the request key cannot add units. A revoked session must fail.
+
+The generator creates the request and approval flow. The exercise uses temporary local files and experimental SQLite on Node 22.13+. Real stock handling requires a posting permission, transactional checks on supplier and approved version, and an audit trail.

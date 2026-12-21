@@ -48,3 +48,7 @@ pnpm jim deployment
 |恢复对账|`reconcile manifest.json`|比较[脱敏清单](../deployment/rollback)，仅 `match` 返回成功。差异或缺证返回非零|
 
 `--check` 适合在支持该选项的命令中用退出码阻断流水线。`--live` 会访问实际依赖。`--apply` 会改变目标，执行前先阅读同一条命令的预览。
+
+## 规划金额审批
+
+在 server 运行 `pnpm jim plan .agents/skills/jim-approval/references/receiving.json`。查看 `document.pricing` 的金额上限、单价来源与复核清单。单价列另受所选数据库精度限制。`stockPosting: false` 表示库存需另接业务逻辑。继续[采购实战](../examples/orders#receiving)。

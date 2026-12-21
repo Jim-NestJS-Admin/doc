@@ -48,3 +48,7 @@ Run in `server` with the `pnpm jim` prefix. Check `pnpm jim --help` for the inst
 |Recovery|`reconcile manifest.json`|Compare [redacted inventories](../deployment/rollback). Only `match` exits successfully. Differences and missing evidence return a nonzero exit code.|
 
 Where supported, `--check` provides an exit status for automation. `--live` contacts real dependencies. Review a matching preview before applying changes with `--apply`.
+
+## Plan a priced approval
+
+In server, run `pnpm jim plan .agents/skills/jim-approval/references/receiving.json`. Inspect `document.pricing` for the total limit, price source and checks. Column precision also limits the unit price. With `stockPosting: false`, implement posting separately. Continue with the [purchase exercise](../examples/orders#receiving).
