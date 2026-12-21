@@ -94,6 +94,8 @@ The registry is in `server/src/installed.json`. The CLI emits `server/src/instal
 
 In offline mode, call `inspect_deployment` without arguments. Report only issue codes and next steps. Compare them with the [CLI preflight](../cli/commands). The tool cannot contact Docker, switch traffic or verify recovery.
 
+Pass the two objects `expected` and `actual` from the [recovery example](../deployment/rollback) directly to `compare_recovery`. Send only redacted inventories. Omit paths, credentials, logs and raw records. Read `status` first, then use the codes and rows in `findings`. Even a match leaves `runtimeVerified` false.
+
 ## 3. Connect to business MCP
 
 Use a test tenant. Under MCP → MCP settings, check tenant access and role permissions. Give the application minimal scopes. Connect to the backend's `/mcp` using Streamable HTTP, authorize in the browser and try the [read-only walkthrough](../mcp/mcp).

@@ -59,3 +59,19 @@ stack ps -a
 - **表结构不兼容**。在另一个项目名、端口和新卷上恢复一致的冷备，匹配旧版依赖和密钥。先断开外发渠道，核对备份之后的新增写入与回执，明确损失窗口再决定切流。
 
 核对登录、旧会话策略、附件摘要、租户权限、任务唯一性、实时重连及退出。记录恢复时间和无法恢复的数据范围。隔离 Linux 演练脚本见 `server/test/compose-stack.sh`，仅限专用临时检出。
+
+### 用脱敏清单定位差异
+
+停写后，在隔离环境按同一租户和存储范围准备两份清单。分别从数据库和存储目录取数，使用相同的匿名对象编号。以下是能直接运行的最小空附件示例。保存为 `manifest.json`，在开发副本的 `server` 执行 `pnpm jim reconcile manifest.json`。
+
+```json
+{"expected":{"complete":true,"scope":"tenantA","migrations":["m1"],"files":[],"objects":[],"usedBytes":0,"tasks":[],"markers":["b1"]},
+ "actual":{"complete":true,"scope":"tenantA","migrations":["m1"],"files":[],"objects":[],"usedBytes":0,"tasks":[],"markers":["b1"]}}
+```
+
+- `expected` 是核准基线，`actual` 来自恢复副本。只有清点完整才设 `complete`。两侧 `scope` 必须相同。按执行顺序列出迁移，业务标记应能区分不同写入内容。
+- `files` 是数据库条目，`objects` 是实际对象。每项含 `id`、整数 `bytes` 和 64 位小写十六进制 `sha256`。把实际计费字节数填入 `usedBytes`。任务含 `id`、`status`、整数 `attempts`。编号与状态只用 1–64 位英文字母、数字、下划线或短横线。
+- 迁移、业务标记至少各一项。迁移最多 2,000 项，其他数组各最多 5,000 项。超限时先规划可独立核算的范围，不能直接截断。
+- 将示例的 `actual.markers` 改为 `["b2"]` 再执行。应报告旧标记缺失和新标记多出。结果最多展示 50 处差异，`total` 给出总数。行号从 1 开始，缺失项查基线或文件清单，0 表示整体检查。
+
+`match` 只说明两份输入一致。出现 `different` 或 `insufficient` 时停止放行。工具不会读数据库、删除孤立文件或补发任务。保留原卷，先查在途写入与实际业务凭据。

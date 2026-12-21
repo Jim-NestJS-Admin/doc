@@ -94,6 +94,8 @@ pnpm jim audit loan.json
 
 在离线模式调用无参数的 `inspect_deployment`，只报告问题码和下一步。将结果与[CLI 预检](../cli/commands)比较。工具不会替你连接 Docker、切流或验证恢复。
 
+将[恢复清单示例](../deployment/rollback)中的 `expected` 和 `actual` 两个对象作为 `compare_recovery` 的参数。只传已脱敏的清单，不传路径、凭据、日志或原始单据。先看 `status`，再按 `findings` 的类型和行号定位。即便一致，`runtimeVerified` 仍为 false。
+
 ## 3. 连接业务 MCP
 
 现在换到测试租户。管理员打开「MCP → MCP 设置」，核对租户开关和角色准入。为应用授予最小范围。让客户端用 Streamable HTTP 连接实际后端的 `/mcp`，通过浏览器完成 OAuth 授权。先读 [MCP 工具与确认](../mcp/mcp) 的只读示例。

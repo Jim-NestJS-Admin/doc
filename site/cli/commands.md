@@ -45,5 +45,6 @@ pnpm jim deployment
 |环境|`doctor`、`readiness`、`runtime`|分别查项目、交付准备和运行配置|
 |验证|`verify`、`benchmark 3000`、`compare-business current.json baseline.json`|限定本机开发环境，保留基线、样本量和失败数|
 |部署|`deployment`、`release-check .env.production`|检查部署目录与候选配置，不能替代真实恢复|
+|恢复对账|`reconcile manifest.json`|比较[脱敏清单](../deployment/rollback)，仅 `match` 返回成功。差异或缺证返回非零|
 
 `--check` 适合在支持该选项的命令中用退出码阻断流水线。`--live` 会访问实际依赖。`--apply` 会改变目标，执行前先阅读同一条命令的预览。
