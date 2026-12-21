@@ -1,5 +1,10 @@
 # Jim NestJS Admin 开发文档
 
+**Jim NestJS Admin v1.0.0** · [四仓配套版本](https://jim-nestjs-admin.github.io/doc/changelog/releases.html) · [Compatible versions](https://jim-nestjs-admin.github.io/doc/en/changelog/releases.html)
+
+[许可说明](LICENSE.md) · 原创文档采用 CC BY 4.0，原创代码示例采用 MIT。第三方内容保留原许可。
+[Licensing](LICENSE.md) · Original documentation uses CC BY 4.0 and original code examples use MIT. Third-party content retains its own terms.
+
 [简体中文](https://jim-nestjs-admin.github.io/doc/) · [English](https://jim-nestjs-admin.github.io/doc/en/)
 
 使用 Node.js 22.12+ 和 npm。执行 `npm ci`、`npm run dev` 预览，提交前执行 `npm run build`。中英文页面分别位于 `site/` 和 `site/en/`，路径一一对应。只提交公开示例，禁止复制内部记录、账号或密钥。
