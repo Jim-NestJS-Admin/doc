@@ -182,3 +182,7 @@ if (result.state === 'paused') console.log(result.reason)
 ### 一次接入多个模块
 
 向开发 MCP 发送「调用 preview_module_sync，列出登记、字典和权限变化。再用 plan_composition 检查调拨任务的并行步骤和补偿顺序。仅预览。」核对输出后按[调拨与库存操作指南](../generator/codegen#parallel-transfer)用 CLI 应用。开发 MCP 不代替后台确认恢复。
+
+## 预览采购单
+
+从开发 MCP 读取资源 `jim://codegen/examples/receiving`，将规格传给 `inspect_module`，核对 `document.preventSelfReview` 和 `document.pricing`。用 jim-approval 复核供应商可见范围、审批快照和失败恢复。规划结果不证明业务已运行。按[采购实战](../examples/orders#receiving)在隔离工程复现。

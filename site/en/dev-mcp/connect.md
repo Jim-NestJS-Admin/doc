@@ -182,3 +182,7 @@ Provide the complete keep list for built-ins. Use `preview_module_sync` for decl
 ### Connect multiple modules
 
 Ask your development MCP client to “Call preview_module_sync and list registry, dictionary and permission changes. Use plan_composition to inspect parallel transfer steps and compensation order. Preview only.” Review the output, then follow the [transfer and inventory walkthrough](../generator/codegen#parallel-transfer) to apply it with the CLI. Operators confirm recovery in the admin UI.
+
+## Preview a purchase request
+
+Read `jim://codegen/examples/receiving` from the development MCP and pass its spec to `inspect_module`. Check `document.preventSelfReview` and `document.pricing`. Use jim-approval to review supplier visibility, approval snapshots and recovery. Verify the plan in an isolated project using the [purchase exercise](../examples/orders#receiving).

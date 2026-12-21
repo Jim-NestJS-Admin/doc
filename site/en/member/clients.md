@@ -9,3 +9,16 @@ A member can use a website and an app at the same time. Keep their sessions sepa
 3. Sign in on both clients. Sign out of the app and reload the website profile. It should still work. Revoke the relevant device and verify its former refresh credential fails.
 
 Check site identity and allowed origins on cross-site failures. SMS and physical device tests need separate setup and approval. See [members](../member/members).
+
+## Protect a help page and its attachments {#private-help}
+
+Use one web client and one delivery credential per dedicated site. Match the site and client codes. Bind tenant, client, origin and credential in trusted server configuration. Keep this site off public proxies. A service with its credential can read every published item.
+
+Keep `server/examples/nuxt-member/private-help.ts` on the site server. Return its status and cache headers unchanged.
+
+| Site GET route | Call |
+| --- | --- |
+| `/private/help/:locale` | `privateHelp(config, authorization, locale)` |
+| `/private/help/:locale/media/:id` | `privateHelp(config, authorization, locale, id)` |
+
+Every request calls `/web/member/me/info` before reading the fixed help page or a referenced PNG. Fetch images with the member token. Clear rendered data and revoke object URLs on logout. Guests, sessions from another site and revoked sessions must receive 401. After withdrawal, a valid member should receive 404 at the old URL. Run the [two-site exercise](../examples/multilingual#two-sites).
