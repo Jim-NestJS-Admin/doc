@@ -1,10 +1,12 @@
 # 项目与更新
 
-## 配套版本与升级检查
+## v1.0.0
 
-以下提交可以配套使用。已有项目先备份再升级，新项目从[最小工程](../cli/create)开始。
+四仓配套使用 **v1.0.0**。[后端](https://github.com/Jim-NestJS-Admin/server)包含 CLI 和 MCP 工具，配合相同版本的[前端](https://github.com/Jim-NestJS-Admin/admin)、[Skills](https://github.com/Jim-NestJS-Admin/skills) 和[文档](https://github.com/Jim-NestJS-Admin/doc)使用。前后端与文档查 package.json 的 `version`，Skills 查 `VERSION` 文件。前端所用的 Pure Admin 上游版本为 6.2.0。
 
-[admin `b589169`](https://github.com/Jim-NestJS-Admin/admin/commit/b589169e9dfe414ebcde4e66ae51f347d5c0cbdc) · [server `92c6f38`](https://github.com/Jim-NestJS-Admin/server/commit/92c6f3807cd72a28ce91f808ac40ed47d2724b7b) · [skills `57c3a3d`](https://github.com/Jim-NestJS-Admin/skills/commit/57c3a3ddaf7a52d1f4761070f66cde0d9454eb4d) · [doc `3343493`](https://github.com/Jim-NestJS-Admin/doc/commit/3343493cde1e3f49d11f811d417826406198a778)
+新项目从[最小工程](../cli/create)开始。已有项目先备份，在隔离开发副本中运行 `pnpm jim doctor --live` 检查数据库访问和遗漏的迁移。重新生成客户端前先检查手改差异，确认 `note?: string | null` 等可空字段仍保留标量类型。仅调整版本号无需新增迁移。
+
+[许可说明](https://github.com/Jim-NestJS-Admin/doc/blob/main/LICENSE.md) · 原创文档采用 CC BY 4.0，原创代码示例采用 MIT，第三方材料保留原许可。
 
 - **生成器**　命令行预览和写入支持 `--lang en`，开发 MCP 支持 `"lang": "en"`。切换语言后重新预览，手工改动仍受保护。
 - **角色**　新增角色省略 `enabled` 时默认启用，省略 `customOrgIds` 时按空数组处理。自定义数据范围仍须指定组织。

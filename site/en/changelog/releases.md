@@ -1,10 +1,12 @@
 # Project and releases
 
-## Compatible revisions and upgrade checks
+## v1.0.0
 
-The following revisions work together. Back up existing projects before upgrading. For a new installation, start with a [minimal project](../cli/create).
+Use **v1.0.0** for all four repositories. Keep the [server](https://github.com/Jim-NestJS-Admin/server) and its CLI and MCP tools together with the matching [admin UI](https://github.com/Jim-NestJS-Admin/admin), [Skills](https://github.com/Jim-NestJS-Admin/skills) and [documentation](https://github.com/Jim-NestJS-Admin/doc). Check `version` in each package.json and the `VERSION` file in Skills. The UI's upstream Pure Admin version is 6.2.0.
 
-[admin `b589169`](https://github.com/Jim-NestJS-Admin/admin/commit/b589169e9dfe414ebcde4e66ae51f347d5c0cbdc) · [server `92c6f38`](https://github.com/Jim-NestJS-Admin/server/commit/92c6f3807cd72a28ce91f808ac40ed47d2724b7b) · [skills `57c3a3d`](https://github.com/Jim-NestJS-Admin/skills/commit/57c3a3ddaf7a52d1f4761070f66cde0d9454eb4d) · [doc `3343493`](https://github.com/Jim-NestJS-Admin/doc/commit/3343493cde1e3f49d11f811d417826406198a778)
+Start with a [minimal project](../cli/create). For an upgrade, back up first. Run `pnpm jim doctor --live` in an isolated development copy to check database access and missing migrations. Review local edits before regenerating the API client. Verify that nullable properties such as `note?: string | null` keep their scalar type. Changing the version alone requires no new migration.
+
+[Licensing](https://github.com/Jim-NestJS-Admin/doc/blob/main/LICENSE.md) · Original documentation uses CC BY 4.0 and original code examples use MIT. Third-party content retains its original terms.
 
 - **Generator** — Use `--lang en` for CLI previews and writes or `"lang": "en"` with the development MCP. Preview again after switching languages. Manual edits remain protected.
 - **Roles** — New roles default to `enabled: true` and an empty `customOrgIds` array. A custom data scope still requires at least one organization.
