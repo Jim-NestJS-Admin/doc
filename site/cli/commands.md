@@ -51,4 +51,4 @@ pnpm jim deployment
 
 ## 规划金额审批
 
-在 server 运行 `pnpm jim plan .agents/skills/jim-approval/references/receiving.json`。查看 `document.pricing` 的金额上限、单价来源与复核清单。单价列另受所选数据库精度限制。`stockPosting: false` 表示库存需另接业务逻辑。继续[采购实战](../examples/orders#receiving)。
+在 server 运行 `pnpm jim plan .agents/skills/jim-approval/references/receiving.json`。查看 `document.pricing` 的金额上限、单价来源与复核清单。单价列另受所选数据库精度限制。核价只计算金额，入库逻辑见可选案例。继续[采购实战](../examples/orders#receiving)。

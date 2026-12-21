@@ -1,28 +1,38 @@
 # 按需创建项目
 
-如果你要交付多个独立后台，先决定启用哪些业务，再生成项目。以下示例保留文件中心、会员和供应商。会员依赖 CMS，预览里应当自动出现 `cms`。
+用一个资料条目验证独立后台的交付流程。先按[本地启动](../guide/start)准备并排的 server 和 admin，确认两个仓库干净，源项目是开发环境。新目录必须在两个源码仓之外。
 
-## 先看计划
+## 先看计划，再创建
 
-在并排检出 server 和 admin 后，按[本地启动](../guide/start)安装依赖。在 server 中运行以下命令。
+在 server 先执行前两行。检查目标目录尚不存在，`selected` 仅含 `file`，`withExamples` 和 `created` 都为 false。确认后再执行最后一行。
 
 ```bash
 pnpm build
-pnpm jim modules "member,supplier"
-pnpm jim init ../my-erp --modules "member,supplier" --setup
+pnpm jim init ../base --setup
+pnpm jim init ../base --setup --apply
 ```
 
-检查目标目录、`selected`、依赖顺序和源仓库状态。目录必须尚不存在且位于两个源仓库外。计划应为 `created: false`。不带 `--modules` 时保留文件中心。
+要换模块组合，预览和创建都要带上相同参数。例如 `--modules member` 会自动带上 CMS。两者都未选择时，空库不创建会员和内容表。已有库保留历史和数据。完整源码和 OpenAPI 类型仍保留，便于后续装配。
 
-## 创建和复核
+需要演示脚本时才加 `--with-examples`，它只复制可独立移除的 `server/examples/`，不会启用模块。Skills 里的规格文件仍可用于离线规划。
 
-确认源代码已提交、目标无误后再执行。
+## 生成一张资料表
+
+1. 在 `base` 核对 `START.md` 和 `jim-project.json`。两端分别初始化 Git，执行 `pnpm install --frozen-lockfile`，排除本地凭据。构建后端，用 `pnpm jim doctor` 核对独立 MySQL 和 Redis，再运行 `pnpm bootstrap:local`。
+2. 按[生成器配置](../quick/generate)填写**新项目**的前后端路径。在新 server 运行以下命令。
 
 ```bash
-pnpm jim init ../my-erp --modules "member,supplier" --setup --apply
-cd ../my-erp
+pnpm jim plan .agents/skills/jim-crud/references/resource.json
+node dist/scripts/codegen.js .agents/skills/jim-crud/references/resource.json --preview --json
 ```
 
-打开 `START.md`，核对 `jim-project.json`，再按新项目指引构建并运行 `pnpm jim doctor`。独立副本保留完整源码和公共迁移，启用范围取决于模块组合。原仓 Git 历史和环境凭据不会导出。新生成的本地配置仅用于开发。
+检查表名 `catalog_entry`、权限前缀 `catalog:entry`、组织范围和电话脱敏。用离线 MCP 时，读取 `jim://codegen/examples/resource` 后调用 `inspect_module`，去掉 `--offline` 并重连才能校验和预览。选择一个写入入口。获准后，将 CLI 的 `--preview` 换成 `--write --confirm FINGERPRINT`，或用同一规格和指纹调用 `write_spec`。
 
-已有项目请用[模块生命周期](../modules/lifecycle)，不要覆盖目录。
+## 登记与验收
+
+`failed` 或 `skipped` 非空时，先核对 Git 差异，保留手工修改，重新预览后再处理。已写入的文件会保留。
+
+1. 运行 `pnpm jim sync`，核对文件、权限后运行 `pnpm jim sync --apply DIGEST`。再预览一次应无变化。
+2. 重新构建后端。确认目标和备份后依次执行 `pnpm bootstrap:local --migrate-only`、`pnpm bootstrap:local --menus-only`。运行 `pnpm openapi:export`，核对并在后端本地提交契约，再到 admin 运行 `pnpm gen:api` 和 `pnpm typecheck`。
+3. 重启两端，检查测试租户的套餐、角色与组织范围。新增一条记录，在 390 像素英文界面打开详情。换租户应看不到记录。撤权后用旧会话重试列表和导出。
+4. [停用和恢复](../modules/lifecycle)时，用 `jim sync --module catalog/entry --state disabled` 或 `enabled` 先预览并应用声明，再重新预览整批登记并用新摘要应用。重建后核对数据。遇到未知迁移应停下核查对应版本和备份。

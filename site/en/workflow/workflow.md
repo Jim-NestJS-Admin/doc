@@ -462,4 +462,6 @@ Open an application you can access in the approval workspace. Check its submissi
 
 Create a form with a fault description and publish one transferable task with a one-minute reminder. Open it as A and keep the old page open. Transfer to B. Neither the old page nor an unrelated user should be able to finish it. Have B finish at the deadline while two schedulers scan. Check for zero pending tasks, one transfer, one completion and at most one reminder for that interval. On a version conflict, refresh and check ownership again.
 
+Use the source checkout or include `--with-examples` in both `jim init` commands to get the optional scripts.
+
 Retry only after confirmed rejection. If the connection drops after receipt, reconcile first. Match tenant, event and attempt so an older receipt cannot override the latest result. Run `node examples/delivery/check.mjs` in server. Expect four requests at the loopback receiver, three accepted and three effective. Real callbacks require provider-specific authentication.

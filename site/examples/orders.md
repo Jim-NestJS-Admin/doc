@@ -86,6 +86,8 @@ import ReviewCrudPage from "../../workflow/ReviewCrudPage.vue";
 
 ## 从采购申请走到入库 {#receiving}
 
+本节演示脚本在源仓中。导出项目时，请在 `jim init` 预览和创建两次命令中都加上 `--with-examples`。
+
 用另一个含 `supplier` 的[独立项目](../cli/create)。先初始化独立测试库，创建一个启用的合成供应商并记下 ID。本例允许租户内共享启用供应商，由申请人填单价，两位审批人依次核价。全程使用合成数据。
 
 在导出的 server 运行以下命令。前两条只规划和预览。逐项核对表名、权限、迁移和页面后，才使用本次预览的指纹。

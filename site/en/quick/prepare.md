@@ -1,5 +1,7 @@
 # 5.1 Prepare a project
 
+For a minimal export, follow [Create a project](../cli/create). This chapter uses optional modules to demonstrate development techniques.
+
 ## Start with a separate workspace
 
 Start in a clean development checkout. Declare `NODE_ENV=development` in the local development configuration. A new checkout can preview a plan, but applying it requires an explicit development target. If refused, check both the process and project settings. Never override a production marker.
