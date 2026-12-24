@@ -1,6 +1,8 @@
 # Jim NestJS Admin 是什么？
 
-[按需创建](../cli/create) · [模块可插拔](../modules/lifecycle) · [AI 开发](../ai-development/intro) · [授权业务操作](../mcp/mcp) · [部署](../deployment/docker)
+打开[平台管理 → 插件管理](../modules/plugins)，上传签名的 `.jim` 包安装履约订单。配置套餐和角色后即可使用。也可以[开发自己的插件](../modules/plugin-development)，或在同一项目中使用单体和微服务。
+
+[按需创建](../cli/create) · [业务模块](../modules/lifecycle) · [独立部署微服务](../modules/order-service) · [AI 开发](../ai-development/intro) · [授权业务操作](../mcp/mcp) · [部署](../deployment/docker)
 
 Jim NestJS Admin 是一套给开发团队用的多租户后台框架。后端用 NestJS、TypeORM 和 MySQL，管理端用 Vue 3、Element Plus 和 Pure Admin。你可以用它做面向多家企业的 SaaS、内部业务系统，或给网站和 App 提供后台服务。
 
@@ -17,16 +19,16 @@ Jim NestJS Admin 是一套给开发团队用的多租户后台框架。后端用
 | 供应商各自管理数据 | [租户与套餐](../permission/tenant)、[组织、数据范围和字段权限](../permission/access) | 哪些企业是独立租户，谁能看单价 |
 | 采购员录入和查询 | [CRUD](../crud/crud)、[代码生成](../generator/codegen)、[类型化接口](../backend/contracts) | 业务字段、唯一约束和校验规则 |
 | 财务与仓库同时办理 | [多表单审批](../examples/node-forms)、[消息中心](../system/inbox) | 每个节点由谁填、填什么、谁能看答案 |
-| 让助手查数据 | [MCP 工具](../mcp/mcp)、[OAuth 授权](../oauth/oauth)、操作确认与审计 | 允许哪个应用、以谁的身份、查哪些数据 |
+| 让 Agent 查数据 | [MCP 工具](../mcp/mcp)、[OAuth 授权](../oauth/oauth)、操作确认与审计 | 允许哪个应用、以谁的身份、查哪些数据 |
 
 只想收集采购申请，可以先用[动态表单](../form/forms)。已有独立业务记录，需要审核特定版本时，看 [CMS 单据审批](../cms/approval) 如何绑定现有单据。采购示例演示信息流，付款和库存过账仍由你的业务代码处理。
 
 ## 为什么把 MCP 放进后台？
 
-例如用户问助手「我能查看哪些系统参数？」客户端可以先发现资源，再用 `query` 调用已有的分页逻辑。租户关闭的资源、角色没有的权限、应用未获得的范围都会影响结果。开发者可以从一次查询跟到原控制器，核对返回字段和后台页面。
+例如用户问 Agent「我能查看哪些系统参数？」客户端可以先发现资源，再用 `query` 调用已有的分页逻辑。租户关闭的资源、角色没有的权限、应用未获得的范围都会影响结果。开发者可以从一次查询跟到原控制器，核对返回字段和后台页面。
 
-- **外部助手要使用系统功能** → [用 MCP 查询系统参数](../mcp/mcp)，再[接入自己的资源](../mcp/mcp-development)。
-- **后台要调用模型生成文案** → [AI 草稿与模板](../integration/ai)，管理提示词、任务与用量。
+- **外部 Agent 要使用系统功能** → [用 MCP 查询系统参数](../mcp/mcp)，再[接入自己的资源](../mcp/mcp-development)。
+- **让 Agent 开发业务模块** → [安装 Skills 并连接开发 MCP](../ai-development/intro)。模型由 Agent 调用，Jim 无需配置模型密钥。
 
 ## 网站、App 和外部系统怎么接？ {#channels}
 

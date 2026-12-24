@@ -18,7 +18,7 @@ The browser password manager handles saved passwords. The keep-signed-in period 
 
 ## Manage your profile
 
-Open the avatar menu and go to your profile. Upload and crop an avatar, edit your nickname, name and contact details. The login ID is read-only. In account security, enter the current password, enter the new password twice and confirm. Sign in again after saving. See [third-party sign-in](../integration/integrations) for linked accounts.
+Open the avatar menu and go to your profile. Upload and crop an avatar, edit your nickname, name and contact details. The login ID is read-only. In account security, enter the current password, enter the new password twice and confirm. Sign in again after saving. See [third-party sign-in](../integration/integrations#social-login) for linked accounts.
 
 ## Troubleshoot
 

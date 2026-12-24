@@ -105,13 +105,14 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Code generation {#codegen}
 
-[Read the guide](../generator/codegen) · 23 operations
+[Read the guide](../generator/codegen) · 24 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
 | `POST /admin/dev/codegen/delete` | `devCodegenDelete` | `dev:codegen:delete` |
 | `POST /admin/dev/codegen/delivery` | `devCodegenDelivery` | `dev:codegen:list` |
 | `POST /admin/dev/codegen/download` | `devCodegenDownload` | `dev:codegen:save` |
+| `POST /admin/dev/codegen/export-plugin` | `devCodegenExportPlugin` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/field-types` | `devCodegenFieldTypes` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/import` | `devCodegenImport` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/import-spec` | `devCodegenImportSpec` | `dev:codegen:save` |
@@ -389,7 +390,7 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Files and storage {#files}
 
-[Read the guide](../system/files) · 8 operations
+[Read the guide](../system/files) · 15 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
@@ -399,8 +400,15 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `POST /admin/file/asset/page` | `fileAssetPage` | `file:asset:page` |
 | `GET /admin/file/asset/schema` | `fileAssetSchema` | `file:asset:page` |
 | `POST /admin/file/asset/upload` | `fileAssetUpload` | `file:asset:upload` |
+| `POST /admin/file/asset/upload-cancel` | `fileUploadCancel` | `file:asset:upload` |
+| `POST /admin/file/asset/upload-finish` | `fileUploadFinish` | `file:asset:upload` |
+| `POST /admin/file/asset/upload-part` | `fileUploadPart` | `file:asset:upload` |
+| `GET /admin/file/asset/upload-policy` | `fileUploadPolicy` | `file:asset:upload` |
+| `POST /admin/file/asset/upload-start` | `fileUploadStart` | `file:asset:upload` |
 | `GET /admin/file/storage` | `fileStorageInfo` | `file:storage:info` |
 | `POST /admin/file/storage/save` | `fileStorageSave` | `file:storage:update` |
+| `GET /admin/file/storage/upload-policy` | `fileStoragePolicy` | `file:storage:info` |
+| `POST /admin/file/storage/upload-policy` | `fileUploadPolicySave` | `file:storage:update` |
 
 ## Sites, languages and menus {#sites}
 
@@ -519,33 +527,6 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 | `GET /admin/mcp/operation/details` | `mcpOperationDetails` | — |
 | `GET /admin/mcp/operation/mine` | `mcpOperations` | — |
 
-## AI drafts and usage {#ai}
-
-[Read the guide](../integration/ai) · 20 operations
-
-| Request | Operation ID | Permission |
-| --- | --- | --- |
-| `GET /admin/ai/config` | `aiConfigRead` | `ai:config:info` |
-| `POST /admin/ai/config/save` | `aiConfigSave` | `ai:config:update` |
-| `POST /admin/ai/reconciliation/info` | `aiReconciliationInfo` | `ai:reconciliation:info` |
-| `POST /admin/ai/reconciliation/page` | `aiReconciliationPage` | `ai:reconciliation:page` |
-| `GET /admin/ai/reconciliation/schema` | `aiReconciliationSchema` | `ai:reconciliation:page` |
-| `POST /admin/ai/reconciliation/settle` | `aiReconcile` | `ai:reconciliation:update` |
-| `GET /admin/ai/reconciliation/uncertain` | `aiUncertainTasks` | `ai:reconciliation:page` |
-| `POST /admin/ai/task/batch` | `aiTaskBatch` | `ai:task:add` |
-| `GET /admin/ai/task/events` | `aiTaskEvents` | `ai:task:info` |
-| `POST /admin/ai/task/info` | `aiTaskInfo` | `ai:task:info` |
-| `POST /admin/ai/task/page` | `aiTaskPage` | `ai:task:page` |
-| `POST /admin/ai/task/result` | `aiTaskResult` | `ai:task:info` |
-| `GET /admin/ai/task/schema` | `aiTaskSchema` | `ai:task:page` |
-| `POST /admin/ai/task/submit` | `aiTaskSubmit` | `ai:task:add` |
-| `GET /admin/ai/task/usage` | `aiUsage` | `ai:task:page` |
-| `GET /admin/ai/template/available` | `aiTemplatesAvailable` | `ai:template:page` |
-| `POST /admin/ai/template/info` | `aiTemplateInfo` | `ai:template:info` |
-| `POST /admin/ai/template/page` | `aiTemplatePage` | `ai:template:page` |
-| `POST /admin/ai/template/save` | `aiTemplateSave` | `ai:template:add` |
-| `GET /admin/ai/template/schema` | `aiTemplateSchema` | `ai:template:page` |
-
 ## Schedules and queues {#tasks}
 
 [Read the guide](../system/tasks) · 24 operations
@@ -591,18 +572,36 @@ This index covers the admin and member OpenAPI snapshots. For public site delive
 
 ## Logs and diagnostics {#audit}
 
-[Read the guide](../system/audit) · 8 operations
+[Read the guide](../system/audit) · 10 operations
 
 | Request | Operation ID | Permission |
 | --- | --- | --- |
+| `POST /admin/system/login-log/dashboard` | `systemLoginDashboard` | `system:login-log:page` |
 | `POST /admin/system/login-log/export` | `systemLoginLogExport` | `system:login-log:export` |
 | `POST /admin/system/login-log/info` | `systemLoginLogInfo` | `system:login-log:info` |
 | `POST /admin/system/login-log/page` | `systemLoginLogPage` | `system:login-log:page` |
 | `GET /admin/system/login-log/schema` | `systemLoginLogSchema` | `system:login-log:page` |
+| `POST /admin/system/operation-log/dashboard` | `systemOperationDashboard` | `system:operation-log:page` |
 | `POST /admin/system/operation-log/export` | `systemOperationLogExport` | `system:operation-log:export` |
 | `POST /admin/system/operation-log/info` | `systemOperationLogInfo` | `system:operation-log:info` |
 | `POST /admin/system/operation-log/page` | `systemOperationLogPage` | `system:operation-log:page` |
 | `GET /admin/system/operation-log/schema` | `systemOperationLogSchema` | `system:operation-log:page` |
+
+## Plugin management {#plugins}
+
+[Read the guide](../modules/plugins) · 9 operations
+
+| Request | Operation ID | Permission |
+| --- | --- | --- |
+| `POST /admin/platform/plugins/disable` | `platformPluginsDisable` | `platform:plugins:disable` |
+| `POST /admin/platform/plugins/enable` | `platformPluginsEnable` | `platform:plugins:enable` |
+| `POST /admin/platform/plugins/install` | `platformPluginsInstall` | `platform:plugins:install` |
+| `GET /admin/platform/plugins/list` | `platformPluginsList` | `platform:plugins:list` |
+| `POST /admin/platform/plugins/rollback` | `platformPluginsRollback` | `platform:plugins:rollback` |
+| `POST /admin/platform/plugins/uninstall` | `platformPluginsUninstall` | `platform:plugins:uninstall` |
+| `POST /admin/platform/plugins/upgrade` | `platformPluginsUpgrade` | `platform:plugins:upgrade` |
+| `POST /admin/platform/plugins/upload` | `platformPluginsUpload` | `platform:plugins:upload` |
+| `POST /admin/plugin/{id}/{resource}/{action}` | `pluginResourceExecute` | — |
 
 ## Runtime and health checks {#runtime}
 

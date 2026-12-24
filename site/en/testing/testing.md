@@ -176,7 +176,7 @@ Use sibling server and admin checkouts with a disposable empty database, dedicat
 
 The admin test process needs the same local database variables, `REDIS_HOST=127.0.0.1`, explicit `REDIS_PORT`, a dedicated `REDIS_KEY_PREFIX`, optional `REDIS_PASSWORD`, and temporary `BOOTSTRAP_USERNAME` and `BOOTSTRAP_PASSWORD`. Supply Playwright externally. Use `JNA_BROWSER_CHANNEL=chrome` for system Chrome. Set `JIM_LIVE_MENU=1` only for the test and run `node test/live-menu.mjs`. It reads each new challenge from isolated Redis and submits the login form. The pristine default, platform and demo seed accounts should have 44, 49 and 6 pages respectively. Review any seed changes before updating those counts.
 
-The check visits each route on a Chinese desktop and a narrow English viewport. It checks for redirects, HTTP and JavaScript errors, empty content, document overflow, organization headings and column labels, and unexpected AI usage calls. Counts include hidden pages and repeat routes across accounts and languages. Test writes, imports, exports, approvals and access revocation separately. Stop all test services and discard temporary credentials afterwards.
+The check visits each route on a Chinese desktop and a narrow English viewport. It checks for redirects, HTTP and JavaScript errors, empty content, document overflow, organization headings and column labels. Counts include hidden pages and repeat routes across accounts and languages. Test writes, imports, exports, approvals and access revocation separately. Stop all test services and discard temporary credentials afterwards.
 
 ## Business acceptance checks
 

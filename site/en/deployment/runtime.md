@@ -1,5 +1,7 @@
 # Runtime and health checks
 
+Install signed plugins in [Platform → Plugin management](../modules/plugins). For a NestJS module with a separate process, see the [order deployment guide](../modules/order-service).
+
 Before launch, use `pnpm jim deployment` or `inspect_deployment` in development MCP to check the inputs in `deploy/stack/`. After launch check `/health` and business operations. See [installation](../deployment/docker), [split mode](../deployment/scale) and [rollback](../deployment/rollback).
 
 If messages lag, separate backend health from live updates. Check health first. Then ask a platform admin to open **平台管理 → 实时通信**. An offline socket does not mean the backend is down.
@@ -23,7 +25,7 @@ Sign in again and check plans and roles. Keep local initialization commands away
 | --- | --- |
 | Browser origins | Set `AUTH_ADMIN_ORIGINS`, `CORS_WEB_ORIGINS` and `CORS_APP_ORIGINS` separately |
 | Developer tools | Production startup rejects `SWAGGER_ENABLED=true`, `CODEGEN_ENABLED=true` and `OPENAPI_EXPORT=true`. Remove legacy overrides before upgrading |
-| Integrations and AI | Manage `INTEGRATION_MASTER_KEY` and `AI_MASTER_KEY` independently |
+| Third-party integrations | Store `INTEGRATION_MASTER_KEY` separately from the OAuth master key |
 | Authorization | `OAUTH_ENABLED`, `OAUTH_ISSUER`, signing and encryption keys |
 | MCP | `MCP_ENABLED`, `MCP_ALLOWED_ORIGINS`, tenant settings and role admission |
 
@@ -34,6 +36,8 @@ Set `NODE_ENV` explicitly before running the server. The release image accepts o
 ## Inspect the current instance
 
 Sign in with a platform account and open **Platform → Runtime monitor**. The page takes one sample when opened. Press **Refresh** to sample again. If the menu is missing, check the local menu sync and the role's `platform:monitor:info` permission.
+
+**Business services** shows the current host’s calculation services, targets, versions and call counts. Try a [calculation](../modules/service), then refresh. Check [independent CRUD workers](../modules/order-service) separately using the CLI and a real test request.
 
 - **Process uptime** resets after a restart. Behind a load balancer, successive requests can reach different instances.
 - **Resident memory** reports physical memory used by this process. The heap numbers show used and allocated bytes converted to MiB. The second value does not indicate host capacity.

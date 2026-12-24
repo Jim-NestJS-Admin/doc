@@ -1,6 +1,10 @@
 # Create a project
 
+Use `pnpm jim plugin --help` to [build an installable plugin](../modules/plugin-development) or `pnpm jim module --help` to [deploy a source module](../modules/order-service).
+
 Use this path to verify a standalone admin with a single resource. You need two clean sibling checkouts, server and admin. Follow [local setup](../guide/start) first. Confirm the source is a development workspace. Keep the new directory outside both repositories.
+
+To separate a calculation from an existing project, run `pnpm jim service --help` and try [initializing and starting the worker](../modules/service).
 
 ## Preview and create
 
@@ -16,10 +20,29 @@ For a different profile, pass the same flags during preview and creation. For ex
 
 Add `--with-examples` only to copy the removable `server/examples/` scripts. This does not activate modules. Skill reference specifications remain available as planning inputs.
 
+## Initialize the new project
+
+From the original `server` directory, switch to the new project and install dependencies.
+
+```bash
+cd ../base
+git -C server init
+git -C admin init
+pnpm --dir admin install --frozen-lockfile
+cd server
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+Set `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `REDIS_PORT` and `REDIS_PASSWORD` in the new `server/.env` for separate local MySQL and Redis instances. Keep the generated secrets.
+
+Make an initial Git commit in each new repository. Review the file list first and exclude local configuration, logs and dependencies.
+
+Confirm that `jim_admin_local` is empty on the new instance. Run `pnpm jim doctor --live`. Run `pnpm bootstrap:local` once only after `mysql`, `redis` and `bootstrap.credentials` pass.
+
 ## Generate one entry
 
-1. In `base`, review `START.md` and `jim-project.json`. Initialize Git in each project and install with `pnpm install --frozen-lockfile`. Keep local credentials out of Git. Build server, check `pnpm jim doctor`, verify isolated MySQL and Redis targets, then run `pnpm bootstrap:local`.
-2. Follow the [generator setup](../quick/generate) using the **new** server and admin paths. Run these commands in the new server.
+Follow the [generator setup](../quick/generate) using the **new** server and admin paths. Run these commands in the new server.
 
 ```bash
 pnpm jim plan .agents/skills/jim-crud/references/resource.json

@@ -1,6 +1,6 @@
 # Tech stack and prerequisites
 
-**A local sign-in needs two applications and two services.** Run `admin` and `server` with MySQL and Redis. The included Docker Compose file starts both services. You can skip the documentation site, cloud storage, SMS, enterprise apps and AI providers for now.
+**A local sign-in needs two applications and two services.** Run `admin` and `server` with MySQL and Redis. The included Docker Compose file starts both services. You can skip the documentation site, cloud storage, SMS and enterprise apps for now.
 
 [Run locally](../guide/start) · [Upgrade an existing setup](../deployment/runtime) · [Find a guide by task](../reference/modules)
 
@@ -54,7 +54,7 @@ Expect HTTP 200 with `status` set to `ok` and both `database` and `redis` set to
 | Control access and investigate issues | JWT, nestjs-cls request context, Pino logging, tenant and field permissions | Check [access rules](../permission/access) and compare [audit records](../system/audit) |
 | Run background jobs | NestJS Schedule, BullMQ, Redis, WebSocket | Check [job history](../system/tasks) and enable [live updates](../integration/realtime) separately |
 | Serve sites and apps | Multilingual, multi-site CMS and independent member sessions | Manage data with [sites and models](../cms/sites), build your own UI and integrate [member sign-in](../member/members) |
-| Connect apps and AI assistants | oidc-provider and the MCP TypeScript SDK | Configure [app authorization](../oauth/oauth), then [expose an MCP resource](../mcp/mcp-development) |
+| Connect apps and AI Agents | oidc-provider and the MCP TypeScript SDK | Configure [app authorization](../oauth/oauth), then [expose an MCP resource](../mcp/mcp-development) |
 
 ## What can wait
 
@@ -62,9 +62,8 @@ Expect HTTP 200 with `status` set to `ok` and both `database` and `redis` set to
 | --- | --- |
 | [File storage](../system/files) | Local storage needs a writable directory. COS, OSS and S3 need a private bucket, credentials and `INTEGRATION_MASTER_KEY` |
 | [WeCom, DingTalk and Feishu](../integration/integrations) | Register a provider app, prepare a callback URL and `INTEGRATION_MASTER_KEY`, then configure sign-in for the tenant |
-| [Built-in AI](../integration/ai) | Set `AI_MASTER_KEY`. For Anthropic check `AI_ANTHROPIC_API_KEY` and `AI_DEFAULT_MODEL`. Basic sign-in never needs a model call |
-| [OAuth](../oauth/oauth) and [MCP](../mcp/mcp) | Both default to off. OAuth requires `OAUTH_ENABLED`, `OAUTH_ISSUER`, `OAUTH_JWKS`, `OAUTH_COOKIE_KEYS`, `OAUTH_MASTER_KEY` and the admin origin. MCP requires OAuth. Also check `MCP_ENABLED`, `MCP_ALLOWED_ORIGINS`, tenant settings and role access. External MCP assistants can work independently of built-in AI |
+| [OAuth](../oauth/oauth) and [MCP](../mcp/mcp) | Both default to off. OAuth requires `OAUTH_ENABLED`, `OAUTH_ISSUER`, `OAUTH_JWKS`, `OAUTH_COOKIE_KEYS`, `OAUTH_MASTER_KEY` and the admin origin. MCP requires OAuth. Also check `MCP_ENABLED`, `MCP_ALLOWED_ORIGINS`, tenant settings and role access |
 
-Each of `AI_MASTER_KEY`, `INTEGRATION_MASTER_KEY` and `OAUTH_MASTER_KEY` takes a separate 64-character hexadecimal string. Generate them only for the features you use.
+Each of `INTEGRATION_MASTER_KEY` and `OAUTH_MASTER_KEY` takes a separate 64-character hexadecimal string. Generate them only for the features you use.
 
 Consult [server validation](https://github.com/Jim-NestJS-Admin/server/blob/main/src/core/config/env.validation.ts) and the [Vite proxy](https://github.com/Jim-NestJS-Admin/admin/blob/main/vite.config.ts) for implementation details. Continue to the [five setup steps](../guide/start).

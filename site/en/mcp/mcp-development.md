@@ -19,6 +19,20 @@ Open the blocked resource picker and search for `system.parameter` or 系统参�
 
 [![Blocked modules and resources picker](/images/guides/mcp-resource-en.png)](/images/guides/mcp-resource-en.png)
 
+### Map HTTP endpoints to MCP
+
+| Registered action | Tool | Verify with a read-only client |
+| --- | --- | --- |
+| `page`, `info` | `query`, `get` | Check each action and input schema in `describe_resource` |
+| `add`, `update`, `delete` | `create`, `update`, `delete` | Check that write actions are absent on this resource |
+| Eligible custom actions | `invoke_action` | Inspect the registered action, declared effects and scope before use |
+
+Compare the [admin API](../reference/api) against `ActionRegistry`, then compare `list_resources` and `describe_resource` for this organization. Count distinct **resource and action** pairs. A common tool name can cover many resources. An OpenAPI route alone proves neither registration nor access. After changing roles, tenant switches or grants, reconnect and check the visible actions again.
+
+For a review list, call `list_resources` with `{"review":true}`. Check the returned `review` entries and their classifications within the current grant. They cover only actions visible in this session.
+
+If you built [the tutorial device](../quick/manual), keep `DeviceEntity` and its `deviceNo` and `deviceName` fields. Skip the alternative controller below and proceed to grants. A limited OAuth grant can restrict a controller with additional actions.
+
 ## 2. Declare read-only actions
 
 Assume you created a `Device` entity with a searchable `name` field using the [CRUD guide](../crud/crud). This controller excerpt introduces a sample resource, `asset.device`, that you implement in your project.
@@ -221,7 +235,7 @@ Call the development MCP tool `inspect_readiness` with `{}` or run `pnpm jim rea
 
 `declared` counts declarations. `enabled` counts enabled registry entries. The report lists up to 20 affected modules. Resolve blockers on a nonzero exit. Even a ready report leaves runtimeVerified false. Run the [module acceptance checks](../reference/modules).
 
-## Ask an assistant to review import settings
+## Ask an Agent to review import settings
 
 Call `inspect_import` with the full ModuleSpec as `spec`. Compare candidates, enabled fields and the create permission. The offline `pnpm jim import-plan supplier` sample defaults to disabled. The actual supplier controller opts into name and enabled. Download the target environment's template to check current access. Keep files and business rows in the admin UI. The development MCP tool cannot submit an import.
 
@@ -272,3 +286,16 @@ The CLI and `run_checks` report the project, command, UTC start time and `durati
 Set `BOOTSTRAP_PASSWORD` locally before a full bootstrap. Use at least eight characters, at most 72 bytes, letters and digits, and a value different from the username. `BOOTSTRAP_USERNAME` defaults to `admin`. `jim init --setup` generates a random password. The `bootstrap` field of `jim doctor` and `project_doctor` checks the local `.env` without displaying credentials. Existing passwords stay unchanged. Remove the password after setup if desired. Migration and menu sync alone do not require it.
 
 For a cold start, compare `reason`, `durationMs` and optional `suites` in `run_checks` or `jim verify`. Only recognized built-in suites are identified. Keep raw logs private. `compare_business` accepts matching [concurrency reports](../testing/testing#business-probe).
+
+## Export the action inventory {#registry-report}
+
+In a development checkout with `--mcp-report` support, run these commands in server. No database connection or business login is required.
+
+```bash
+pnpm build
+node dist/scripts/export-openapi.js --mcp-report
+```
+
+The final JSON line counts admin contract operations in `adminOperations`, matches registry entries by HTTP method and path in `matched`, and counts distinct matched resource names in `resources`. Inspect `rows` for paths, actions, read flags and permission codes. This mode leaves contract files untouched.
+
+Search for `/admin/system/parameter/page` and check the `page` action on `system.parameter`. Multipart upload routes are excluded. Registration does not grant access. Check identity, grants and field scope in the [first business query](./mcp).

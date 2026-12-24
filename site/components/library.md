@@ -48,3 +48,25 @@ import DeviceExample from '../.vitepress/components/DeviceExample.vue'
 ## 复用已有逻辑
 
 在 `admin/src/directives` 查看指令注册，在 `admin/src/utils` 查找已有格式化和 HTTP 辅助函数。用 `useCrud` 管理请求时，切换页面后检查是否仍有旧响应更新界面。要改列或追加按钮，请看[代码示例](./columns)。
+
+## 给设备列表加一个刷新按钮 {#device-toolbar}
+
+以[设备列表](../frontend/list)为基础。在脚本中导入 `import { useI18n } from "vue-i18n"`，声明 `const { t } = useI18n()`。在两个语言包下给 `device.refresh` 分别添加“刷新设备”和“Refresh devices”。用以下内容替换原来的 CrudPage 标签。
+
+```vue
+<CrudPage :port="port" :permissions="permissions" page-key="asset/device"
+  :add-defaults="addDefaults">
+  <template #toolbar="{ reload }">
+    <el-button @click="reload()">{{ t("device.refresh") }}</el-button>
+  </template>
+</CrudPage>
+```
+
+先搜索一个编号，再点刷新。网络面板应出现带原查询条件的列表请求。若按钮触发两次请求，检查是否又在点击事件里调用了页面实例的 `refresh()`。
+
+| 扩展点 | 可以使用的值 | 适用场景 |
+| --- | --- | --- |
+| `toolbar` | `query`、`reload` | 读取当前筛选、重查列表 |
+| `detail-content` | `record`、`items`、`display`、`dictionaries` | 通过授权后的展示值绘制自定义详情 |
+| `form-extra` | `mode`、`values`、`errors`、`disabled` | 在保存期间禁用附加输入 |
+| 实例方法 | `refresh()`、`reload()` | 分别重查数据、重新初始化整个页面 |

@@ -7,7 +7,7 @@ export const sections = [
     'Introduction',
     [
       ['guide/overview', '项目介绍与能力', 'Project overview'],
-      ['guide/demo', '在线演示与源码下载', 'Demo and source code'],
+      ['guide/demo', '界面预览与源码下载', 'Screenshots and downloads'],
     ],
   ],
   [
@@ -43,7 +43,7 @@ export const sections = [
     [
       ['quick/prepare', '5.1 开发前准备', '5.1 Prepare a project'],
       ['guide/first-change', '第一次改代码', 'Your first code change'],
-      ['quick/manual', '5.2 手动开发设备管理', '5.2 Build a device register by hand'],
+      ['quick/manual', '5.2 手动开发设备管理', '5.2 Build a feature by hand'],
       ['quick/generate', '5.3 使用生成器开发设备管理', '5.3 Generate the device register'],
       ['quick/assistant', '5.4 使用 AI 开发设备管理', '5.4 Build the same feature with AI'],
       ['quick/extend', '5.5 继续完善设备管理', '5.5 Extend the device register'],
@@ -96,10 +96,14 @@ export const sections = [
     ],
   ],
   [
-    '业务模块可插拔',
-    'Pluggable modules',
+    '插件系统与业务模块',
+    'Plugins and business modules',
     [
-      ['modules/lifecycle', '业务模块可插拔', 'Module lifecycle'],
+      ['modules/plugins', '插件管理 · 从上传到升级', 'Install and upgrade plugins'],
+      ['modules/plugin-development', '插件开发 · 创建、检查和签发', 'Create, check and sign plugins'],
+      ['modules/order-service', '微服务实战 · 独立部署订单', 'Order microservices with the CLI'],
+      ['modules/service', '独立部署计算服务', 'Deploy a calculation service'],
+      ['modules/lifecycle', '模块生命周期', 'Module lifecycle'],
       ['modules/dependencies', '采购与库存模块拆装', 'Purchasing and inventory dependencies'],
     ],
   ],
@@ -109,7 +113,7 @@ export const sections = [
     [
       ['ai-development/intro', 'AI 开发入门', 'Develop with AI'],
       ['skills/catalog', 'Skills 开发手册', 'Skills handbook'],
-      ['dev-mcp/connect', '连接 MCP 开发', 'Connect your MCP client'],
+      ['dev-mcp/connect', '连接开发 MCP', 'Connect development MCP'],
       ['ai-development/inspection', 'AI 开发实战', 'AI walkthrough'],
       ['ai-development/usage', 'Token 消耗实测', 'Measured token usage'],
     ],
@@ -172,7 +176,7 @@ export const sections = [
     [
       ['oauth/openapi', 'OpenAPI 与接口调试', 'OpenAPI and debugging'],
       ['oauth/oauth', 'OAuth、SSO 与授权', 'OAuth, SSO and grants'],
-      ['mcp/mcp', 'MCP 工具与确认', 'MCP tools and approvals'],
+      ['mcp/mcp', '业务 MCP 查询与确认', 'Business MCP queries and approvals'],
       ['mcp/mcp-development', '接入业务资源', 'Expose a resource to MCP'],
     ],
   ],
@@ -186,9 +190,11 @@ export const sections = [
       ['system/inbox', '站内信与审批待办', 'Inbox and pending tasks'],
       ['system/tasks', '定时任务与队列', 'Schedules and queues'],
       ['system/audit', '日志与故障定位', 'Logs and diagnostics'],
-      ['integration/integrations', '企微、钉钉与飞书', 'WeCom, DingTalk and Feishu'],
+      ['integration/integrations', '第三方登录与企微接入', 'Third-party sign-in and WeCom integrations'],
+      ['integration/wecom-login', '企业微信扫码登录', 'WeCom QR sign-in'],
+      ['integration/dingtalk-login', '钉钉登录', 'DingTalk sign-in'],
+      ['integration/feishu-login', '飞书登录', 'Feishu sign-in'],
       ['integration/realtime', 'WebSocket 实时通信', 'WebSocket updates'],
-      ['integration/ai', 'AI 草稿、模板与用量', 'AI drafts and usage'],
     ],
   ],
   [
@@ -199,7 +205,7 @@ export const sections = [
       ['deployment/docker', 'Docker 单机部署', 'Single-host Docker deployment'],
       ['deployment/panel', '1Panel 快速部署', 'Deploy with 1Panel'],
       ['deployment/runtime', '环境配置与健康检查', 'Runtime and health checks'],
-      ['deployment/scale', '多实例部署', 'Multiple instances'],
+      ['deployment/scale', '分布式部署与多实例', 'Distributed deployment'],
       ['deployment/proxy', '双上游、长连接与摘流', 'Two upstreams and connection draining'],
       ['deployment/rollback', '升级、备份与回退', 'Upgrade, backup and rollback'],
       ['deployment/failover', '共享卷故障与数据主备切换', 'Storage failure and data failover'],
@@ -226,7 +232,7 @@ export const sections = [
       ['reference/views', '业务页面与源码', 'Page source index'],
       ['testing/testing', '测试与排错', 'Testing and debugging'],
       ['faq/help', '常见问题', 'Troubleshooting'],
-      ['changelog/releases', '项目与更新', 'Project and releases'],
+      ['changelog/releases', '发布历史与升级指南', 'Releases and upgrades'],
     ],
   ],
 ]

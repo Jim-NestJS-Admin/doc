@@ -1,6 +1,6 @@
 # 技术栈与运行依赖
 
-**在本机跑通一次后台登录，需要两个项目、两个基础服务。** 启动 `admin` 和 `server`，让后端连上 MySQL 和 Redis。用仓库提供的 Docker Compose 就能启动这两个服务。文档站、云存储、短信、企业应用和大模型都可以先跳过。
+**在本机跑通一次后台登录，需要两个项目、两个基础服务。** 启动 `admin` 和 `server`，让后端连上 MySQL 和 Redis。用仓库提供的 Docker Compose 就能启动这两个服务。文档站、云存储、短信、企业应用都可以先跳过。
 
 [直接跟着启动](../guide/start) · [已有环境升级](../deployment/runtime) · [按任务查教程](../reference/modules)
 
@@ -54,7 +54,7 @@ curl -i http://127.0.0.1:3000/health
 | 控制访问与排错 | JWT、nestjs-cls 请求上下文、Pino 日志、租户与字段权限 | 先查[数据权限](../permission/access)，再对照[审计记录](../system/audit) |
 | 处理后台任务 | NestJS Schedule、BullMQ、Redis、WebSocket | 在[任务中心](../system/tasks)查看执行记录，[实时通信](../integration/realtime)单独开启 |
 | 提供网站和 App 服务 | 多站点多语言 CMS、独立会员与设备会话 | 用[站点和内容模型](../cms/sites)管理数据，网站 UI 自行开发，登录接[会员](../member/members) |
-| 开放给外部应用或 AI 助手 | oidc-provider、MCP TypeScript SDK | 先配置[应用授权](../oauth/oauth)，再按[MCP 开发指南](../mcp/mcp-development)开放资源 |
+| 开放给外部应用或 AI Agent | oidc-provider、MCP TypeScript SDK | 先配置[应用授权](../oauth/oauth)，再按[MCP 开发指南](../mcp/mcp-development)开放资源 |
 
 ## 哪些功能用到时再配
 
@@ -62,9 +62,8 @@ curl -i http://127.0.0.1:3000/health
 | --- | --- |
 | [文件存储](../system/files) | 本地存储要有可写目录。切换 COS、OSS 或 S3 时准备私有桶、访问凭据与 `INTEGRATION_MASTER_KEY` |
 | [企业微信、钉钉、飞书](../integration/integrations) | 开通对应的企业应用，准备回调地址和 `INTEGRATION_MASTER_KEY`，再进后台配置租户的登录方式 |
-| [站内 AI](../integration/ai) | 准备 `AI_MASTER_KEY`。接入 Anthropic 时核对 `AI_ANTHROPIC_API_KEY` 和 `AI_DEFAULT_MODEL`。首次登录无需调用模型 |
-| [OAuth](../oauth/oauth) 与 [MCP](../mcp/mcp) | 默认关闭。启用 OAuth 需要 `OAUTH_ENABLED`、`OAUTH_ISSUER`、`OAUTH_JWKS`、`OAUTH_COOKIE_KEYS`、`OAUTH_MASTER_KEY` 和后台来源。MCP 依赖 OAuth，另查 `MCP_ENABLED`、`MCP_ALLOWED_ORIGINS`、租户开关和角色准入。外部助手访问 MCP 无需启用站内 AI |
+| [OAuth](../oauth/oauth) 与 [MCP](../mcp/mcp) | 默认关闭。启用 OAuth 需要 `OAUTH_ENABLED`、`OAUTH_ISSUER`、`OAUTH_JWKS`、`OAUTH_COOKIE_KEYS`、`OAUTH_MASTER_KEY` 和后台来源。MCP 依赖 OAuth，另查 `MCP_ENABLED`、`MCP_ALLOWED_ORIGINS`、租户开关和角色准入 |
 
-`AI_MASTER_KEY`、`INTEGRATION_MASTER_KEY` 和 `OAUTH_MASTER_KEY` 各自使用独立的 64 位十六进制随机串。只在接入对应功能时准备。
+`INTEGRATION_MASTER_KEY` 和 `OAUTH_MASTER_KEY` 各自使用独立的 64 位十六进制随机串。只在接入对应功能时准备。
 
 要确认当前分支对配置的具体要求，可查[启动校验](https://github.com/Jim-NestJS-Admin/server/blob/main/src/core/config/env.validation.ts)和[Vite 代理](https://github.com/Jim-NestJS-Admin/admin/blob/main/vite.config.ts)。准备好了就按[本地启动的五个步骤](../guide/start)操作。

@@ -21,7 +21,7 @@ Add `location` to `pageQuery.keyWords`. Set two different locations and check [f
 |Retirement|Register the [approval source](../workflow/business) and snapshot|Rejection leaves the device intact and retries are safe|
 |Read tools|Explicitly register a [business MCP resource](../mcp/mcp-development)|Check the original client loses access after revocation|
 
-Ask your assistant for one row at a time, including new permissions and recovery steps.
+Ask your Agent for one row at a time, including new permissions and recovery steps.
 
 ## Try permissions on a second module
 
@@ -43,4 +43,4 @@ Substitute that path in [generation and registration](./generate). Verify the fi
 |Change languages during a search|Registered column and form labels change. Search text stays in place.|
 |Disable the reader role and search from the old tab|Access is denied and the old list disappears.|
 
-For an assistant review, submit only synthetic examples. See `admin/src/components/Crud/useCrud.ts` and `server/src/modules/codegen/module-spec.ts`.
+For an Agent review, submit only synthetic examples. See `admin/src/components/Crud/useCrud.ts` and `server/src/modules/codegen/module-spec.ts`.

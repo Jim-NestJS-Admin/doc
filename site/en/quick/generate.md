@@ -14,7 +14,9 @@ CODEGEN_SERVER_ROOT=/absolute/path/to/lab/server
 CODEGEN_ADMIN_ROOT=/absolute/path/to/lab/admin
 ```
 
-## Describe the table and form
+## Describe the table and form {#spec}
+
+<span id="describe-the-table-and-form"></span>
 
 Save this as `server/device.json`. Use a single table with a unique number per tenant, two searchable strings and an exact boolean filter. The migration creates the table. The Chinese labels match the sample and can be localized in the UI.
 
@@ -79,3 +81,5 @@ pnpm codegen device.json --write --confirm <fingerprint> --json
 ```
 
 Preview again if it expires. Follow [registration](./manual#install) for synchronization, migrations, menus and API generation. Grant the new menu to existing plans. Disable generation and restart before final verification.
+
+Run [the shared checks](./prepare#verify) to compare with the manual and AI paths.

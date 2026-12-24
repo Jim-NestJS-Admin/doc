@@ -42,13 +42,13 @@ export const groups = [
     ['integrations', '企微、钉钉与飞书', 'WeCom, DingTalk and Feishu', 'admin/social admin/integration'],
     ['oauth', 'OAuth、SSO 与授权', 'OAuth, SSO and grants', 'admin/oauth'],
     ['mcp', 'MCP 工具与确认', 'MCP tools and approvals', 'admin/mcp'],
-    ['mcp-development', '接入业务资源', 'Expose a resource to MCP'],
-    ['ai', 'AI 草稿、模板与用量', 'AI drafts and usage', 'admin/ai']
+    ['mcp-development', '接入业务资源', 'Expose a resource to MCP']
   ]],
   ['运维与排错', 'Operations', [
     ['tasks', '定时任务与队列', 'Schedules and queues', 'admin/task'],
     ['realtime', 'WebSocket 实时通信', 'WebSocket updates', 'admin/realtime admin/platform/realtime'],
     ['audit', '日志与故障定位', 'Logs and diagnostics', 'admin/system/login-log admin/system/operation-log'],
+    ['plugins', '插件管理', 'Plugin management', 'admin/platform/plugins admin/plugin'],
     ['runtime', '环境配置与健康检查', 'Runtime and health checks', 'admin/platform/monitor'],
     ['testing', '测试与排错', 'Testing and debugging'],
     ['api', '接口速查', 'API reference']

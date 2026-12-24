@@ -1,26 +1,52 @@
-# WeCom, DingTalk and Feishu
+# Third-party sign-in and WeCom integrations
 
-## Find Feishu sign-in without connecting a provider
+## Choose a sign-in guide {#social-login}
 
-1. Use a business tenant with integration access. Open **消息与接入 → 企业微信**. This menu also hosts DingTalk and Feishu sign-in.
-2. Choose **External sign-in settings** above the list. Switch between WeCom, DingTalk and Feishu. Each tab needs its own application credentials.
-3. Check which environment the HTTPS address points to. Close the dialog without validation, saving or scheduling a sync.
+<span id="sign-in-to-platform-with-a-wecom-qr-code"></span><span id="configure-employee-sign-in"></span>Each guide covers finding credentials, registering callbacks, linking an account and testing sign-in.
 
-[![The three provider tabs in external sign-in settings](/images/guides/integrations-en.png)](/images/guides/integrations-en.png)
+| Guide | Company ID | Application ID | Application secret |
+| --- | --- | --- | --- |
+| [WeCom QR sign-in](./wecom-login) | CorpID | AgentId | Secret |
+| [DingTalk sign-in](./dingtalk-login) | CorpId | Client ID (AppKey) | Client Secret (AppSecret) |
+| [Feishu sign-in](./feishu-login) | tenant_key | App ID | App Secret |
 
-**Check your result.** Sign-in and importing directory members are separate actions. For sign-in alone, configure the provider and have staff link their accounts from their profile. Skip directory sync.
+**Administrators in `platform` only see WeCom.** Business tenants can configure each provider independently. [WeCom saved but linking failed?](./wecom-login#troubleshooting)
 
-## Configure employee sign-in
+## View saved apps
 
-Open Third-party login settings from Messages and integrations → WeCom. There are separate tabs for WeCom, DingTalk and Feishu. Directory sync has its own settings.
+Open **Apps and access → Third-party sign-in**. After saving, the page refreshes the current tenant’s settings. This screenshot shows an example business tenant.
 
-1. Enter the provider's application identifiers, credentials and externally reachable HTTPS admin address. Register the callback addresses with the provider. Check both sign-in and account linking.
-2. Verify and enable the provider. Check `GET /admin/social/login/options` for the current tenant.
-3. Link an existing employee in their profile. Sign in from another browser session and check that it resolves to the same tenant and employee.
+[![WeCom is enabled. DingTalk and Feishu are not configured.](/images/guides/integrations-en.png)](/images/guides/integrations-en.png)
+
+- **Not configured** — Choose **Configure** and follow the provider guide to find the credentials.
+- **Enabled** — Choose **Go to Account security** to link your account. Leave the secret blank when editing the same app to keep it. Changing the company or application requires a new secret and removal of existing links.
+- **Disabled** — Jim retains the settings and account links. Choose **Enable** to verify the app again. Read-only users can view the record.
+
+**Cannot find a saved app?** Check the address bar and the current tenant. The HTTPS field controls callbacks. **Messages and integrations → WeCom** lists directory and message integrations separately.
+
+## Receive WeCom events {#wecom-callback}
+
+1. Set `WECOM_CORP_ID` to the same enterprise ID. Prepare an HTTPS API hostname that resolves to the test tenant.
+2. In the WeCom app, open the API message reception settings and prepare the Callback Token and EncodingAESKey. In Jim, open **Messages and integrations → WeCom → WeCom settings**. Fill in the enterprise ID, application ID, parent organization and admin origin. The first save requires the Secret, Callback Token and EncodingAESKey together. Enable and save the configuration.
+3. Back in WeCom, use the same Token and EncodingAESKey. Enter `https://api.example/admin/integration/callback` with your own API host and submit. A successful GET confirms Jim can verify and decrypt the challenge. A valid encrypted XML POST returns `success` and queues the event.
+
+Real events can trigger directory changes or approvals. To verify only the URL, stop after the GET check. Review the scope before subscribing. Confirm the recipient and content separately before sending a real notification.
+
+Website members, mini programs and [Official Account tests](../member/clients#official-account) have separate settings. See the [WeChat guide](../member/clients#wechat).
 
 ## Sync a WeCom directory
 
 Check the parent organization, default role and sync scope in the WeCom application configuration. Start with an isolated test organization. Sync updates managed departments and employees. Deactivation can invalidate sessions and transfer pending tasks. Review sync history and check supervisor assignments separately. For recurring runs, use [schedules](../system/tasks).
+
+## Test sign-in and WeCom callbacks locally
+
+Run this in `server` after installing dependencies. You need no organization, domain or credentials.
+
+```bash
+pnpm exec vitest run src/modules/integration/service/social-login-adapter.spec.ts src/modules/integration/service/wecom-offline.spec.ts
+```
+
+Both suites should pass. They simulate provider replies for staff identity, credential refresh and message rejection. Local HTTP requests also verify the WeCom GET challenge and encrypted XML delivery, reject stale signatures and record a repeated delivery once. The tests send no messages and do not sync a directory.
 
 ## Developer example
 

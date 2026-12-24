@@ -1,5 +1,9 @@
 # Connect your MCP client
 
+For [plugin development](../modules/plugin-development#agent), call `read_guide` with topic `plugin` and `inspect_plugin` with the public manifest. Omit scripts, file references, packages and keys. Operators sign offline and install in the UI.
+
+For [self-managed order workers](../modules/order-service#agent), `inspect_modules` and `preview_module_change` read the local manifest and preview changes without probing targets or changing live traffic.
+
 Build a loan request with approvals, starting with a read-only plan. The first exercise needs **no admin account, database or model API key**.
 
 | Goal | Transport | What you should see |
@@ -8,9 +12,13 @@ Build a loan request with approvals, starting with a read-only plan. The first e
 | Generate source against a development database | Local stdio without `--offline` | Additional tools including `preview_spec` and `write_spec` |
 | Read business records or request submission | Streamable HTTP at the backend's `/mcp` | `list_resources` and tools available to your grant |
 
-[Skills](https://github.com/Jim-NestJS-Admin/skills) guide the assistant through the development and verification steps. MCP connects the assistant to project tools. The CLI lets a developer review and apply the plan. Start with the offline server alone.
+[Skills](https://github.com/Jim-NestJS-Admin/skills) guide the Agent through the development and verification steps. MCP connects the Agent to project tools. The CLI lets a developer review and apply the plan. Start with the offline server alone.
+
+For services, use `inspect_services` for registered targets and `preview_service_change` to preview routing. Both leave traffic unchanged. [Copy the prompt](../modules/service#agent).
 
 ## 1. Connect to your local checkout
+
+After [installing Skills](../skills/catalog#install), choose **one** client below. [Codex](#codex) uses TOML. [Claude Code](#claude-code) uses its CLI. Only use the JSON sample if your client accepts that format. The client starts Node for you. First check the server build, then configure your client and run the [connection test](#probe).
 
 Follow [local setup](../guide/start) for Node and pnpm. Place server and admin side by side. From **server**, run the following commands.
 
@@ -33,6 +41,8 @@ Look for `cms` followed by `member` in `order`. Add a stdio server to your edito
   }
 }
 ```
+
+### Test your connection {#probe}
 
 Reconnect, expand the tool list and try the following request.
 
@@ -64,6 +74,10 @@ claude mcp list
 ```
 
 Reopen Claude Code from that directory and inspect `/mcp`. Check the server's working directory if resources cannot be found. See [Claude Code MCP configuration](https://code.claude.com/docs/en/mcp).
+
+### If the probe fails
+
+Check Node is on the client PATH and that `cwd` points to `server` with `dist/scripts/codegen-mcp.js` built. A tool list without `preview_spec` is expected offline. For a first [device page](../quick/assistant), switch modes only in an isolated lab. Use the loan exercise below for a more advanced case.
 
 ## 2. Review a module plan
 

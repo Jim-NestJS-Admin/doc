@@ -108,9 +108,9 @@ delivery!: string
 | --- | --- |
 | 文件上传到哪里 | [文件中心 → 存储设置](../system/files) |
 | 允许网站会员登录 | [会员管理 → 登录设置](../member/members) |
-| 员工用企业微信、钉钉或飞书登录 | [消息与接入 → 企业微信 → 第三方登录配置](../integration/integrations) |
+| 员工用企业微信、钉钉或飞书登录 | [应用与授权 → 第三方登录](../integration/integrations#social-login) |
 | 刷新前就收到站内通知 | [平台管理 → 实时通信](../integration/realtime)，由平台管理员管理 |
-| 让外部助手按权限查数据 | [MCP → MCP 设置](../mcp/mcp)，另需应用授权 |
+| 让外部 Agent 按权限查数据 | [MCP → MCP 设置](../mcp/mcp)，另需应用授权 |
 
 继续练习 [预览第一个自动编号](../system/numbering) · [调整列表和表单](../components/page-settings) · [开发接口速查](../reference/api#settings)
 

@@ -17,6 +17,9 @@ pnpm jim deployment
 |---|---|---|
 |`doctor`|Environment and bootstrap checks|Resolve missing inputs before live checks|
 |`doctor --live`|Local MySQL, Redis and registered migrations|Confirm development mode and loopback addresses first|
+|`plugin --help`|Create, check, build, keygen and sign|[Build a signed plugin](../modules/plugin-development)|
+|`module --help`|Deploy a CRUD module|[Run the order worker](../modules/order-service)|
+|`service --help`|Deploy a calculation|[Check a parcel weight](../modules/service)|
 |`modules`|Dependency order and additions|[Create a copy](./create)|
 |`discover` and `sync`|Detected modules and proposed edits|Review the digest before `--apply`|
 |`deployment`|`issues`, `panel` and `runtimeVerified`|Run [host checks](../deployment/panel)|

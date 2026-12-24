@@ -1,18 +1,18 @@
 # Is Jim a good fit?
 
-Consider a product for several companies. Staff enter and review records, customers sign in on the web or mobile, and an assistant needs limited access to application data. Use the five scenarios below to estimate what your team can reuse and what remains domain work.
+Consider a product for several companies. Staff enter and review records, customers sign in on the web or mobile, and an Agent needs limited access to application data. Use the five scenarios below to estimate what your team can reuse and what remains domain work.
 
 ## Compare the starting points
 
 [RuoYi-Vue's feature guide](https://doc.ruoyi.vip/ruoyi-vue/document/kslj.html) already covers departments, roles, button and data permissions, logs, schedules and code generation. [RuoYi-Vue-Plus](https://github.com/dromara/RuoYi-Vue-Plus) also offers multi-tenancy and workflows. For a Java team adding a conventional admin table, those requirements alone give little reason to migrate.
 
-Jim uses TypeScript on both sides. Take one requirement and trace how much additional code you need across UI, endpoints, approvals and assistant access. The examples below describe combinations you can verify in this project. Other editions, plugins and custom implementations vary.
+Jim uses TypeScript on both sides. Take one requirement and trace how much additional code you need across UI, endpoints, approvals and Agent access. The examples below describe combinations you can verify in this project. Other editions, plugins and custom implementations vary.
 
-## 1. Give an assistant access to existing business queries
+## 1. Give an Agent access to existing business queries
 
-**Example.** A staff member can read system parameters. Let their assistant discover the resource and query one page. Verify the caller in the audit log.
+**Example.** A staff member can read system parameters. Let their Agent discover the resource and query one page. Verify the caller in the audit log.
 
-- **Reuse** the MCP protocol for assistant tools. The shared `query` tool resolves eligible admin handlers and retains their validation. Client scopes, tenant settings and user permissions limit available actions.
+- **Reuse** the MCP protocol for Agent tools. The shared `query` tool resolves eligible admin handlers and retains their validation. Client scopes, tenant settings and user permissions limit available actions.
 - **Decide** which clients can represent which people and what they can read. High-risk actions initiated by a person require confirmation in the admin.
 - **Verify** with the [first MCP query](../mcp/mcp) and [resource integration](../mcp/mcp-development). Compare visible fields for the same user.
 

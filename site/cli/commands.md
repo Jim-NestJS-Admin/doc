@@ -17,6 +17,9 @@ pnpm jim deployment
 |---|---|---|
 |`doctor`|环境和引导项|修复缺项，真实连接另行确认|
 |`doctor --live`|本机 MySQL、Redis 和已登记迁移|仅在确认开发环境和回环地址后执行|
+|`plugin --help`|创建、检查、构建、生成密钥和签发|[开发签名插件](../modules/plugin-development)|
+|`module --help`|让 CRUD 模块独立运行|[部署订单进程](../modules/order-service)|
+|`service --help`|让纯计算独立运行|[包裹称重示例](../modules/service)|
 |`modules`|依赖顺序和自动补充项|[创建副本](./create)|
 |`discover`、`sync`|识别的模块和文件差异|核对摘要后才考虑 `--apply`|
 |`deployment`|`issues`、`panel`、`runtimeVerified`|到部署主机执行[实时检查](../deployment/panel)|

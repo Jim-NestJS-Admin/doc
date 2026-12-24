@@ -10,6 +10,8 @@ Find the Vue component for a business page registered in `admin/src/platform/nav
 | Module configuration | `system/page-config.vue` | [List and form layouts](../components/page-settings) |
 | Tenants | `platform/tenant.vue` | [Tenants and plans](../permission/tenant) |
 | Plans | `platform/package.vue` | [Tenants and plans](../permission/tenant) |
+| Plugin management | `platform/plugins.vue` | [Plugin management](../modules/plugins) |
+| Plugin resource | `plugin/resource.vue` | [Plugin management](../modules/plugins) |
 | Organizations | `system/org.vue` | [Organizations and roles](../permission/access) |
 | Users | `system/user.vue` | [Organizations and roles](../permission/access) |
 | Roles | `system/role.vue` | [Organizations and roles](../permission/access) |
@@ -30,17 +32,14 @@ Find the Vue component for a business page registered in `admin/src/platform/nav
 | Sites | `cms/site.vue` | [Sites, languages and menus](../cms/sites) |
 | Sections | `cms/channel.vue` | [Sites, languages and menus](../cms/sites) |
 | Content workspace | `cms/content.vue` | [Sites, languages and menus](../cms/sites) |
-| WeCom and social login | `integration/app.vue` | [WeCom, DingTalk and Feishu](../integration/integrations) |
+| WeCom directory and message callbacks | `integration/app.vue` | [WeCom, DingTalk and Feishu](../integration/integrations) |
+| Third-party sign-in | `oauth/social.vue` | [WeCom, DingTalk and Feishu](../integration/integrations) |
 | OAuth applications | `oauth/client.vue` | [OAuth, SSO and grants](../oauth/oauth) |
 | Grants | `oauth/grant.vue` | [OAuth, SSO and grants](../oauth/oauth) |
 | Authorization audit | `oauth/event.vue` | [OAuth, SSO and grants](../oauth/oauth) |
 | MCP settings | `mcp/config.vue` | [MCP tools and approvals](../mcp/mcp) |
 | Pending operations | `mcp/operation.vue` | [MCP tools and approvals](../mcp/mcp) |
 | MCP audit | `mcp/event.vue` | [MCP tools and approvals](../mcp/mcp) |
-| AI settings | `ai/config.vue` | [AI drafts and usage](../integration/ai) |
-| Prompt templates | `ai/template.vue` | [AI drafts and usage](../integration/ai) |
-| AI drafts and usage | `ai/task.vue` | [AI drafts and usage](../integration/ai) |
-| Billing reconciliation | `ai/reconciliation.vue` | [AI drafts and usage](../integration/ai) |
 | Dictionary types | `system/dict-type.vue` | [Dictionaries and parameters](../system/settings) |
 | Dictionary entries | `system/dict-item.vue` | [Dictionaries and parameters](../system/settings) |
 | System parameters | `system/parameter.vue` | [Dictionaries and parameters](../system/settings) |

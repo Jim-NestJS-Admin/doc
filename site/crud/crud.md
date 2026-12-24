@@ -109,7 +109,7 @@ const { list, total } = data
 
 这些能力需要资源声明支持。上面的订单测试示例使用单表。
 
-下一步：[让 MCP 客户端查询这个资源](../mcp/mcp-development)，检查同一角色在后台和助手里看到的字段。
+下一步：[让 MCP 客户端查询这个资源](../mcp/mcp-development)，检查同一角色在后台和 Agent 里看到的字段。
 
 ## 排查列表与详情差异
 

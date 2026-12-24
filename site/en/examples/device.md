@@ -16,7 +16,7 @@ pnpm jim modules "member,supplier,order"
 |---|---|
 |[Seven files by hand](../quick/manual)|Index, validation, service, routes, menu and Vue page|
 |[Generator](../quick/generate)|Specification, diff, migration, fingerprint and edited files|
-|[Assistant](../quick/assistant)|Read scope, write approval, evidence and test results|
+|[Agent](../quick/assistant)|Read scope, write approval, evidence and test results|
 
 Each path uses the same data. Complete [registration, migrations and plan grants](../quick/manual#install).
 

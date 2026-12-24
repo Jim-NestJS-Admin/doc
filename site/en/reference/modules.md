@@ -59,13 +59,13 @@ Choose a goal and follow one branch. Select any step to open its guide. [Jump to
 - [OAuth, SSO and grants](../oauth/oauth)
 - [First MCP query and approvals](../mcp/mcp)
 - [Expose a resource to MCP](../mcp/mcp-development)
-- [AI drafts and usage](../integration/ai)
 
 ## Operations
 
 - [Schedules and queues](../system/tasks)
 - [WebSocket updates](../integration/realtime)
 - [Logs and diagnostics](../system/audit)
+- [Plugin management](../modules/plugins) · [Plugin development](../modules/plugin-development)
 - [Runtime and health checks](../deployment/runtime)
 - [Testing and debugging](../testing/testing)
 - [API reference](../reference/api)

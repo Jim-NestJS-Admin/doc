@@ -108,9 +108,9 @@ Use the dedicated menus below. Creating a system parameter will not enable these
 | --- | --- |
 | Choose where uploads go | [File center → Storage settings](../system/files) |
 | Allow website member sign-in | [Members → Login settings](../member/members) |
-| Set up WeCom, DingTalk or Feishu for employees | [Messaging and integrations → WeCom → Third-party login](../integration/integrations) |
+| Set up WeCom, DingTalk or Feishu for employees | [Apps and access → Third-party sign-in](../integration/integrations#social-login) |
 | Receive updates without refreshing | [Platform management → Real-time communication](../integration/realtime), managed by the platform administrator |
-| Allow an external assistant to query data | [MCP → MCP settings](../mcp/mcp), with an application grant |
+| Allow an external Agent to query data | [MCP → MCP settings](../mcp/mcp), with an application grant |
 
 Continue with [number previews](../system/numbering) · [list and form layouts](../components/page-settings) · [API reference](../reference/api#settings)
 

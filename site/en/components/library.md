@@ -48,3 +48,25 @@ Paths are relative to `admin/src/components`. Reproduce the target state in a re
 ## Reuse existing logic
 
 Check `admin/src/directives` for registered directives and `admin/src/utils` for formatting and HTTP helpers. When using `useCrud` verify that a response does not update a departed page. See [cell and action examples](./columns).
+
+## Add a refresh button to the device list {#device-toolbar}
+
+Start with the [device list](../frontend/list). Add `import { useI18n } from "vue-i18n"` and `const { t } = useI18n()` in the script. Define `device.refresh` as “Refresh devices” in English and “刷新设备” in Chinese. Replace the CrudPage tag with the following.
+
+```vue
+<CrudPage :port="port" :permissions="permissions" page-key="asset/device"
+  :add-defaults="addDefaults">
+  <template #toolbar="{ reload }">
+    <el-button @click="reload()">{{ t("device.refresh") }}</el-button>
+  </template>
+</CrudPage>
+```
+
+Search by device number and click refresh. Expect one list request with the same filters. If you see two, check whether the handler also called the page instance's `refresh()`.
+
+| Extension point | Available values | Use |
+| --- | --- | --- |
+| `toolbar` | `query`, `reload` | Read filters or rerun the query |
+| `detail-content` | `record`, `items`, `display`, `dictionaries` | Render authorized display values |
+| `form-extra` | `mode`, `values`, `errors`, `disabled` | Disable extra inputs while saving |
+| Instance | `refresh()`, `reload()` | Refetch rows or reinitialize the page respectively |
