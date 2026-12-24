@@ -1,5 +1,7 @@
 # 环境配置与健康检查
 
+使用[平台管理 → 插件管理](../modules/plugins)安装签名插件。要把 NestJS 模块部署到独立进程，参阅[订单部署教程](../modules/order-service)。
+
 部署前可用 `pnpm jim deployment` 或开发 MCP 的 `inspect_deployment` 检查 `deploy/stack/` 下的配置。启动后再查 `/health` 和业务操作。参阅[首次安装](../deployment/docker)、[分离部署](../deployment/scale)及[回退](../deployment/rollback)。
 
 本地后台能打开，但消息没立刻刷新？先区分两件事。下面的健康检查确认后端可用。平台管理员再到 **平台管理 → 实时通信** 查看连接状态。图中的关闭状态不代表整个后端宕机。
@@ -23,7 +25,7 @@
 | --- | --- |
 | 后台与会员跨域 | `AUTH_ADMIN_ORIGINS`、`CORS_WEB_ORIGINS`、`CORS_APP_ORIGINS` 分别设置 |
 | 开发工具 | 生产启动拒绝 `SWAGGER_ENABLED=true`、`CODEGEN_ENABLED=true` 或 `OPENAPI_EXPORT=true`。升级前移除旧开关 |
-| 第三方与 AI | `INTEGRATION_MASTER_KEY` 和 `AI_MASTER_KEY` 分开管理 |
+| 第三方接入 | `INTEGRATION_MASTER_KEY` 与 OAuth 主密钥分开管理 |
 | 应用授权 | `OAUTH_ENABLED`、`OAUTH_ISSUER`、签名与加密密钥 |
 | MCP | `MCP_ENABLED`、`MCP_ALLOWED_ORIGINS`，另查租户设置和角色准入 |
 
@@ -34,6 +36,8 @@
 ## 查看当前实例
 
 用平台账号进入 **平台管理 → 运行监控**。页面打开时取一次数据，之后点 **刷新** 重新采样。老环境看不到菜单时，先检查本地菜单同步和角色的 `platform:monitor:info` 权限。
+
+**业务服务** 显示当前主站的计算服务、部署目标、版本和调用数。执行一次[试算](../modules/service)后刷新。[独立 CRUD 进程](../modules/order-service)用 CLI 和测试请求另行核实。
 
 - **进程运行时长** 随进程重启归零。经过负载均衡时，两次请求也可能落到不同实例。
 - **常驻内存** 是进程占用的物理内存。堆内存显示已用和已分配大小，分母不代表主机容量。

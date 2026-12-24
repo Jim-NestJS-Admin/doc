@@ -1,97 +1,85 @@
 # 第一次在本机启动
 
-想用整套镜像启动？请看 [Docker 部署](../deployment/docker)或 [1Panel 方案](../deployment/panel)。本篇只用容器提供 MySQL 和 Redis，方便直接调试前后端。
-
-目标是在浏览器登录自己的测试后台，打开 **系统配置 → 字典管理**。只想先看功能可以跳到[在线练习](../system/settings)。如果同事已经给了你后台地址和账号，直接使用他们提供的租户编码登录，无需在本机初始化。
-
-这次会启动前端、后端、MySQL 和 Redis。先看[技术栈与运行依赖](../guide/stack)，了解集成组件、端口与可选服务。
+目标是登录后台，打开 **系统配置 → 字典管理**，看到初始化的字典。已有项目请用[再次启动](./troubleshooting)，有账号和地址可直接登录。
 
 ## 1. 检查工具
 
-准备 Git、Node.js 22（至少 22.13）、pnpm 10.28.0 和带 Compose 的 Docker。启动 Docker。Windows 可以打开 Git Bash，以下命令都在同一个新建的空目录开始。
-
-```bash
-node -v
-corepack enable
-pnpm -v
-docker compose version
-```
-
-看到 Node、pnpm 和 Docker Compose 的版本号后再继续。提示命令不存在时，先安装相应工具并重新打开终端。
+准备 Git、Node.js 22.13+ 和 pnpm 10.28.0。本机需要 **MySQL 8 和 Redis**。已有服务请先启动，在 MySQL 准备独立空库 `jim_admin_local`，使用仅在该库有迁移（建表、修改表结构和管理索引）及读写权限的开发账号，MySQL 密码不能为空。还没有服务也可以在第 3 步选择 Docker。
 
 ## 2. 下载两个项目
+
+在一个新目录中打开终端，依次执行。
 
 ```bash
 git clone https://github.com/Jim-NestJS-Admin/server.git
 git clone https://github.com/Jim-NestJS-Admin/admin.git
 cd server
-cp .env.example .env
+pnpm install --frozen-lockfile
 ```
-
-这时你在 `server` 目录。`server` 提供登录、数据和权限接口。旁边的 `admin` 是浏览器里看到的前端。保留两个目录的相对位置，后续同步接口时会用到。
 
 ## 3. 设置本机环境
 
-用编辑器打开刚复制出的 `server/.env`。有同名项就直接改原值。只在全新的本机开发环境中练习，不要覆盖已有配置。
+留在 `server` 目录。**以下两种方式只选一种。** 直接从源码使用本页命令前，请确认 `server/package.json` 已包含 `setup:local`。使用 v1.0.0 发布包请展开下方手动配置。
 
-| 找到这些名字 | 填什么 |
-| --- | --- |
-| `NODE_ENV`、`DB_HOST`、`REDIS_HOST` | 分别填 `development`、`127.0.0.1`、`127.0.0.1` |
-| `DB_NAME` | `jim_admin_local`，初始化脚本要求使用这个库名 |
-| `DB_PASSWORD`、`MYSQL_ROOT_PASSWORD`、`REDIS_PASSWORD` | 各自设置不同的随机密码，第一次启动数据库前填好 |
-| `AUTH_JWT_SECRET` | 单独生成至少 32 个字符的随机字符串 |
-| `AUTH_ADMIN_ORIGINS` | `http://127.0.0.1:8851`，和你稍后访问的地址一致 |
-| `BOOTSTRAP_USERNAME`、`BOOTSTRAP_PASSWORD` | 取消注释或补上这两项。用户名可填 `demo_admin`，密码自行设置并妥善保存 |
+::: code-group
+```bash [已有 MySQL 和 Redis]
+pnpm setup:local
+```
 
-**模板有两处必须改。** 把库名 `jim_admin` 改为 `jim_admin_local`，把后台来源 `http://localhost:8848` 改为 `http://127.0.0.1:8851`。使用本机 Compose 时可保留 `DB_USER=jim_admin`。数据库用户和后台登录账号分别设置。
+```bash [用 Docker 新建两项服务]
+pnpm setup:local --compose
+docker compose -p jim-first-dev --env-file .env -f deploy/docker-compose.yml up -d --wait
+```
+:::
 
-完整初始化必须设置 `BOOTSTRAP_PASSWORD`，没有默认密码。密码至少 8 位，最多 72 字节，包含字母和数字，且不能与账号相同。构建后可用 `pnpm jim doctor` 查看 `bootstrap` 项，本机 `.env` 以外的凭据不在检查范围内。每个密码和签名密钥都单独运行一次下面的命令，分别填入生成的随机值。不要分享终端输出。
+- **已有服务**　按提示输入 MySQL 端口、用户名、密码和 Redis 端口、密码。回车接受默认值，密码不回显。向导只连接 `127.0.0.1`，确认能访问空库且 Redis 响应 PING 后写入配置。
+- **Docker**　需要已启动的 Docker 和 Compose v2。请使用未占用的 3306、6379 端口及从未用过的项目名。第一条命令离线生成随机凭据，第二条命令启动服务并等待就绪。旧数据卷不能用新密码重新初始化。
+
+看到已创建 `server/.env` 和 `admin/.env.local` 即表示配置完成。前端代理、安全密钥和初始密码已经准备好。请勿上传或分享这两个文件。
+
+::: details v1.0.0 手动配置，或已有配置需要核对
+
+旧版本使用新 Docker 卷时，保留 `DB_USER=jim_admin`，为 `DB_PASSWORD`、`REDIS_PASSWORD` 和 `MYSQL_ROOT_PASSWORD` 各生成一个不同的随机密码。完成下方配置后，只运行上方 Docker 页签第二条命令启动依赖。
+在全新源码目录复制 `server/.env.example` 为 `server/.env`。已有文件先检查，保留原有密钥。使用本机服务时按下面的表格修改。
+
+| 配置项 | 本地设置 |
+|---|---|
+| `NODE_ENV`、`PORT` | `development`、`3000` |
+| `DB_HOST`、`DB_PORT`、`DB_NAME` | `127.0.0.1`、`3306`、`jim_admin_local` |
+| `DB_USER`、`DB_PASSWORD` | 已有开发库账号、密码 |
+| `REDIS_HOST`、`REDIS_PORT`、`REDIS_PASSWORD` | `127.0.0.1`、`6379`、实际密码，无密码留空 |
+| `AUTH_ADMIN_ORIGINS` | `http://127.0.0.1:8851` |
+| `AUTH_JWT_SECRET`、`AUTH_TOTP_KEY` | 各用独立的 64 位随机十六进制字符串 |
+| `BOOTSTRAP_USERNAME`、`BOOTSTRAP_PASSWORD` | 取消注释，账号填 `admin`，密码另行生成 |
+
+每次执行以下命令生成一个值。管理员密码需同时包含字母和数字，长度 8 到 72 字节。请保管好终端输出。
 
 ```bash
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-不要把 `.env` 提交到 Git。先保留其余服务的默认设置，完成这次登录不需要短信、AI 或 MCP。
+创建 `admin/.env.local`，填入以下两行。
 
-对照下面两段检查两份文件里的普通配置。请保留上面填好的密码、密钥及其他设置，同名项只保留一份。
-
-```dotenv [server/.env]
-NODE_ENV=development
-PORT=3000
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_NAME=jim_admin_local
-DB_USER=jim_admin
-REDIS_HOST=127.0.0.1
-REDIS_PORT=6379
-AUTH_ADMIN_ORIGINS=http://127.0.0.1:8851
-```
-
-```dotenv [admin/.env.local]
+```dotenv
 VITE_PORT=8851
 VITE_ADMIN_PROXY_TARGET=http://127.0.0.1:3000
 ```
+:::
 
-## 4. 在第一个终端启动服务端
+## 4. 启动服务端
 
-```bash
-docker compose --env-file .env -f deploy/docker-compose.yml up -d
-docker compose --env-file .env -f deploy/docker-compose.yml ps
-```
-
-查看 `mysql` 和 `redis` 两行。如果仍在启动，稍后再执行第二条，等两项都显示 `healthy` 后再继续。
+确认目标是自己的本机开发空库。第一条命令**仅首次执行**，会建表、导入菜单和字典，并创建管理员账号。
 
 ```bash
-pnpm install --frozen-lockfile
 pnpm bootstrap:local
 pnpm start:dev
 ```
 
-`bootstrap:local` 会建表、补菜单和字典，并在空库中创建开发账号。**只在首次初始化时运行**。已有账号不会因为重新执行就改密码。启动后打开 `http://127.0.0.1:3000/docs`，能看到接口文档就保持这个终端运行。
+打开 [接口文档](http://127.0.0.1:3000/docs) 确认后端已启动，保留此终端。
 
-## 5. 在第二个终端启动前端
+## 5. 启动前端
 
-在刚才两个项目的**父目录**打开另一个终端。确认第 3 步的前端配置已保存到 `admin/.env.local`。
+在 `server` 和 `admin` 的父目录打开另一个终端。
 
 ```bash
 cd admin
@@ -99,25 +87,23 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-打开 `http://127.0.0.1:8851`。**租户编码填 `default`**，账号和密码使用第 3 步设置的值，按页面提示填写验证码。打开个人中心，刷新后仍能看到账号，再进入 **系统配置 → 字典管理**。
-
-登录后从头像打开个人中心。对照登录账号，不必填写姓名或保存任何资料。
+打开 [本地后台](http://127.0.0.1:8851)，默认租户留空，输入 **admin**、`server/.env` 中的 `BOOTSTRAP_PASSWORD` 和 **4 位图片验证码**（不区分大小写，点图换一张）。首次启动无需动态码。看到工作台就成功了。
 
 [![个人资料页的登录账号和更换头像入口](/images/guides/login-zh.png)](/images/guides/login-zh.png)
 
-## 卡在哪一步？
+下一步可以[安装 Skills](../skills/catalog)、[连接开发 MCP](../dev-mcp/connect)，或[选择一种方法开发设备管理](../quick/prepare)。
 
-| 现象 | 先检查 |
-| --- | --- |
-| 初始化提示数据库不允许 | 检查环境、主机和库名。不要改脚本绕过本机限制 |
-| 数据库连不上 | 检查容器状态、端口和首次建库时的密码。不要通过删除数据卷重试 |
-| 登录页能开，验证码加载不出来 | 确认第一个终端仍在运行、接口文档可打开、代理地址正确。改前端环境变量后重启前端 |
-| 提示账号或密码不对 | 检查是否自动填成了 `platform`。已有库要使用原账号，不会自动覆盖密码 |
-| 登录成功，菜单不全 | 先核对租户和组织，再查[套餐和角色](../permission/access) |
+## 疑问解答
 
-下次开机只需启动容器，在 `server` 运行 `pnpm start:dev`，在 `admin` 运行 `pnpm dev`。
+| 现象 | 怎么办 |
+|---|---|
+| 提示已有配置 | 向导不会覆盖文件。若已初始化，直接[再次启动](./troubleshooting)。若缺少一端，按第 3 步手动补齐 |
+| MySQL 或 Redis 检查失败 | 确认本机服务、端口和账号权限。只在使用 Docker 时检查容器，保留原数据卷 |
+| 进程环境覆盖配置 | 在未预设数据库、Redis 或认证配置的开发终端重试 |
+| 验证码未加载 | 检查后端接口文档及前端代理。改前端配置后重启前端 |
+| 登录失败 | 确认租户为 `default`。已有账号不会因重复初始化而重置密码 |
 
-下一步：[试着配一个下拉框](../system/settings) · [第一次改代码](../guide/first-change)
+::: details 进阶操作 · 导出独立项目与发布前演练
 
 ## 从团队模板创建第二个项目
 
@@ -129,9 +115,25 @@ pnpm jim init ../demo --modules supplier --setup
 pnpm jim init ../demo --modules supplier --setup --apply
 ```
 
-第一条 init 预览来源版本和模块。确认后执行第二条，在 demo 下生成两份源码、START.md、server/.env 和 admin/.env.local。密钥随机生成，初始密码只在本地配置中查看。不要上传这些文件或粘贴到对话。副本不会继承 Git 历史或原库凭据。
+确认来源版本、模块和目标目录后再执行带 `--apply` 的命令。新项目会生成 `server/.env` 和 `admin/.env.local`，请勿分享或提交。
 
-按 START.md 分别安装依赖。用新 Compose 项目名和空数据卷，先核对 MySQL、Redis、后端和前端的端口，修改端口时同步更新代理和允许的来源。确认是自己的隔离库后再初始化。运行 `pnpm jim readiness` 定位缺失项。详见[开发 MCP](../dev-mcp/connect)和[登录](../security/login)。
+留在原来的 `server` 目录，进入新项目安装依赖。
+
+```bash
+cd ../demo
+git -C server init
+git -C admin init
+pnpm --dir admin install --frozen-lockfile
+cd server
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+在新项目的 `server/.env` 填入独立 MySQL 的 `DB_PORT`、`DB_USER`、`DB_PASSWORD` 和独立 Redis 的 `REDIS_PORT`、`REDIS_PASSWORD`。保留自动生成的密钥。
+
+在新项目的 `server` 和 `admin` 分别用 Git 保存首次提交。提交前检查文件清单，排除本地配置、日志和依赖。
+
+确认新实例里的 `jim_admin_local` 是空库，运行 `pnpm jim doctor --live`。只有 `mysql`、`redis`、`bootstrap.credentials` 都通过，才执行一次 `pnpm bootstrap:local`。
 
 ## 发布前演练
 
@@ -140,3 +142,4 @@ pnpm jim init ../demo --modules supplier --setup --apply
 3. 启动本机隔离服务，用实际端口替换 `pnpm jim benchmark 3000` 中的 3000。健康检查预热一次，再以 8 并发发出 200 个请求。对比相同环境的失败数、P95 和 P99。另测已登录用户查询和核心单据。关闭测试进程并清理临时凭据。
 
 通过检查后仍需人工决定发布。生产中的密钥管理、负载均衡、真实应用接收退出通知和容量评估要单独验证。
+:::

@@ -11,6 +11,8 @@ const pages = [
   ['system/page-config', '模块配置', 'Module configuration'],
   ['platform/tenant', '租户管理', 'Tenants'],
   ['platform/package', '套餐管理', 'Plans'],
+  ['platform/plugins', '插件管理', 'Plugin management'],
+  ['plugin/resource', '插件业务页面', 'Plugin resource'],
   ['system/org', '组织管理', 'Organizations'],
   ['system/user', '用户管理', 'Users'],
   ['system/role', '角色管理', 'Roles'],
@@ -31,17 +33,14 @@ const pages = [
   ['cms/site', '站点管理', 'Sites'],
   ['cms/channel', '栏目管理', 'Sections'],
   ['cms/content', '内容工作台', 'Content workspace'],
-  ['integration/app', '企业微信与第三方登录', 'WeCom and social login'],
+  ['integration/app', '企业微信通讯录与消息回调', 'WeCom directory and message callbacks'],
+  ['oauth/social', '第三方登录', 'Third-party sign-in'],
   ['oauth/client', 'OAuth 应用', 'OAuth applications'],
   ['oauth/grant', '授权记录', 'Grants'],
   ['oauth/event', '授权审计', 'Authorization audit'],
   ['mcp/config', 'MCP 设置', 'MCP settings'],
   ['mcp/operation', '待确认操作', 'Pending operations'],
   ['mcp/event', 'MCP 调用审计', 'MCP audit'],
-  ['ai/config', 'AI 配置', 'AI settings'],
-  ['ai/template', '提示词模板', 'Prompt templates'],
-  ['ai/task', 'AI 草稿与用量', 'AI drafts and usage'],
-  ['ai/reconciliation', '异常账单核对', 'Billing reconciliation'],
   ['system/dict-type', '字典类型', 'Dictionary types'],
   ['system/dict-item', '字典项', 'Dictionary entries'],
   ['system/parameter', '系统参数', 'System parameters'],
@@ -80,8 +79,9 @@ for (const en of [false, true]) {
   ]
   lines.push('| --- | --- | --- |')
   for (const [key, zh, english] of pages) {
+    const resource = key === 'oauth/social' ? 'admin/social' : 'admin/' + key
     const matches = guides.filter(page => page[3].split(' ').some(prefix =>
-      'admin/' + key === prefix || ('admin/' + key).startsWith(prefix + '/')))
+      resource === prefix || resource.startsWith(prefix + '/')))
     assert.equal(matches.length, 1, '请为业务页指定唯一指南 ' + key)
     const [guide] = matches
     lines.push('| ' + (en ? english : zh) + ' | `' + fileFor(key) + '` | [' + guide[en ? 2 : 1] + '](./' + guide[0] + ') |')

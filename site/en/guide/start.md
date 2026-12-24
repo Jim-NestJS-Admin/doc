@@ -1,97 +1,85 @@
 # Run locally for the first time
 
-For a containerized app, see [Docker](../deployment/docker) or [1Panel](../deployment/panel). Here only MySQL and Redis run in containers so you can debug both apps directly.
-
-Sign in to a local test admin and open **System settings → Dictionaries**. You can also [practice without installing](../system/settings). If a teammate supplied a running environment, use its address, tenant code and account directly.
-
-Run these two apps with MySQL and Redis. See [the stack and prerequisites](../guide/stack) for included tools, optional services and how the ports connect.
+Sign in and open **System settings → Dictionaries** to see the seeded entries. Already set up? Use the [restart guide](./troubleshooting). If you have an account and a running server, go straight to sign-in.
 
 ## 1. Check the tools
 
-Install Git, Node.js 22 (at least 22.13), pnpm 10.28.0 and Docker with Compose. Start Docker. On Windows, use Git Bash. Begin in a new empty directory.
-
-```bash
-node -v
-corepack enable
-pnpm -v
-docker compose version
-```
-
-Check that Node, pnpm and Compose print their versions. If a command is missing, install the tool and reopen the terminal.
+Use Git, Node.js 22.13+ and pnpm 10.28.0. Jim requires **MySQL 8 and Redis**. Start your local services and prepare an empty, isolated MySQL database named `jim_admin_local` with a development account that has a nonempty password and can run migrations (create and alter tables, manage indexes) and read and write in that database. If you need both services, choose Docker in step 3.
 
 ## 2. Download both projects
+
+Open a terminal in a new folder.
 
 ```bash
 git clone https://github.com/Jim-NestJS-Admin/server.git
 git clone https://github.com/Jim-NestJS-Admin/admin.git
 cd server
-cp .env.example .env
+pnpm install --frozen-lockfile
 ```
-
-You are now in `server`, which provides authentication, data and permission checks. Its sibling `admin` contains the browser interface. Keep them side by side for API synchronization.
 
 ## 3. Configure the local environment
 
-Open the new `server/.env` in an editor. Edit existing keys in place. Use a fresh development environment and preserve any existing configuration.
+Stay in `server`. **Choose one tab.** Check that your source copy includes `setup:local` in `server/package.json`. For the v1.0.0 release, expand the manual instructions below.
 
-| Keys | Values |
-| --- | --- |
-| `NODE_ENV`, `DB_HOST`, `REDIS_HOST` | `development`, `127.0.0.1`, `127.0.0.1` respectively |
-| `DB_NAME` | `jim_admin_local` is required by the bootstrap script |
-| `DB_PASSWORD`, `MYSQL_ROOT_PASSWORD`, `REDIS_PASSWORD` | Separate random passwords set before the database first starts |
-| `AUTH_JWT_SECRET` | A separate random string of at least 32 characters |
-| `AUTH_ADMIN_ORIGINS` | `http://127.0.0.1:8851` to match the browser address |
-| `BOOTSTRAP_USERNAME`, `BOOTSTRAP_PASSWORD` | Uncomment or add these keys. Try `demo_admin` and choose your own password. Keep it private |
+::: code-group
+```bash [Existing MySQL and Redis]
+pnpm setup:local
+```
 
-**Change both template defaults.** Replace the database name `jim_admin` with `jim_admin_local` and the admin origin `http://localhost:8848` with `http://127.0.0.1:8851`. Keep `DB_USER=jim_admin` for the local Compose setup. The database user and your admin sign-in are separate.
+```bash [New services in Docker]
+pnpm setup:local --compose
+docker compose -p jim-first-dev --env-file .env -f deploy/docker-compose.yml up -d --wait
+```
+:::
 
-Full bootstrap requires `BOOTSTRAP_PASSWORD`. There is no fallback password. Use at least eight characters and at most 72 bytes, include letters and digits, and choose a value different from the username. After building, use `pnpm jim doctor` to check `bootstrap` against the local `.env` only. Run this command separately for each password and signing secret. Copy each result into its own field and keep the output private.
+- **Existing services**　Enter your MySQL port, username and password, then the Redis port and password. Enter accepts a default. Password input stays hidden. The wizard connects only to `127.0.0.1`. It checks access to an empty database and a Redis PING before writing files.
+- **Docker**　Start Docker with Compose v2. Use free ports 3306 and 6379 and a fresh project name. The first command generates credentials offline. The second starts both services and waits for them. Existing volumes retain their original passwords.
+
+Check for `server/.env` and `admin/.env.local`. The wizard prepares the frontend proxy, security keys and initial password. Keep both files private.
+
+::: details Manual setup for v1.0.0 or checking an existing configuration
+
+For new Docker volumes on v1.0.0 keep `DB_USER=jim_admin`. Generate separate random values for `DB_PASSWORD`, `REDIS_PASSWORD` and `MYSQL_ROOT_PASSWORD`. After configuring both files below, run only the second command in the Docker tab to start the services.
+In a fresh checkout, copy `server/.env.example` to `server/.env`. If a file already exists, preserve its keys. For local services use these settings.
+
+| Variable | Local value |
+|---|---|
+| `NODE_ENV`, `PORT` | `development`, `3000` |
+| `DB_HOST`, `DB_PORT`, `DB_NAME` | `127.0.0.1`, `3306`, `jim_admin_local` |
+| `DB_USER`, `DB_PASSWORD` | Existing development database credentials |
+| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | `127.0.0.1`, `6379`, actual password or empty |
+| `AUTH_ADMIN_ORIGINS` | `http://127.0.0.1:8851` |
+| `AUTH_JWT_SECRET`, `AUTH_TOTP_KEY` | Separate 64-character random hex strings |
+| `BOOTSTRAP_USERNAME`, `BOOTSTRAP_PASSWORD` | Uncomment both, use `admin` and a separate generated password |
+
+Run this once per value. The administrator password must contain letters and digits and be 8 to 72 bytes long. Keep the output private.
 
 ```bash
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Keep `.env` out of Git. Leave other services at their defaults. SMS, AI and MCP are optional for this exercise.
+Create `admin/.env.local` with these two lines.
 
-Compare these non-secret values with the two files. Keep the credentials and other settings from the steps above. Edit existing keys in place.
-
-```dotenv [server/.env]
-NODE_ENV=development
-PORT=3000
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_NAME=jim_admin_local
-DB_USER=jim_admin
-REDIS_HOST=127.0.0.1
-REDIS_PORT=6379
-AUTH_ADMIN_ORIGINS=http://127.0.0.1:8851
-```
-
-```dotenv [admin/.env.local]
+```dotenv
 VITE_PORT=8851
 VITE_ADMIN_PROXY_TARGET=http://127.0.0.1:3000
 ```
+:::
 
-## 4. Start the server in terminal one
+## 4. Start the server
 
-```bash
-docker compose --env-file .env -f deploy/docker-compose.yml up -d
-docker compose --env-file .env -f deploy/docker-compose.yml ps
-```
-
-Look for `mysql` and `redis`. If starting, repeat the second command until both report `healthy`.
+Confirm the target is your own empty local database. Run the first command **once** to create tables, seed menus and dictionaries and create the admin account.
 
 ```bash
-pnpm install --frozen-lockfile
 pnpm bootstrap:local
 pnpm start:dev
 ```
 
-`bootstrap:local` runs migrations, seeds menus and dictionaries and creates a development account in an empty database. **Use this for initial setup.** It does not reset existing passwords. Check `http://127.0.0.1:3000/docs` for the API reference and leave this terminal running.
+Open the [API documentation](http://127.0.0.1:3000/docs) and leave this terminal running.
 
-## 5. Start the frontend in terminal two
+## 5. Start the frontend
 
-Open another terminal in the **parent of both repositories**. Check that you saved the frontend settings from step 3 in `admin/.env.local`.
+Open another terminal in the directory containing `server` and `admin`.
 
 ```bash
 cd admin
@@ -99,25 +87,23 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open `http://127.0.0.1:8851`. Enter **`default`** as the tenant code and use the username and password from step 3. Complete the verification prompt. Open your profile and refresh. If still signed in, open **System settings → Dictionaries** (系统配置 → 字典管理).
-
-Open your profile from the avatar menu. Check the account without changing or saving personal information.
+Open the [local admin](http://127.0.0.1:8851). Leave the tenant blank for **default**, enter **admin**, the `BOOTSTRAP_PASSWORD` from `server/.env` and the **4-character code** in the image. The code is case-insensitive. Click the image to refresh it. A fresh installation needs no authenticator code. You should see the dashboard.
 
 [![Profile with account and avatar controls](/images/guides/login-en.png)](/images/guides/login-en.png)
 
-## Troubleshooting
+Next, [install Skills](../skills/catalog), [connect the development MCP](../dev-mcp/connect) or [choose a way to build a device register](../quick/prepare).
 
-| Symptom | Check |
-| --- | --- |
-| Bootstrap rejects the database | Verify environment, host and database name. Keep the local database restrictions in place |
-| Cannot connect to the database | Check container health, ports and original initialization passwords. Preserve existing volumes |
-| Login page loads without a verification image | Check the first terminal, API docs and proxy address. Restart the frontend after editing its environment |
-| Login rejected | Check for a prefilled `platform` tenant. Existing accounts retain their original passwords |
-| Missing menus | Verify tenant and organization, then [roles and plan](../permission/access) |
+## FAQ
 
-On subsequent starts, start the containers, run `pnpm start:dev` in `server` and `pnpm dev` in `admin`.
+| Symptom | What to do |
+|---|---|
+| Existing configuration | The wizard preserves existing files. [Restart](./troubleshooting) an initialized project or use step 3 to complete a missing file manually |
+| MySQL or Redis check failed | Check local services, ports and access. Only check containers if you use Docker. Preserve existing volumes |
+| Process environment overrides | Retry in a development terminal with no database, Redis or authentication overrides |
+| Missing verification challenge | Check API docs and the frontend proxy. Restart the frontend after changing its configuration |
+| Login rejected | Use tenant `default`. Repeating initialization keeps existing passwords |
 
-Next, [configure a dropdown](../system/settings) or [make your first code change](../guide/first-change).
+::: details Advanced · Export a new project and rehearse a release
 
 ## Create another project from your team template
 
@@ -129,9 +115,25 @@ pnpm jim init ../demo --modules supplier --setup
 pnpm jim init ../demo --modules supplier --setup --apply
 ```
 
-Review source revisions and selected modules in the preview. The second init creates both source trees, START.md, server/.env and admin/.env.local. Read the randomly generated initial password only in your local configuration. Never post credentials to chat or Git. The export excludes Git history and existing database credentials.
+Review the source revisions, modules and destination before running the command with `--apply`. Keep the generated `server/.env` and `admin/.env.local` private.
 
-Follow START.md to install dependencies separately. Use a unique Compose project and fresh volumes. Check MySQL, Redis, API and UI ports. Keep the proxy and allowed origins consistent. Verify the isolated database before initializing. Run `pnpm jim readiness` to locate missing prerequisites. See [development MCP](../dev-mcp/connect) and [sign-in](../security/login).
+From the original `server` directory, switch to the new project and install dependencies.
+
+```bash
+cd ../demo
+git -C server init
+git -C admin init
+pnpm --dir admin install --frozen-lockfile
+cd server
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+Set `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `REDIS_PORT` and `REDIS_PASSWORD` in the new `server/.env` for separate local MySQL and Redis instances. Keep the generated secrets.
+
+Make an initial Git commit in each new repository. Review the file list first and exclude local configuration, logs and dependencies.
+
+Confirm that `jim_admin_local` is empty on the new instance. Run `pnpm jim doctor --live`. Run `pnpm bootstrap:local` once only after `mysql`, `redis` and `bootstrap.credentials` pass.
 
 ## Rehearse a release
 
@@ -140,3 +142,4 @@ Follow START.md to install dependencies separately. Use a unique Compose project
 3. Start the isolated API. Replace 3000 in `pnpm jim benchmark 3000` with its port. After one warm-up, eight workers issue 200 health checks. Compare failures, P95 and P99 under identical conditions. Also measure authenticated reads and core transactions. Stop test processes and remove temporary credentials.
 
 Release approval remains a human decision. Verify secrets management, load balancing, real client logout delivery and production capacity separately.
+:::

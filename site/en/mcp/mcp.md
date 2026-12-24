@@ -1,6 +1,6 @@
 # Run your first business query with MCP
 
-MCP (Model Context Protocol) lets an external assistant call tools provided by the backend. In this read-only walkthrough, **fetch up to five system parameters that the current user can read**. You will discover a resource, inspect its fields, parse a page and verify the call.
+MCP (Model Context Protocol) lets an external Agent call tools provided by the backend. In this read-only walkthrough, **fetch up to five system parameters that the current user can read**. You will discover a resource, inspect its fields, parse a page and verify the call.
 
 ::: tip Choose the right endpoint
 Connect to the server at `/mcp` for tenant data. For previewing or generating module code in your editor, use the [local code generator](../generator/codegen). These services have separate tool lists.
@@ -29,9 +29,15 @@ In **MCP → MCP设置**, check the tenant switch. The example shows it off. Ask
 
 [![Tenant MCP switch and permissions](/images/guides/mcp-en.png)](/images/guides/mcp-en.png)
 
+### Start and verify the connection
+
+1. Restart the Jim backend after changing its environment. The running backend hosts `jim-business` at `/mcp`. No local code generator process is needed.
+2. Add a remote server named `jim-business` in a client supporting Streamable HTTP and your registered OAuth flow. Set the URL to the discovered `resource`, use the assigned client ID and request `system:read`. Match the full callback address. If the client requires automatic registration, verify issuer support first.
+3. Complete consent with the test user. Call `tools/list` and check for `list_resources`. Then verify the actual resource, the authorized action and the audit record. After revocation, retrying with the same grant must fail.
+
 ## 2. Discover what the current identity can do
 
-Try asking the assistant “Read up to five system parameters from the first page. Return only visible key names. Omit values and make no changes.”
+Try asking the Agent “Read up to five system parameters from the first page. Return only visible key names. Omit values and make no changes.”
 
 For debugging, each JSON block below is the **params** object for `tools/call` on an initialized connection. If your tool inspector already selected a tool, paste only the contents of `arguments`.
 

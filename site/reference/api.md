@@ -105,13 +105,14 @@
 
 ## 代码生成 {#codegen}
 
-[查看操作指南](../generator/codegen) · 23 个接口
+[查看操作指南](../generator/codegen) · 24 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
 | `POST /admin/dev/codegen/delete` | `devCodegenDelete` | `dev:codegen:delete` |
 | `POST /admin/dev/codegen/delivery` | `devCodegenDelivery` | `dev:codegen:list` |
 | `POST /admin/dev/codegen/download` | `devCodegenDownload` | `dev:codegen:save` |
+| `POST /admin/dev/codegen/export-plugin` | `devCodegenExportPlugin` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/field-types` | `devCodegenFieldTypes` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/import` | `devCodegenImport` | `dev:codegen:save` |
 | `POST /admin/dev/codegen/import-spec` | `devCodegenImportSpec` | `dev:codegen:save` |
@@ -389,7 +390,7 @@
 
 ## 文件、预览与存储 {#files}
 
-[查看操作指南](../system/files) · 8 个接口
+[查看操作指南](../system/files) · 15 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
@@ -399,8 +400,15 @@
 | `POST /admin/file/asset/page` | `fileAssetPage` | `file:asset:page` |
 | `GET /admin/file/asset/schema` | `fileAssetSchema` | `file:asset:page` |
 | `POST /admin/file/asset/upload` | `fileAssetUpload` | `file:asset:upload` |
+| `POST /admin/file/asset/upload-cancel` | `fileUploadCancel` | `file:asset:upload` |
+| `POST /admin/file/asset/upload-finish` | `fileUploadFinish` | `file:asset:upload` |
+| `POST /admin/file/asset/upload-part` | `fileUploadPart` | `file:asset:upload` |
+| `GET /admin/file/asset/upload-policy` | `fileUploadPolicy` | `file:asset:upload` |
+| `POST /admin/file/asset/upload-start` | `fileUploadStart` | `file:asset:upload` |
 | `GET /admin/file/storage` | `fileStorageInfo` | `file:storage:info` |
 | `POST /admin/file/storage/save` | `fileStorageSave` | `file:storage:update` |
+| `GET /admin/file/storage/upload-policy` | `fileStoragePolicy` | `file:storage:info` |
+| `POST /admin/file/storage/upload-policy` | `fileUploadPolicySave` | `file:storage:update` |
 
 ## 多站点、语言与菜单 {#sites}
 
@@ -519,33 +527,6 @@
 | `GET /admin/mcp/operation/details` | `mcpOperationDetails` | — |
 | `GET /admin/mcp/operation/mine` | `mcpOperations` | — |
 
-## AI 草稿、模板与用量 {#ai}
-
-[查看操作指南](../integration/ai) · 20 个接口
-
-| 请求 | 操作名 | 权限码 |
-| --- | --- | --- |
-| `GET /admin/ai/config` | `aiConfigRead` | `ai:config:info` |
-| `POST /admin/ai/config/save` | `aiConfigSave` | `ai:config:update` |
-| `POST /admin/ai/reconciliation/info` | `aiReconciliationInfo` | `ai:reconciliation:info` |
-| `POST /admin/ai/reconciliation/page` | `aiReconciliationPage` | `ai:reconciliation:page` |
-| `GET /admin/ai/reconciliation/schema` | `aiReconciliationSchema` | `ai:reconciliation:page` |
-| `POST /admin/ai/reconciliation/settle` | `aiReconcile` | `ai:reconciliation:update` |
-| `GET /admin/ai/reconciliation/uncertain` | `aiUncertainTasks` | `ai:reconciliation:page` |
-| `POST /admin/ai/task/batch` | `aiTaskBatch` | `ai:task:add` |
-| `GET /admin/ai/task/events` | `aiTaskEvents` | `ai:task:info` |
-| `POST /admin/ai/task/info` | `aiTaskInfo` | `ai:task:info` |
-| `POST /admin/ai/task/page` | `aiTaskPage` | `ai:task:page` |
-| `POST /admin/ai/task/result` | `aiTaskResult` | `ai:task:info` |
-| `GET /admin/ai/task/schema` | `aiTaskSchema` | `ai:task:page` |
-| `POST /admin/ai/task/submit` | `aiTaskSubmit` | `ai:task:add` |
-| `GET /admin/ai/task/usage` | `aiUsage` | `ai:task:page` |
-| `GET /admin/ai/template/available` | `aiTemplatesAvailable` | `ai:template:page` |
-| `POST /admin/ai/template/info` | `aiTemplateInfo` | `ai:template:info` |
-| `POST /admin/ai/template/page` | `aiTemplatePage` | `ai:template:page` |
-| `POST /admin/ai/template/save` | `aiTemplateSave` | `ai:template:add` |
-| `GET /admin/ai/template/schema` | `aiTemplateSchema` | `ai:template:page` |
-
 ## 定时任务与队列 {#tasks}
 
 [查看操作指南](../system/tasks) · 24 个接口
@@ -591,18 +572,36 @@
 
 ## 日志与故障定位 {#audit}
 
-[查看操作指南](../system/audit) · 8 个接口
+[查看操作指南](../system/audit) · 10 个接口
 
 | 请求 | 操作名 | 权限码 |
 | --- | --- | --- |
+| `POST /admin/system/login-log/dashboard` | `systemLoginDashboard` | `system:login-log:page` |
 | `POST /admin/system/login-log/export` | `systemLoginLogExport` | `system:login-log:export` |
 | `POST /admin/system/login-log/info` | `systemLoginLogInfo` | `system:login-log:info` |
 | `POST /admin/system/login-log/page` | `systemLoginLogPage` | `system:login-log:page` |
 | `GET /admin/system/login-log/schema` | `systemLoginLogSchema` | `system:login-log:page` |
+| `POST /admin/system/operation-log/dashboard` | `systemOperationDashboard` | `system:operation-log:page` |
 | `POST /admin/system/operation-log/export` | `systemOperationLogExport` | `system:operation-log:export` |
 | `POST /admin/system/operation-log/info` | `systemOperationLogInfo` | `system:operation-log:info` |
 | `POST /admin/system/operation-log/page` | `systemOperationLogPage` | `system:operation-log:page` |
 | `GET /admin/system/operation-log/schema` | `systemOperationLogSchema` | `system:operation-log:page` |
+
+## 插件管理 {#plugins}
+
+[查看操作指南](../modules/plugins) · 9 个接口
+
+| 请求 | 操作名 | 权限码 |
+| --- | --- | --- |
+| `POST /admin/platform/plugins/disable` | `platformPluginsDisable` | `platform:plugins:disable` |
+| `POST /admin/platform/plugins/enable` | `platformPluginsEnable` | `platform:plugins:enable` |
+| `POST /admin/platform/plugins/install` | `platformPluginsInstall` | `platform:plugins:install` |
+| `GET /admin/platform/plugins/list` | `platformPluginsList` | `platform:plugins:list` |
+| `POST /admin/platform/plugins/rollback` | `platformPluginsRollback` | `platform:plugins:rollback` |
+| `POST /admin/platform/plugins/uninstall` | `platformPluginsUninstall` | `platform:plugins:uninstall` |
+| `POST /admin/platform/plugins/upgrade` | `platformPluginsUpgrade` | `platform:plugins:upgrade` |
+| `POST /admin/platform/plugins/upload` | `platformPluginsUpload` | `platform:plugins:upload` |
+| `POST /admin/plugin/{id}/{resource}/{action}` | `pluginResourceExecute` | — |
 
 ## 环境配置与健康检查 {#runtime}
 

@@ -109,7 +109,7 @@ Replace `DEMO` with part of a sample order number. Combine quick search with adv
 
 These patterns require the corresponding resource declarations. The sample order above demonstrates a single table.
 
-Next, [expose a resource to MCP](../mcp/mcp-development) and compare the fields visible to the same role in the admin and the assistant.
+Next, [expose a resource to MCP](../mcp/mcp-development) and compare the fields visible to the same role in the admin and the Agent.
 
 ## Diagnose list and detail differences
 

@@ -1,4 +1,4 @@
-# 5.2 Build a device register by hand
+# 5.2 Build a feature by hand
 
 Create the files below in the workspace from [setup](./prepare). The standard CRUD path uses seven complete files. The custom service is optional. You will be able to find, rename and restore a device.
 
@@ -391,3 +391,5 @@ pnpm typecheck
 2. Open Device and confirm a successful `POST /admin/asset/device/page` in Network. For a direct-link 404 check the plan, role and page registration. Check button permissions for a rejected action.
 3. Add `DEV-002` with the switch on. Add `DEV-003` with the switch off. Search by number, rename the second device and check it stays disabled.
 4. Delete the second device from More, open the recycle bin, select it and restore it. Check the original number and state. Verify that a read-only account cannot add or edit.
+
+Finish with [the shared checks and disable drill](./prepare#verify).

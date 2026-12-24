@@ -10,6 +10,8 @@ import SettingsPractice from '../.vitepress/theme/SettingsPractice.vue'
 
 <SettingsPractice example="number" />
 
+想让预览独立运行？[部署独立计算服务](../modules/service#custom)。默认单机可直接操作。
+
 ## 第一次只预览，不占号
 
 1. 进入 **系统配置 → 编码规则**，点击 **新增**。如果只想看看效果，做到本节末尾直接取消即可。

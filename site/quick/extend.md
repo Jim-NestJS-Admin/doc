@@ -21,7 +21,7 @@
 |报废审批|登记[单据来源](../workflow/business)与快照字段|驳回保留原设备，重试不重复变更|
 |只读查询|在[业务 MCP](../mcp/mcp-development)明确登记资源|撤权后原客户端无法继续查询|
 
-让助手一次只规划一行，列出本次新增权限和回退步骤。
+让 Agent 一次只规划一行，列出本次新增权限和回退步骤。
 
 ## 换一个模块练习权限
 
@@ -43,4 +43,4 @@ pnpm codegen .agents/skills/jim-crud/references/customer.json --preview --json
 |保留搜索条件切换中英文|表头和表单使用登记的译文，已输入的条件保留|
 |管理员停用该角色后在旧页面搜索|旧会话拒绝访问，页面不再显示原列表|
 
-同样的检查也可交给开发助手先做规格审查。提供脱敏样例，禁止传入真实客户资料。源码见 `admin/src/components/Crud/useCrud.ts` 与 `server/src/modules/codegen/module-spec.ts`。
+同样的检查也可交给开发 Agent 先做规格审查。提供脱敏样例，禁止传入真实客户资料。源码见 `admin/src/components/Crud/useCrud.ts` 与 `server/src/modules/codegen/module-spec.ts`。

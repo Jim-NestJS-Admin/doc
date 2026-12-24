@@ -1,6 +1,8 @@
 # What is Jim NestJS Admin?
 
-[Create a project](../cli/create) · [Modules](../modules/lifecycle) · [AI development](../ai-development/intro) · [Business access](../mcp/mcp) · [Deploy](../deployment/docker)
+Open [Platform → Plugin management](../modules/plugins) to install orders from a signed `.jim` package. Set tenant plan and role permissions before use. You can also [develop your own plugin](../modules/plugin-development) or mix a monolith and microservices.
+
+[Create a project](../cli/create) · [Modules](../modules/lifecycle) · [Microservices](../modules/order-service) · [AI development](../ai-development/intro) · [Business access](../mcp/mcp) · [Deploy](../deployment/docker)
 
 Jim NestJS Admin is a multi-tenant framework for teams building SaaS products, internal business tools and backends for websites and apps. The server uses NestJS, TypeORM and MySQL. The admin interface uses Vue 3, Element Plus and Pure Admin.
 
@@ -17,16 +19,16 @@ Consider a purchasing system. Your team decides what people can request, who app
 | Separate supplier data | [Tenants and plans](../permission/tenant), [organizations, row and field access](../permission/access) | Which companies need separate tenants and who sees unit prices |
 | Enter and find purchases | [CRUD](../crud/crud), [code generation](../generator/codegen), [typed APIs](../backend/contracts) | Fields, uniqueness constraints and validation |
 | Run two reviews in parallel | [Node forms](../examples/node-forms) and the [inbox](../system/inbox) | Who fills each form and who can see the answers |
-| Let an assistant query records | [MCP tools](../mcp/mcp), [OAuth grants](../oauth/oauth), confirmations and audit | Which client can act for which user and on what data |
+| Let an Agent query records | [MCP tools](../mcp/mcp), [OAuth grants](../oauth/oauth), confirmations and audit | Which client can act for which user and on what data |
 
 For a simple intake process, start with [dynamic forms](../form/forms). If the record already exists and a specific version needs review, see how [CMS document approval](../cms/approval) binds an existing record. The purchase example collects information. Your application handles payments and stock movements.
 
 ## Why include MCP?
 
-When someone asks an assistant which system parameters they can see, the client can discover resources and call `query` to reuse the existing pagination logic. Tenant settings, role permissions and client scopes all affect the result. You can trace a call to the original controller and compare fields with the admin page.
+When someone asks an Agent which system parameters they can see, the client can discover resources and call `query` to reuse the existing pagination logic. Tenant settings, role permissions and client scopes all affect the result. You can trace a call to the original controller and compare fields with the admin page.
 
-- **An external assistant needs an application capability** → [Read system parameters over MCP](../mcp/mcp), then [expose your own resource](../mcp/mcp-development).
-- **An admin wants to generate text using a model** → [AI drafts and templates](../integration/ai) covers prompts, jobs and usage.
+- **An external Agent needs an application capability** → [Read system parameters over MCP](../mcp/mcp), then [expose your own resource](../mcp/mcp-development).
+- **An Agent needs to develop a module** → [Install Skills and connect the development MCP server](../ai-development/intro). The Agent handles model access.
 
 ## Websites, apps and other systems {#channels}
 

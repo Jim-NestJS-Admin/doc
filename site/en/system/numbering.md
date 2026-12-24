@@ -10,6 +10,8 @@ Try changing the prefix to `IN-` and the width to 6.
 
 <SettingsPractice example="number" />
 
+[Switch to a standalone preview service](../modules/service#custom) if needed. The default local setup is enough for this exercise.
+
 ## Preview without allocating a number
 
 1. Open **System settings → Numbering rules** (编码规则) and click **Add**. You can cancel at the end of this exercise.

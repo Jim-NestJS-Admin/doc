@@ -59,13 +59,13 @@ import ModuleMap from '../.vitepress/theme/ModuleMap.vue'
 - [OAuth、SSO 与授权](../oauth/oauth)
 - [首次 MCP 查询与确认](../mcp/mcp)
 - [接入业务资源](../mcp/mcp-development)
-- [AI 草稿、模板与用量](../integration/ai)
 
 ## 运维与排错
 
 - [定时任务与队列](../system/tasks)
 - [WebSocket 实时通信](../integration/realtime)
 - [日志与故障定位](../system/audit)
+- [插件管理](../modules/plugins) · [插件开发](../modules/plugin-development)
 - [环境配置与健康检查](../deployment/runtime)
 - [测试与排错](../testing/testing)
 - [接口速查](../reference/api)

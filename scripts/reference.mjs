@@ -31,7 +31,7 @@ const seen = new Set()
 const tables = new Map(guides.map(([slug]) => [slug, []]))
 for (const [verb, path, operation, perm] of entries) {
   assert.match(verb, /^(GET|POST|PUT|PATCH|DELETE)$/)
-  assert.match(path, /^\/[\w/.-]+$/)
+  assert.match(path, /^(?:\/(?:[\w.-]+|\{[A-Za-z]\w*\}))+$/)
   assert.match(operation, /^[\w.-]+$/)
   assert.match(perm, /^[\w:.-]*$/)
   const key = verb + ' ' + path

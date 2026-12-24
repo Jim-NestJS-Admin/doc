@@ -1,5 +1,9 @@
 # 连接 MCP 开发
 
+[开发插件](../modules/plugin-development#agent)时用 `read_guide` 读取 `plugin` 主题，给 `inspect_plugin` 传公开声明，排除脚本、文件引用、包与密钥。签发人离线签名，平台管理员在后台验签安装。
+
+[自行管理订单进程](../modules/order-service#agent)时，用 `inspect_modules` 查看本地清单，`preview_module_change` 预览变更。两个工具只读，不探测或切换生产流量。
+
 想让 AI 帮你做一个带审批的设备借用模块？先用本机代码确定字段、页面和权限。第一次练习只读源码，**不需要后台账号、数据库或模型密钥**。
 
 | 你要做什么 | 在客户端选什么 | 接通后能看到什么 |
@@ -8,9 +12,13 @@
 | 对照开发库生成源码 | 本地 stdio，去掉 `--offline` | 额外提供 `preview_spec`、`write_spec` 等 |
 | 查询已有业务数据或发起送审 | Streamable HTTP，后端 `/mcp` | `list_resources` 和本次授权可用的工具 |
 
-[Skills](https://github.com/Jim-NestJS-Admin/skills) 告诉助手应该先做什么、怎样验收。MCP 让助手读取当前项目并调用工具。CLI 让开发者在终端里复核和应用计划。客户端可以只连接第一个服务。
+[Skills](https://github.com/Jim-NestJS-Admin/skills) 告诉 Agent 应该先做什么、怎样验收。MCP 让 Agent 读取当前项目并调用工具。CLI 让开发者在终端里复核和应用计划。客户端可以只连接第一个服务。
+
+检查微服务时，用 `inspect_services` 查看已登记的目标，`preview_service_change` 预览切换。两者不改变流量。[复制检查指令](../modules/service#agent)。
 
 ## 1. 连上本机项目
+
+[安装 Skills](../skills/catalog#install) 后只选一种配置。[Codex](#codex) 用 TOML，[Claude Code](#claude-code) 用命令行。支持下方 JSON 格式的其他客户端才需要复制 JSON。客户端会启动 Node 进程。先检查构建结果，配置后再回到[连接测试](#probe)。
 
 按[本地启动](../guide/start)准备 Node 和 pnpm，把 server 和 admin 放在同一目录下。在 **server** 目录执行以下命令。
 
@@ -34,7 +42,9 @@ node dist/scripts/jim.js modules member
 }
 ```
 
-重连服务，展开工具列表。请助手执行以下请求。
+### 连接测试 {#probe}
+
+重连服务，展开工具列表。请 Agent 执行以下请求。
 
 > 只使用 jim-dev。调用 module_dependencies，传入 {"modules":["member"]}。调用 read_guide，传入 {"topic":"generator","language":"zh"}。告诉我依赖顺序和下一步，先不写入文件。
 
@@ -65,17 +75,21 @@ claude mcp list
 
 在相同目录重新打开 Claude Code，查看 `/mcp`。找不到资源时先核对后端工作目录。参见 [Claude Code MCP 配置](https://code.claude.com/docs/en/mcp)。
 
-## 2. 让助手给出可检查的模块方案
+### 测试失败时
+
+检查客户端能否找到 Node，`cwd` 是否指向已构建 `dist/scripts/codegen-mcp.js` 的 `server`。离线看不到 `preview_spec` 属正常现象。首次[开发设备页面](../quick/assistant)只在独立练习库切换模式。下面用设备借用演示进阶需求。
+
+## 2. 让 Agent 给出可检查的模块方案
 
 > 读取 jim://codegen/examples/supply，改成设备借用 equipment/loan。主表保留用途和归还日期，明细含设备名、数量、单价。按组织隔离，要求业务单据审批。先走 inspect_module，列出拟生成的文件、金额字段、权限和需要人工确认的步骤，然后停下。
 
-可将助手给出的 JSON 保存为 server 下的 `loan.json`，运行 `pnpm jim plan loan.json`。检查主子表名、金额来源、敏感字段和审批人。只传 `--approval` 只能看到接入建议，模板实际生成审批需要 `reviewFields`，主子表还要配置 `reviewLines`。详见[代码生成](../generator/codegen)。
+可将 Agent 给出的 JSON 保存为 server 下的 `loan.json`，运行 `pnpm jim plan loan.json`。检查主子表名、金额来源、敏感字段和审批人。只传 `--approval` 只能看到接入建议，模板实际生成审批需要 `reviewFields`，主子表还要配置 `reviewLines`。详见[代码生成](../generator/codegen)。
 
 ### 从预览到安装
 
 要用英文核对手工步骤和 SQL 注释，给 `preview_spec` 和 `write_spec` 的参数对象都加上 `"lang": "en"`。省略时用中文。切换语言不会修改生成文件，也不会授权覆盖手改。
 
-使用本机开发库时，先核对 `NODE_ENV=development`、`CODEGEN_ENABLED=true` 和回环数据库地址。移除客户端参数中的 `--offline` 后重连。先用 `validate_spec`、`preview_spec` 核对差异，明确许可后才用同一规格与指纹调用 `write_spec`。不要把环境文件、密钥、生产连接或真实单据贴给助手。
+使用本机开发库时，先核对 `NODE_ENV=development`、`CODEGEN_ENABLED=true` 和回环数据库地址。移除客户端参数中的 `--offline` 后重连。先用 `validate_spec`、`preview_spec` 核对差异，明确许可后才用同一规格与指纹调用 `write_spec`。不要把环境文件、密钥、生产连接或真实单据贴给 Agent。
 
 核对生成的 `.jim.json` 声明。用 `preview_module_sync` 预览整批变化，逐项检查涉及的模块、权限和文件，再决定是否应用摘要。
 
@@ -92,7 +106,7 @@ pnpm jim audit loan.json
 
 **登记完成不代表可以登录使用。** 单独确认后才能执行本地迁移、菜单同步和授权。按[同步接口](../backend/contracts)更新客户端，检查套餐、角色、组织范围和已发布流程。用不同账号实测驳回重提和结果回写。未提供授权证据时，审计可能仍显示未就绪。
 
-### 让助手核对部署准备
+### 让 Agent 核对部署准备
 
 在离线模式调用无参数的 `inspect_deployment`，只报告问题码和下一步。将结果与[CLI 预检](../cli/commands)比较。工具不会替你连接 Docker、切流或验证恢复。
 

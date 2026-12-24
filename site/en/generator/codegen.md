@@ -1,6 +1,12 @@
 # Code generation and layouts
 
+**Building a plugin?** In the final wizard step, select **Export plugin manifest → Download plugin.json**, then [check, build and sign](../modules/plugin-development#generator). Export leaves the host source untouched. Original data, permissions, indexes, defaults and length constraints do not transfer.
+
+To run a NestJS source module independently, select **Allow standalone deployment of the full module**. This sets `options.moduleEnabled: true` and generates `@JimModule`. See the [order worker tutorial](../modules/order-service#generate).
+
 Use **Developer tools → Code generation** for a new resource. Use module configuration to change the presentation of an existing resource.
+
+Select **Generate a standalone-capable calculation service** for a separately authorized calculation endpoint. Start locally, then [switch to a worker](../modules/service).
 
 ## Preview a module without writing files
 
@@ -528,3 +534,10 @@ Copy [inspection.json](https://github.com/Jim-NestJS-Admin/skills/blob/main/skil
 ```
 
 Choose import columns and review fields independently in the wizard. For inspections, select only the item and result on each line. The snapshot omits monetary totals. Select quantity and unit price together for priced documents such as purchase orders. Save the spec and preview it in the backend with `pnpm jim plan inspection.json --approval`. Check the business source, menu, permissions and migrations before installing the module. [Verify import and approval with three rows](../crud/crud#inspection).
+
+## Deliver a previewed module {#device-delivery}
+
+1. Compare the [device spec](../quick/generate) with [field definitions](./fields). Check uniqueness scope, enabled defaults and required fields. Review migrations, permissions, menus and Vue pages. Stop on filename collisions.
+2. Approve the current preview only in a clean development copy. Keep the report and check `git status --short` in both repos. For partial writes, [review conflicts](./updates) and keep manual edits.
+3. Register the module as shown in the report. Apply migrations, sync menus and grant access in the isolated development environment. [Sync the contract](../backend/contracts) and restart both processes. Use the [frontend checklist](../frontend/frontend) if the menu is missing.
+4. Create one inactive device, filter by status and check isolation with another tenant. Preview the same spec again and check for unintended overwrites.

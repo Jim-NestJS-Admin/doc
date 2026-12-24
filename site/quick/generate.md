@@ -14,7 +14,9 @@ CODEGEN_SERVER_ROOT=/absolute/path/to/lab/server
 CODEGEN_ADMIN_ROOT=/absolute/path/to/lab/admin
 ```
 
-## 定义表和表单
+## 定义表和表单 {#spec}
+
+<span id="定义表和表单"></span>
 
 把下列内容保存为 `server/device.json`。选择单表，对编号做租户内唯一约束，两个文本字段用于关键字查询，开关用于精确筛选。这里由迁移创建表，无需预先手建同名表。
 
@@ -79,3 +81,5 @@ pnpm codegen device.json --write --confirm <fingerprint> --json
 ```
 
 如果指纹失效就重新预览。到[手写版的登记步骤](./manual#install)运行同步、迁移、菜单和接口命令。生成文件成功后仍需给已有套餐授权。用完关闭生成开关，重启服务验证。
+
+最后执行[共同验收](./prepare#verify)，与手动版和 AI 版比较。

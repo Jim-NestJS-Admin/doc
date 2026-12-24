@@ -1,6 +1,10 @@
 # 按需创建项目
 
+用 `pnpm jim plugin --help` 查看[插件开发](../modules/plugin-development)命令，用 `pnpm jim module --help` 查看[独立进程](../modules/order-service)命令。
+
 用一个资料条目验证独立后台的交付流程。先按[本地启动](../guide/start)准备并排的 server 和 admin，确认两个仓库干净，源项目是开发环境。新目录必须在两个源码仓之外。
+
+拆分已有项目的计算逻辑？先运行 `pnpm jim service --help`，再看[如何初始化和启动独立进程](../modules/service)。
 
 ## 先看计划，再创建
 
@@ -16,10 +20,29 @@ pnpm jim init ../base --setup --apply
 
 需要演示脚本时才加 `--with-examples`，它只复制可独立移除的 `server/examples/`，不会启用模块。Skills 里的规格文件仍可用于离线规划。
 
+## 初始化新项目
+
+留在原来的 `server` 目录，进入新项目安装依赖。
+
+```bash
+cd ../base
+git -C server init
+git -C admin init
+pnpm --dir admin install --frozen-lockfile
+cd server
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+在新项目的 `server/.env` 填入独立 MySQL 的 `DB_PORT`、`DB_USER`、`DB_PASSWORD` 和独立 Redis 的 `REDIS_PORT`、`REDIS_PASSWORD`。保留自动生成的密钥。
+
+在新项目的 `server` 和 `admin` 分别用 Git 保存首次提交。提交前检查文件清单，排除本地配置、日志和依赖。
+
+确认新实例里的 `jim_admin_local` 是空库，运行 `pnpm jim doctor --live`。只有 `mysql`、`redis`、`bootstrap.credentials` 都通过，才执行一次 `pnpm bootstrap:local`。
+
 ## 生成一张资料表
 
-1. 在 `base` 核对 `START.md` 和 `jim-project.json`。两端分别初始化 Git，执行 `pnpm install --frozen-lockfile`，排除本地凭据。构建后端，用 `pnpm jim doctor` 核对独立 MySQL 和 Redis，再运行 `pnpm bootstrap:local`。
-2. 按[生成器配置](../quick/generate)填写**新项目**的前后端路径。在新 server 运行以下命令。
+按[生成器配置](../quick/generate)填写**新项目**的前后端路径。在新 server 运行以下命令。
 
 ```bash
 pnpm jim plan .agents/skills/jim-crud/references/resource.json

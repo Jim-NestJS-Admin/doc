@@ -41,6 +41,22 @@ stack ps -a
 
 Keep traffic closed on failure. Inspect applied history and physical columns. Stop on partial DDL, unknown history or incompatible changes. Replicas must not migrate independently.
 
+## Upgrade from v1.0.0 to v1.1.0 {#v110}
+
+Finish or cancel in-flight uploads first. The upgrade procedure above applies the following migrations. Use one migration process per database and check both the migration history and the resulting schema.
+
+| Migration | Result | Rollback guard |
+| --- | --- | --- |
+| `FileOfficeMime1814906215554` | Widens `file_asset.mime` to `varchar(128)` | Values longer than 64 characters prevent narrowing. Keep the wider column and test the old application against it |
+| `FileUploadPolicy1814906215555` | Creates `file_upload_policy` | Any row prevents dropping the table. Back up and migrate policies first. Never erase records to force a rollback |
+
+Before directing traffic to the new version, check an isolated copy.
+
+1. Sign in with a password and check menus and roles. Use [`pnpm menus:local`](./runtime) only on a dedicated local development database. Confirm the old built-in AI menu is gone and existing records remain.
+2. Verify [third-party sign-in](../integration/integrations#social-login) status and account links. Keep the original encryption settings and keys.
+3. Download an existing attachment and compare its digest. Use a synthetic file to test pause, resume and authorized download. Replicas must share the private staging directory for [resumable uploads](../system/files#resume).
+4. Before enabling plugins, check [publisher trust](../modules/plugins#trust), platform permissions and backup coverage. Online plugin rollback switches definitions. It preserves committed writes and cannot restore the host.
+
 ## Choose a recovery path
 
 ### Reconcile changes after the backup

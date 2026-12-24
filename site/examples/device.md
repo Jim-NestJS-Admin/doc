@@ -16,7 +16,7 @@ pnpm jim modules "member,supplier,order"
 |---|---|
 |[手写七个文件](../quick/manual)|表索引、字段校验、服务、路由、菜单和 Vue 页面|
 |[使用生成器](../quick/generate)|完整规格、预览差异、迁移、指纹和手工文件|
-|[让助手先规划](../quick/assistant)|读取范围、写入授权、检查证据和测试结果|
+|[让 Agent 先规划](../quick/assistant)|读取范围、写入授权、检查证据和测试结果|
 
 三条路径使用同一组字段和测试数据。按[登记步骤](../quick/manual#install)完成装配、迁移与套餐授权。
 

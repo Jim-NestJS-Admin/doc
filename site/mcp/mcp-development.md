@@ -19,6 +19,20 @@
 
 [![关闭的模块或资源选择器](/images/guides/mcp-resource-zh.png)](/images/guides/mcp-resource-zh.png)
 
+### 管理接口与 MCP 工具对照
+
+| 已登记动作 | 对应工具 | 如何用只读客户端核对 |
+| --- | --- | --- |
+| `page`、`info` | `query`、`get` | 在 `describe_resource` 核对每个动作及输入结构 |
+| `add`、`update`、`delete` | `create`、`update`、`delete` | 只读授权下当前资源应看不到写动作 |
+| 符合条件的自定义动作 | `invoke_action` | 调用前核对注册动作、读写属性与授权范围 |
+
+将[管理端接口](../reference/api)逐项对照 `ActionRegistry`，再按当前组织核对 `list_resources` 和 `describe_resource`。统计时按**资源与动作组合**去重。多个资源共用同一个工具，OpenAPI 中存在的路径也可能未登记或未授权。变更角色、租户开关或授权后重新连接并核对动作。
+
+复查授权时，调用 `list_resources` 并传入 `{"review":true}`。查看返回的 `review` 动作和分类，这份清单只覆盖当前授权下可见的动作。
+
+已有[教程设备台账](../quick/manual)时，沿用 `DeviceEntity` 和 `deviceNo`、`deviceName`，跳过下方替代控制器，直接检查授权。即使控制器支持写入，也能只授权只读查询。
+
 ## 2. 给新模块声明只读动作
 
 假设你已按 [CRUD 教程](../crud/crud) 建好 `Device` 实体，有一个可查询的 `name` 字段。以下是新模块的控制器片段，`asset.device` 是示例资源，需要在自己的项目中实现。
@@ -181,13 +195,13 @@ if (current && current.state !== 'completed' && operatorApproved) {
 
 **撤权练习**　在测试租户使用普通账号完成 PKCE 授权，核对隐藏字段不出现在 get 返回中。暂停后到「个人中心 → 我的授权」单独撤销对应业务授权。原令牌再次请求应返回 401，不能继续读取供应商。
 
-### 停用前让助手检查权限
+### 停用前让 Agent 检查权限
 
-向开发 MCP 的 `preview_module_sync` 传 `{"target":{"source":"warehouse/balance","state":"disabled"}}`，请助手分别列出直接变更、依赖方、新增受限权限。预览不会保存或授权。再用 `plan_composition` 的 `policy` 核对模块的必经动作。参见[领用单示例](../generator/codegen#module-state)。
+向开发 MCP 的 `preview_module_sync` 传 `{"target":{"source":"warehouse/balance","state":"disabled"}}`，请 Agent 分别列出直接变更、依赖方、新增受限权限。预览不会保存或授权。再用 `plan_composition` 的 `policy` 核对模块的必经动作。参见[领用单示例](../generator/codegen#module-state)。
 
 ## 先让 MCP 诊断接入问题
 
-在 server 构建并启动开发 MCP 后，先让助手只读检查项目。
+在 server 构建并启动开发 MCP 后，先让 Agent 只读检查项目。
 
 > 调用 diagnose_delivery，列出失败的检查、可能受影响的模块和下一步。先不要写文件、迁移或修改授权。
 
@@ -221,7 +235,7 @@ CLI 的 `staticReady` 对应 MCP 的 `valid`。旧模块提示和可选依赖降
 
 `declared` 是声明数，`enabled` 是装配后的启用数。报告最多列出 20 个受影响模块。命令返回非零时先解决阻断项。即使 ready 为真，runtimeVerified 仍为假，另需执行下方的[模块验收](../reference/modules)。
 
-## 让助手复核导入配置
+## 让 Agent 复核导入配置
 
 将完整 ModuleSpec 作为 `inspect_import` 的 `spec` 传入。核对候选列 candidates、已启用列 fields 和新增权限 permission。离线执行 `pnpm jim import-plan supplier` 看到的是默认关闭导入的规格样例。实际供应商控制器显式开放 name、enabled。以目标环境模板为准。工作簿和业务行留在后台。开发 MCP 不负责上传或确认导入。
 
@@ -272,3 +286,16 @@ CLI 与 `run_checks` 对每步分别报告项目、命令、UTC 开始时间和 
 完整初始化前设置本机 `BOOTSTRAP_PASSWORD`，至少 8 位、最多 72 字节，含字母和数字，与账号不同。`BOOTSTRAP_USERNAME` 省略时为 `admin`。`jim init --setup` 在新项目生成随机密码。`jim doctor` 和 `project_doctor` 的 `bootstrap` 项只检查本机 `.env`，不会显示密码。已有账号不会被重置。初始化后可移除密码，单独迁移和菜单同步无须提供。
 
 冷启动失败时查看 `run_checks` 或 `jim verify` 返回的 `reason`、`durationMs` 与可选的 `suites`。只识别内置测试，不上传原始日志。`compare_business` 可对照相同档位的[分级基准](../testing/testing#business-probe)。
+
+## 导出当前工程的动作清单 {#registry-report}
+
+使用支持 `--mcp-report` 的源码版本。在开发副本的 server 目录执行以下命令，不需要连接数据库或登录业务账号。
+
+```bash
+pnpm build
+node dist/scripts/export-openapi.js --mcp-report
+```
+
+最后一行 JSON 中，`adminOperations` 是管理端契约操作数，`matched` 按 HTTP 方法和路径匹配启动时登记的动作，`resources` 按已匹配的资源名去重。逐项检查 `rows` 中的路径、动作、读写分类和权限码。命令不会更新契约文件。
+
+例如搜索 `/admin/system/parameter/page`，应能找到 `system.parameter` 的 `page`。文件分片上传不在登记范围。登记清单不等于任意用户的可用工具；按[首次业务查询](./mcp)检查当前身份、授权和字段范围。

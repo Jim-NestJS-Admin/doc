@@ -10,6 +10,8 @@
 | 模块配置 | `system/page-config.vue` | [调整列表和表单](../components/page-settings) |
 | 租户管理 | `platform/tenant.vue` | [租户、套餐与配额](../permission/tenant) |
 | 套餐管理 | `platform/package.vue` | [租户、套餐与配额](../permission/tenant) |
+| 插件管理 | `platform/plugins.vue` | [插件管理](../modules/plugins) |
+| 插件业务页面 | `plugin/resource.vue` | [插件管理](../modules/plugins) |
 | 组织管理 | `system/org.vue` | [组织、角色与字段权限](../permission/access) |
 | 用户管理 | `system/user.vue` | [组织、角色与字段权限](../permission/access) |
 | 角色管理 | `system/role.vue` | [组织、角色与字段权限](../permission/access) |
@@ -30,17 +32,14 @@
 | 站点管理 | `cms/site.vue` | [多站点、语言与菜单](../cms/sites) |
 | 栏目管理 | `cms/channel.vue` | [多站点、语言与菜单](../cms/sites) |
 | 内容工作台 | `cms/content.vue` | [多站点、语言与菜单](../cms/sites) |
-| 企业微信与第三方登录 | `integration/app.vue` | [企微、钉钉与飞书](../integration/integrations) |
+| 企业微信通讯录与消息回调 | `integration/app.vue` | [企微、钉钉与飞书](../integration/integrations) |
+| 第三方登录 | `oauth/social.vue` | [企微、钉钉与飞书](../integration/integrations) |
 | OAuth 应用 | `oauth/client.vue` | [OAuth、SSO 与授权](../oauth/oauth) |
 | 授权记录 | `oauth/grant.vue` | [OAuth、SSO 与授权](../oauth/oauth) |
 | 授权审计 | `oauth/event.vue` | [OAuth、SSO 与授权](../oauth/oauth) |
 | MCP 设置 | `mcp/config.vue` | [MCP 工具与确认](../mcp/mcp) |
 | 待确认操作 | `mcp/operation.vue` | [MCP 工具与确认](../mcp/mcp) |
 | MCP 调用审计 | `mcp/event.vue` | [MCP 工具与确认](../mcp/mcp) |
-| AI 配置 | `ai/config.vue` | [AI 草稿、模板与用量](../integration/ai) |
-| 提示词模板 | `ai/template.vue` | [AI 草稿、模板与用量](../integration/ai) |
-| AI 草稿与用量 | `ai/task.vue` | [AI 草稿、模板与用量](../integration/ai) |
-| 异常账单核对 | `ai/reconciliation.vue` | [AI 草稿、模板与用量](../integration/ai) |
 | 字典类型 | `system/dict-type.vue` | [字典管理与系统参数](../system/settings) |
 | 字典项 | `system/dict-item.vue` | [字典管理与系统参数](../system/settings) |
 | 系统参数 | `system/parameter.vue` | [字典管理与系统参数](../system/settings) |

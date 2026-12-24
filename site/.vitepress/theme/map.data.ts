@@ -76,7 +76,7 @@ function routes(english: boolean) {
       title: t('接入与运维', 'Integrations & ops'),
       root: step('runtime', '核对运行环境', 'Check runtime settings'),
       paths: [
-        { title: t('接入 AI 助手', 'Connect an assistant'), steps: [
+        { title: t('接入 AI Agent', 'Connect an Agent'), steps: [
           step('oauth', '核对应用授权', 'Check app grants'),
           step('mcp', '用 MCP 查数据', 'Query with MCP'),
           step('mcp-development', '开放自有资源', 'Expose a resource')
